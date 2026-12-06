@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated pipeline data & Parquet archives (zero data in Git)
+*.parquet
+archive/
+snapshots/
+/data/
+/bucket/
+/local_storage/
+/local_data/
+
+# Node / Vite frontend
+node_modules/
+web/dist/
+web/.env.local
+web/.env.*.local
+*.tsbuildinfo
+
+# Environment & OS files
+.env
+.DS_Store
+Thumbs.db

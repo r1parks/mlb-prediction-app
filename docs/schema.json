@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mlb.bobparks.info/schema/v1/schema.json",
+  "title": "MLB Prediction Web App Data Contract (v1)",
+  "description": "Formal JSON Schemas for standings.json, games.json, and snapshots/index.json matching Section 6 of the Technical Design Document.",
+  "oneOf": [
+    { "$ref": "#/$defs/StandingsSnapshot" },
+    { "$ref": "#/$defs/GamesSnapshot" },
+    { "$ref": "#/$defs/SnapshotIndex" }
+  ],
+  "$defs": {
+    "IsoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$",
+      "description": "Calendar date in YYYY-MM-DD format."
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+      "description": "ISO-8601 timestamp with timezone offset or trailing Z."
+    },
+    "TeamAbbr": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}$",
+      "description": "Season-scoped uppercase MLB club abbreviation (e.g., NYY, BAL, ATH, KC)."
+    },
+    "SeasonPhase": {
+      "type": "string",
+      "enum": ["preseason", "regular_season", "postseason", "offseason"],
+      "description": "Lifecycle phase of the active MLB season."
+    },
+    "SnapshotOrigin": {
+      "type": "string",
+      "enum": ["live", "backfill"],
+      "description": "Provenance of the snapshot: published live on the date or backfilled from finalized schedules."
+    },
+    "League": {
+      "type": "string",
+      "enum": ["AL", "NL"],
+      "description": "MLB league code."
+    },
+    "Division": {
+      "type": "string",
+      "enum": [
+        "AL East",
+        "AL Central",
+        "AL West",
+        "NL East",
+        "NL Central",
+        "NL West"
+      ],
+      "description": "MLB division name."
+    },
+    "ModelMetrics": {
+      "type": "object",
+      "description": "Model-agnostic per-team numeric diagnostics emitted by Predictor.get_team_metrics() (e.g., {\"elo\": 1568.2}).",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "TeamStanding": {
+      "type": "object",
+      "description": "Current record, schedule remainder, and projected outcomes for a single MLB club.",
+      "additionalProperties": false,
+      "required": [
+        "team_id",
+        "abbr",
+        "name",
+        "league",
+        "division",
+        "wins",
+        "losses",
+        "remaining_games",
+        "run_diff",
+        "proj_wins",
+        "proj_losses",
+        "div_prob",
+        "playoff_prob",
+        "ws_prob",
+        "model_metrics"
+      ],
+      "properties": {
+        "team_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "MLB Stats API numeric team identifier."
+        },
+        "abbr": {
+          "$ref": "#/$defs/TeamAbbr"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full club name (e.g., New York Yankees)."
+        },
+        "league": {
+          "$ref": "#/$defs/League"
+        },
+        "division": {
+          "$ref": "#/$defs/Division"
+        },
+        "wins": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Completed regular-season wins before as_of_date."
+        },
+        "losses": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Completed regular-season losses before as_of_date."
+        },
+        "remaining_games": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unplayed non-cancelled regular-season games remaining."
+        },
+        "run_diff": {
+          "type": "integer",
+          "description": "Season-to-date regular-season run differential (runs scored minus runs allowed)."
+        },
+        "proj_wins": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Projected end-of-season wins (serialized to 2 decimals)."
+        },
+        "proj_losses": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Projected end-of-season losses, equal to total_games - proj_wins (serialized to 2 decimals)."
+        },
+        "div_prob": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Probability of winning the division (serialized to 6 decimals)."
+        },
+        "playoff_prob": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Probability of qualifying for the postseason (serialized to 6 decimals)."
+        },
+        "ws_prob": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Probability of winning the World Series (serialized to 6 decimals)."
+        },
+        "model_metrics": {
+          "$ref": "#/$defs/ModelMetrics"
+        }
+      }
+    },
+    "StandingsSnapshot": {
+      "type": "object",
+      "description": "Schema for snapshots/{YYYY-MM-DD}/standings.json.",
+      "additionalProperties": false,
+      "required": [
+        "generated_at",
+        "as_of_date",
+        "season",
+        "season_phase",
+        "snapshot_origin",
+        "model_version",
+        "teams"
+      ],
+      "properties": {
+        "generated_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "as_of_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "season": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100,
+          "description": "Active MLB season year."
+        },
+        "season_phase": {
+          "$ref": "#/$defs/SeasonPhase"
+        },
+        "snapshot_origin": {
+          "$ref": "#/$defs/SnapshotOrigin"
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifier of the prediction model that generated this snapshot (e.g., elo-v1)."
+        },
+        "teams": {
+          "type": "array",
+          "minItems": 30,
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/TeamStanding"
+          },
+          "description": "All 30 MLB clubs."
+        }
+      }
+    },
+    "ScheduledGame": {
+      "type": "object",
+      "description": "Upcoming scheduled game within the rolling 7-day window with resolved clubs and home win probability.",
+      "additionalProperties": false,
+      "required": [
+        "game_pk",
+        "date",
+        "game_datetime",
+        "start_time_tbd",
+        "game_number",
+        "home_team_id",
+        "home_abbr",
+        "away_team_id",
+        "away_abbr",
+        "home_win_prob"
+      ],
+      "properties": {
+        "game_pk": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Unique MLB Stats API game primary key."
+        },
+        "date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "game_datetime": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "start_time_tbd": {
+          "type": "boolean",
+          "description": "True when first-pitch time is TBD (e.g., Game 2 of a traditional doubleheader)."
+        },
+        "game_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "Game number on the date (1 for standard games or DH Game 1; 2 for DH Game 2)."
+        },
+        "home_team_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "MLB Stats API team ID for the home club."
+        },
+        "home_abbr": {
+          "$ref": "#/$defs/TeamAbbr"
+        },
+        "away_team_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "MLB Stats API team ID for the away club."
+        },
+        "away_abbr": {
+          "$ref": "#/$defs/TeamAbbr"
+        },
+        "home_win_prob": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "description": "Predicted probability that the home club wins, strictly within (0, 1) and serialized to 6 decimals."
+        }
+      }
+    },
+    "GamesSnapshot": {
+      "type": "object",
+      "description": "Schema for snapshots/{YYYY-MM-DD}/games.json (rolling 7-day window).",
+      "additionalProperties": false,
+      "required": [
+        "generated_at",
+        "as_of_date",
+        "season_phase",
+        "snapshot_origin",
+        "games"
+      ],
+      "properties": {
+        "generated_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "as_of_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "season_phase": {
+          "$ref": "#/$defs/SeasonPhase"
+        },
+        "snapshot_origin": {
+          "$ref": "#/$defs/SnapshotOrigin"
+        },
+        "games": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScheduledGame"
+          },
+          "description": "Upcoming games over the rolling 7-day window; may be empty in offseason or between playoff rounds."
+        }
+      }
+    },
+    "SnapshotIndex": {
+      "type": "object",
+      "description": "Schema for snapshots/index.json — single atomic pointer to the latest published snapshot and available historical dates.",
+      "additionalProperties": false,
+      "required": [
+        "updated_at",
+        "latest_date",
+        "latest_revision",
+        "dates"
+      ],
+      "properties": {
+        "updated_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "latest_date": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "latest_revision": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "description": "Revision token appended as ?v={latest_revision} to avoid stale CDN pairs on same-day reruns (e.g., 20270615T090000Z)."
+        },
+        "dates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/IsoDate"
+          },
+          "description": "Sorted list of available snapshot dates in YYYY-MM-DD format."
+        }
+      }
+    }
+  }
+}

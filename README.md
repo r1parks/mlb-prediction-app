@@ -1,0 +1,38 @@
+# MLB Prediction Web App (v1 Prototype)
+
+Lightweight, statically hosted MLB projection and game win-probability web app targeting `mlb.bobparks.info`.
+
+## Repository Layout
+
+- `pipeline/` — Python batch pipeline (`storage.py`, `ingest/`, `model/`, `sim/`, `export/`)
+- `docs/schema.json` — Formal JSON Schemas for `standings.json`, `games.json`, and `snapshots/index.json`
+- `scripts/sync_ts_types.py` — Generates and verifies synced TypeScript types in `web/src/types/schema.ts`
+- `web/` — Vite + React + TypeScript static SPA
+- `tests/` — `pytest` unit and contract test suite
+- `.github/workflows/` — Scheduled publishing workflows (added in Step 8)
+
+## Local Setup
+
+### Python Pipeline
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+### Frontend (`web/`)
+
+```bash
+cd web
+npm install
+npm run build
+```
+
+### Syncing TypeScript Types from `docs/schema.json`
+
+```bash
+python3 scripts/sync_ts_types.py          # regenerate web/src/types/schema.ts
+python3 scripts/sync_ts_types.py --check  # verify types are in sync
+```

@@ -1,0 +1,56 @@
+{
+  "generated_at": "2027-06-15T09:00:00Z",
+  "as_of_date": "2027-06-15",
+  "season_phase": "regular_season",
+  "snapshot_origin": "live",
+  "games": [
+    {
+      "game_pk": 745812,
+      "date": "2027-06-15",
+      "game_datetime": "2027-06-15T23:05:00Z",
+      "start_time_tbd": false,
+      "game_number": 1,
+      "home_team_id": 147,
+      "home_abbr": "NYY",
+      "away_team_id": 110,
+      "away_abbr": "BAL",
+      "home_win_prob": 0.564218
+    },
+    {
+      "game_pk": 745813,
+      "date": "2027-06-16",
+      "game_datetime": "2027-06-16T17:10:00Z",
+      "start_time_tbd": false,
+      "game_number": 1,
+      "home_team_id": 121,
+      "home_abbr": "NYM",
+      "away_team_id": 143,
+      "away_abbr": "PHI",
+      "home_win_prob": 0.471832
+    },
+    {
+      "game_pk": 745814,
+      "date": "2027-06-16",
+      "game_datetime": "2027-06-16T21:10:00Z",
+      "start_time_tbd": true,
+      "game_number": 2,
+      "home_team_id": 121,
+      "home_abbr": "NYM",
+      "away_team_id": 143,
+      "away_abbr": "PHI",
+      "home_win_prob": 0.471832
+    },
+    {
+      "game_pk": 745815,
+      "date": "2027-06-17",
+      "game_datetime": "2027-06-18T02:10:00Z",
+      "start_time_tbd": false,
+      "game_number": 1,
+      "home_team_id": 119,
+      "home_abbr": "LAD",
+      "away_team_id": 135,
+      "away_abbr": "SD",
+      "home_win_prob": 0.618450
+    }
+  ]
+}
