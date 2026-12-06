@@ -1,0 +1,8 @@
+{
+  "model_version": "elo-v1",
+  "initial_rating": 1500.0,
+  "k_factor": 4.0,
+  "home_field_advantage": 24.0,
+  "offseason_regression": 0.333333,
+  "prob_epsilon": 1e-6
+}

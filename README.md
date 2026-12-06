@@ -23,6 +23,9 @@ pytest
 
 # Archive completed seasons (2021-2026) locally into gitignored data/archive/
 python -m pipeline.run_daily --archive-season 2021 2022 2023 2024 2025 2026
+
+# Run walk-forward Elo-v1 baseline backtest on archived seasons
+python -m pipeline.model.backtest --storage-dir data
 ```
 
 ### Frontend (`web/`)
