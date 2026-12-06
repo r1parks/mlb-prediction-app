@@ -67,7 +67,7 @@ def test_run_daily_archive_season_cli_end_to_end(
     assert "8 games" in stdout
 
 
-def test_run_daily_requires_mode_flag() -> None:
+def test_run_daily_backfill_requires_season_flag() -> None:
     with pytest.raises(SystemExit) as exc_info:
-        main([])
+        main(["--backfill"])
     assert exc_info.value.code == 2

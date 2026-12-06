@@ -21,7 +21,6 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from fractions import Fraction
 from typing import Protocol
 
 import numpy as np
@@ -29,19 +28,21 @@ import numpy as np
 from pipeline.state import DerivedStandings
 
 
-def _win_pct(wins: int, losses: int) -> Fraction:
+def _win_pct(wins: int, losses: int) -> float:
     total = wins + losses
     if total <= 0:
-        return Fraction(1, 2)
-    return Fraction(wins, total)
+        return 0.5
+    # Distinct MLB win percentages (total <= 162) differ by >= 1/(162*161) ~= 3.83e-5,
+    # so rounding to 12 decimals is mathematically exact while avoiding Fraction overhead.
+    return round(wins / total, 12)
 
 
 class TiebreakStats(Protocol):
     """Protocol satisfied by both SeasonTiebreakStats and fast lazy MC draw views."""
 
-    def win_pct(self, team_id: int) -> Fraction: ...
-    def div_pct(self, team_id: int) -> Fraction: ...
-    def league_pct(self, team_id: int) -> Fraction: ...
+    def win_pct(self, team_id: int) -> float: ...
+    def div_pct(self, team_id: int) -> float: ...
+    def league_pct(self, team_id: int) -> float: ...
     def head_to_head(self, team_a: int, team_b: int) -> tuple[int, int]: ...
 
 
@@ -57,13 +58,13 @@ class SeasonTiebreakStats:
     league_losses: Mapping[int, int]
     h2h_wins: Mapping[tuple[int, int], int]
 
-    def win_pct(self, team_id: int) -> Fraction:
+    def win_pct(self, team_id: int) -> float:
         return _win_pct(self.wins[team_id], self.losses[team_id])
 
-    def div_pct(self, team_id: int) -> Fraction:
+    def div_pct(self, team_id: int) -> float:
         return _win_pct(self.div_wins[team_id], self.div_losses[team_id])
 
-    def league_pct(self, team_id: int) -> Fraction:
+    def league_pct(self, team_id: int) -> float:
         return _win_pct(self.league_wins[team_id], self.league_losses[team_id])
 
     def head_to_head(self, team_a: int, team_b: int) -> tuple[int, int]:
@@ -86,7 +87,7 @@ def _group_by_key_desc(
     team_ids: Sequence[int],
     key_fn,
 ) -> list[list[int]]:
-    buckets: dict[Fraction, list[int]] = defaultdict(list)
+    buckets: dict[float, list[int]] = defaultdict(list)
     for tid in team_ids:
         buckets[key_fn(tid)].append(tid)
     return [buckets[k] for k in sorted(buckets.keys(), reverse=True)]
@@ -139,7 +140,7 @@ def _find_dominant_h2h_club(group: Sequence[int], stats: TiebreakStats) -> int |
     return None
 
 
-def _combined_h2h_pct(team_id: int, group: Sequence[int], stats: TiebreakStats) -> Fraction:
+def _combined_h2h_pct(team_id: int, group: Sequence[int], stats: TiebreakStats) -> float:
     wins = 0
     losses = 0
     for opp in group:

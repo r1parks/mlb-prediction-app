@@ -14,7 +14,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from fractions import Fraction
 
 import numpy as np
 
@@ -104,17 +103,17 @@ class _LazyDrawTiebreakStats:
         self._base_h2h = base_h2h
         self._rem_home_indices = rem_home_indices
 
-    def win_pct(self, team_id: int) -> Fraction:
+    def win_pct(self, team_id: int) -> float:
         i = self._id_to_idx[team_id]
         w = int(self._total_wins[i])
         return _win_pct(w, int(self._total_games[i]) - w)
 
-    def div_pct(self, team_id: int) -> Fraction:
+    def div_pct(self, team_id: int) -> float:
         i = self._id_to_idx[team_id]
         w = int(self._div_wins[i])
         return _win_pct(w, int(self._div_games[i]) - w)
 
-    def league_pct(self, team_id: int) -> Fraction:
+    def league_pct(self, team_id: int) -> float:
         i = self._id_to_idx[team_id]
         w = int(self._lg_wins[i])
         return _win_pct(w, int(self._lg_games[i]) - w)

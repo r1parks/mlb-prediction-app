@@ -26,6 +26,12 @@ python -m pipeline.run_daily --archive-season 2021 2022 2023 2024 2025 2026
 
 # Run walk-forward Elo-v1 baseline backtest on archived seasons
 python -m pipeline.model.backtest --storage-dir data
+
+# Publish a single-date snapshot (defaults to today in US/Eastern)
+python -m pipeline.run_daily --as-of 2026-06-15 --storage-dir data
+
+# Backfill a full archived season locally into gitignored data/snapshots/
+python -m pipeline.run_daily --backfill --season 2026 --storage-dir data
 ```
 
 ### Frontend (`web/`)
