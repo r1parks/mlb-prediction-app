@@ -96,6 +96,7 @@ def test_local_storage_overwrite_is_atomic_and_leaves_no_temp_files(tmp_path: Pa
     assert storage.read_bytes(key) == b'{"latest_revision": "20270615T150000Z"}'
     entries = list((tmp_path / "snapshots").iterdir())
     assert [p.name for p in entries] == ["index.json"]
+    assert (entries[0].stat().st_mode & 0o777) == 0o644
 
 
 def test_local_storage_missing_and_directory_reads_raise_file_not_found(tmp_path: Path) -> None:

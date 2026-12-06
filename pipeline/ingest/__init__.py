@@ -1,6 +1,6 @@
 """Data ingestion providers, schedule normalization, and Parquet archiving."""
 
-from pipeline.ingest.base import DEFAULT_GAME_TYPES, MLBDataProvider
+from pipeline.ingest.base import DEFAULT_GAME_TYPES, VALID_GAME_TYPES, MLBDataProvider
 from pipeline.ingest.mlb_api import MLBStatsAPIClient
 from pipeline.ingest.normalize import (
     GAMES_PARQUET_SCHEMA,
@@ -24,6 +24,7 @@ __all__ = [
     "MLBDataProvider",
     "MLBStatsAPIClient",
     "Team",
+    "VALID_GAME_TYPES",
     "archive_season",
     "filter_resolved_games",
     "games_to_parquet_bytes",

@@ -31,7 +31,31 @@ def _format_jsdoc(description: str | None, indent: str = "") -> list[str]:
     return [f"{indent}/** {description} */"]
 
 
-def _resolve_type(prop: dict[str, Any]) -> str:
+def _resolve_inline_object(prop: dict[str, Any], indent: str) -> str:
+    properties = prop.get("properties")
+    if isinstance(properties, dict) and properties:
+        required = set(prop.get("required", []))
+        child_indent = indent + "  "
+        lines = ["{"]
+        for prop_name, prop_schema in properties.items():
+            lines.extend(_format_jsdoc(prop_schema.get("description"), indent=child_indent))
+            optional = "" if prop_name in required else "?"
+            ts_type = _resolve_type(prop_schema, indent=child_indent)
+            lines.append(f"{child_indent}{prop_name}{optional}: {ts_type};")
+        lines.append(f"{indent}}}")
+        return "\n".join(lines)
+
+    additional = prop.get("additionalProperties")
+    if isinstance(additional, dict):
+        return f"Record<string, {_resolve_type(additional, indent=indent)}>"
+
+    raise ValueError(
+        "Untyped object schema is not allowed (specify '$ref', non-empty 'properties', "
+        f"or typed 'additionalProperties'): {prop!r}"
+    )
+
+
+def _resolve_type(prop: dict[str, Any], indent: str = "") -> str:
     if "$ref" in prop:
         ref: str = prop["$ref"]
         prefix = "#/$defs/"
@@ -55,15 +79,12 @@ def _resolve_type(prop: dict[str, Any]) -> str:
         items = prop.get("items")
         if not isinstance(items, dict):
             raise ValueError(f"Array schema missing dict 'items': {prop!r}")
-        item_ts = _resolve_type(items)
-        if " | " in item_ts:
+        item_ts = _resolve_type(items, indent=indent)
+        if " | " in item_ts or "\n" in item_ts:
             return f"({item_ts})[]"
         return f"{item_ts}[]"
     if schema_type == "object":
-        additional = prop.get("additionalProperties")
-        if isinstance(additional, dict):
-            return f"Record<string, {_resolve_type(additional)}>"
-        return "Record<string, unknown>"
+        return _resolve_inline_object(prop, indent=indent)
 
     raise ValueError(f"Unsupported schema node: {prop!r}")
 
@@ -84,7 +105,7 @@ def _render_def(name: str, definition: dict[str, Any]) -> str:
         for prop_name, prop_schema in definition["properties"].items():
             lines.extend(_format_jsdoc(prop_schema.get("description"), indent="  "))
             optional = "" if prop_name in required else "?"
-            ts_type = _resolve_type(prop_schema)
+            ts_type = _resolve_type(prop_schema, indent="  ")
             lines.append(f"  {prop_name}{optional}: {ts_type};")
         lines.append("}")
         return "\n".join(lines)

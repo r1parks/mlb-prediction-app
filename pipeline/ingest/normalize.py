@@ -5,6 +5,12 @@ Canonical Game schema (persisted to archive/games_{year}.parquet):
     game_number, game_type, series_description, venue_id, home_team_id,
     away_team_id, status, home_runs, away_runs, home_hits, away_hits,
     home_errors, away_errors, innings, home_starter_id, away_starter_id
+
+Note on Tier 1 starter IDs: `home_starter_id` and `away_starter_id` are
+populated from MLB's `/schedule?hydrate=probablePitcher` field (`probablePitcher.id`).
+For future/unplayed games this is the announced probable pitcher; for completed
+games it is best-effort and may occasionally reflect a late scratch. Exact
+boxscore pitcher lines are deferred to v2+ per Section 3 of the Technical Design Doc.
 """
 
 from __future__ import annotations
@@ -18,7 +24,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from pipeline.ingest.base import DEFAULT_GAME_TYPES, MLBDataProvider
+from pipeline.ingest.base import DEFAULT_GAME_TYPES, VALID_GAME_TYPES, MLBDataProvider
 from pipeline.storage import Storage, archive_games_key
 
 LEAGUE_ID_TO_CODE: dict[int, str] = {
@@ -34,8 +40,6 @@ DIVISION_ID_TO_NAME: dict[int, str] = {
     205: "NL Central",
     203: "NL West",
 }
-
-VALID_GAME_TYPES = frozenset({"R", "F", "D", "L", "W"})
 
 # Canonical status priority when collapsing multiple occurrences of the same game_pk.
 # Higher value wins; ties are broken by latest schedule bucket date.
@@ -96,7 +100,11 @@ class Team:
 
 @dataclass(frozen=True)
 class Game:
-    """Canonical normalized MLB game record persisted in Parquet archives."""
+    """Canonical normalized MLB game record persisted in Parquet archives.
+
+    `home_starter_id` and `away_starter_id` store Tier 1 `probablePitcher.id`
+    from `/schedule?hydrate=probablePitcher` (not boxscore-verified starters).
+    """
 
     game_pk: int
     season: int
@@ -120,6 +128,24 @@ class Game:
     innings: int | None
     home_starter_id: int | None
     away_starter_id: int | None
+
+
+@dataclass(frozen=True)
+class _ClassifiedOccurrence:
+    bucket_date: str
+    raw_game: dict[str, Any]
+    status: str
+
+
+@dataclass(frozen=True)
+class _LinescoreStats:
+    home_runs: int | None
+    away_runs: int | None
+    home_hits: int | None
+    away_hits: int | None
+    home_errors: int | None
+    away_errors: int | None
+    innings: int | None
 
 
 def _normalize_league(league_obj: dict[str, Any]) -> str:
@@ -177,6 +203,7 @@ def normalize_game_status(status_obj: dict[str, Any]) -> str:
 
     Never relies on abstractGameState == 'Final' alone, because MLB marks both
     Postponed ('D') and Cancelled ('C') games with abstractGameState == 'Final'.
+    Raises ValueError on unrecognized status dicts so new MLB codes fail loudly.
     """
     coded = str(status_obj.get("codedGameState") or "").strip().upper()
     code = str(status_obj.get("statusCode") or "").strip().upper()
@@ -191,11 +218,11 @@ def normalize_game_status(status_obj: dict[str, Any]) -> str:
         return "suspended"
     if coded in ("F", "O") or detailed.startswith(("final", "completed early", "game over")):
         return "final"
-    if coded in ("I", "M", "N", "Q", "R") or abstract == "live":
+    if coded in ("I", "M", "N", "Q", "R", "W") or abstract == "live":
         return "in_progress"
     if coded in ("S", "P") or abstract == "preview":
         return "scheduled"
-    return "scheduled"
+    raise ValueError(f"Unrecognized MLB game status: {status_obj!r}")
 
 
 def _optional_int(value: Any) -> int | None:
@@ -231,39 +258,7 @@ def _extract_date_prefix(value: Any) -> str | None:
     return None
 
 
-def _parse_single_occurrence(
-    bucket_date: str,
-    raw_game: dict[str, Any],
-    *,
-    season: int,
-    valid_team_ids: set[int] | None,
-    all_occurrences: Sequence[tuple[str, dict[str, Any]]],
-) -> Game:
-    status_obj = raw_game.get("status", {})
-    status = normalize_game_status(status_obj)
-
-    # If a suspended game has a later scheduled resumption occurrence sharing game_pk
-    # and is still non-final, preserve 'suspended' status so callers know it started.
-    if status == "scheduled" and any(
-        normalize_game_status(g.get("status", {})) == "suspended" for _, g in all_occurrences
-    ):
-        status = "suspended"
-
-    official_date = _extract_date_prefix(raw_game.get("officialDate")) or bucket_date
-
-    completion_date: str | None = None
-    if status == "final":
-        candidate_dates = [bucket_date]
-        for occ_bucket, occ_raw in all_occurrences:
-            if normalize_game_status(occ_raw.get("status", {})) == "final":
-                candidate_dates.append(occ_bucket)
-            resume_date = _extract_date_prefix(
-                occ_raw.get("resumeGameDate") or occ_raw.get("resumeDate")
-            )
-            if resume_date is not None:
-                candidate_dates.append(resume_date)
-        completion_date = max(candidate_dates)
-
+def _extract_linescore_stats(raw_game: dict[str, Any]) -> _LinescoreStats:
     teams_obj = raw_game.get("teams", {})
     home_side = teams_obj.get("home", {})
     away_side = teams_obj.get("away", {})
@@ -281,59 +276,151 @@ def _parse_single_occurrence(
     if away_runs is None:
         away_runs = _optional_int(ls_away.get("runs"))
 
-    home_hits = _optional_int(ls_home.get("hits"))
-    away_hits = _optional_int(ls_away.get("hits"))
-    home_errors = _optional_int(ls_home.get("errors"))
-    away_errors = _optional_int(ls_away.get("errors"))
-    innings = _optional_int(linescore.get("currentInning"))
-
-    home_starter_id = _optional_int((home_side.get("probablePitcher") or {}).get("id"))
-    away_starter_id = _optional_int((away_side.get("probablePitcher") or {}).get("id"))
-    venue_id = _optional_int((raw_game.get("venue") or {}).get("id"))
-
-    game_season = _optional_int(raw_game.get("season")) or season
-    game_number = _optional_int(raw_game.get("gameNumber")) or 1
-
-    return Game(
-        game_pk=int(raw_game["gamePk"]),
-        season=game_season,
-        date=official_date,
-        completion_date=completion_date,
-        game_datetime=str(raw_game.get("gameDate") or ""),
-        start_time_tbd=bool(status_obj.get("startTimeTBD", False)),
-        game_number=game_number,
-        game_type=str(raw_game.get("gameType") or "R"),
-        series_description=str(raw_game.get("seriesDescription") or ""),
-        venue_id=venue_id,
-        home_team_id=_extract_team_id(home_side, valid_team_ids),
-        away_team_id=_extract_team_id(away_side, valid_team_ids),
-        status=status,
+    return _LinescoreStats(
         home_runs=home_runs,
         away_runs=away_runs,
-        home_hits=home_hits,
-        away_hits=away_hits,
-        home_errors=home_errors,
-        away_errors=away_errors,
-        innings=innings,
-        home_starter_id=home_starter_id,
-        away_starter_id=away_starter_id,
+        home_hits=_optional_int(ls_home.get("hits")),
+        away_hits=_optional_int(ls_away.get("hits")),
+        home_errors=_optional_int(ls_home.get("errors")),
+        away_errors=_optional_int(ls_away.get("errors")),
+        innings=_optional_int(linescore.get("currentInning")),
     )
 
 
 def _select_authoritative_occurrence(
-    occurrences: Sequence[tuple[str, dict[str, Any]]],
-) -> tuple[str, dict[str, Any]]:
-    def sort_key(item: tuple[str, dict[str, Any]]) -> tuple[int, str, int, str]:
-        bucket_date, raw_game = item
-        status = normalize_game_status(raw_game.get("status", {}))
+    occurrences: Sequence[_ClassifiedOccurrence],
+) -> _ClassifiedOccurrence:
+    def sort_key(occ: _ClassifiedOccurrence) -> tuple[int, str, int, str]:
         return (
-            _STATUS_PRIORITY.get(status, 0),
-            bucket_date,
-            _ACTIVE_TIEBREAK.get(status, 0),
-            str(raw_game.get("gameDate") or ""),
+            _STATUS_PRIORITY[occ.status],
+            occ.bucket_date,
+            _ACTIVE_TIEBREAK.get(occ.status, 0),
+            str(occ.raw_game.get("gameDate") or ""),
         )
 
     return max(occurrences, key=sort_key)
+
+
+def _resolve_completion_date(
+    chosen: _ClassifiedOccurrence,
+    all_occurrences: Sequence[_ClassifiedOccurrence],
+) -> str | None:
+    """Determine the actual date a final game completed.
+
+    Prefers the latest schedule bucket date among final occurrences so a stale
+    planned `resumeGameDate` can never override the actual completion date.
+    Only falls back to `resumeGameDate` when a single final occurrence (e.g. a
+    partial date slice) carries a resume date without the resumed bucket present.
+    """
+    if chosen.status != "final":
+        return None
+
+    final_buckets = {occ.bucket_date for occ in all_occurrences if occ.status == "final"}
+    if len(final_buckets) > 1:
+        return max(final_buckets)
+
+    if _extract_date_prefix(
+        chosen.raw_game.get("resumedFromDate") or chosen.raw_game.get("resumedFrom")
+    ):
+        return chosen.bucket_date
+
+    resume_date = _extract_date_prefix(
+        chosen.raw_game.get("resumeGameDate") or chosen.raw_game.get("resumeDate")
+    )
+    if resume_date is not None:
+        return max(chosen.bucket_date, resume_date)
+    return chosen.bucket_date
+
+
+def _drop_superseded_postponements(
+    chosen_by_pk: dict[int, _ClassifiedOccurrence],
+    occurrences_by_pk: dict[int, list[_ClassifiedOccurrence]],
+    valid_team_ids: set[int] | None,
+) -> dict[int, _ClassifiedOccurrence]:
+    """Drop postponed stubs superseded by a distinct-game_pk replacement.
+
+    Inspects every occurrence across all game_pks (including replacements that
+    were themselves postponed) so arbitrary-length postponement chains collapse
+    to the single latest replacement game.
+    """
+    superseded_links: set[tuple[str, str, int | None, int | None]] = set()
+    for occs in occurrences_by_pk.values():
+        for occ in occs:
+            rescheduled_from = _extract_date_prefix(
+                occ.raw_game.get("rescheduledFromDate") or occ.raw_game.get("rescheduledFrom")
+            )
+            if rescheduled_from is None:
+                continue
+            teams_obj = occ.raw_game.get("teams", {})
+            h_id = _extract_team_id(teams_obj.get("home", {}), valid_team_ids)
+            a_id = _extract_team_id(teams_obj.get("away", {}), valid_team_ids)
+            superseded_links.add((rescheduled_from, occ.bucket_date, h_id, a_id))
+
+    kept: dict[int, _ClassifiedOccurrence] = {}
+    for game_pk, chosen in chosen_by_pk.items():
+        if chosen.status == "postponed":
+            resched_date = _extract_date_prefix(
+                chosen.raw_game.get("rescheduleGameDate")
+                or chosen.raw_game.get("rescheduleDate")
+            )
+            if resched_date is not None:
+                teams_obj = chosen.raw_game.get("teams", {})
+                h_id = _extract_team_id(teams_obj.get("home", {}), valid_team_ids)
+                a_id = _extract_team_id(teams_obj.get("away", {}), valid_team_ids)
+                if (chosen.bucket_date, resched_date, h_id, a_id) in superseded_links:
+                    continue
+        kept[game_pk] = chosen
+    return kept
+
+
+def _build_game(
+    chosen: _ClassifiedOccurrence,
+    all_occurrences: Sequence[_ClassifiedOccurrence],
+    *,
+    season: int,
+    valid_team_ids: set[int] | None,
+) -> Game:
+    raw_game = chosen.raw_game
+    status_obj = raw_game.get("status", {})
+    status = chosen.status
+
+    # If a suspended game has a later scheduled resumption sharing game_pk
+    # and is still non-final, preserve 'suspended' status so callers know it started.
+    if status == "scheduled" and any(occ.status == "suspended" for occ in all_occurrences):
+        status = "suspended"
+
+    official_date = _extract_date_prefix(raw_game.get("officialDate")) or chosen.bucket_date
+    completion_date = _resolve_completion_date(chosen, all_occurrences)
+
+    teams_obj = raw_game.get("teams", {})
+    home_side = teams_obj.get("home", {})
+    away_side = teams_obj.get("away", {})
+    stats = _extract_linescore_stats(raw_game)
+
+    return Game(
+        game_pk=int(raw_game["gamePk"]),
+        season=_optional_int(raw_game.get("season")) or season,
+        date=official_date,
+        completion_date=completion_date,
+        game_datetime=str(raw_game.get("gameDate") or ""),
+        start_time_tbd=bool(status_obj.get("startTimeTBD", False)),
+        game_number=_optional_int(raw_game.get("gameNumber")) or 1,
+        game_type=str(raw_game.get("gameType") or "R"),
+        series_description=str(raw_game.get("seriesDescription") or ""),
+        venue_id=_optional_int((raw_game.get("venue") or {}).get("id")),
+        home_team_id=_extract_team_id(home_side, valid_team_ids),
+        away_team_id=_extract_team_id(away_side, valid_team_ids),
+        status=status,
+        home_runs=stats.home_runs,
+        away_runs=stats.away_runs,
+        home_hits=stats.home_hits,
+        away_hits=stats.away_hits,
+        home_errors=stats.home_errors,
+        away_errors=stats.away_errors,
+        innings=stats.innings,
+        home_starter_id=_optional_int((home_side.get("probablePitcher") or {}).get("id")),
+        away_starter_id=_optional_int((away_side.get("probablePitcher") or {}).get("id")),
+    )
 
 
 def normalize_schedule(
@@ -348,71 +435,44 @@ def normalize_schedule(
     Handles:
     - Strict keying by game_pk (doubleheaders never collide).
     - Postponed games that already have a rescheduled replacement (same game_pk
-      or explicit rescheduledFromDate match) are deduplicated so they are never
-      double-counted.
+      or chained distinct-game_pk replacements) are deduplicated.
     - Postponed games still awaiting a makeup date are retained with status='postponed'.
     - Suspended games resumed on a later date collapse to one record whose
-      `date` is officialDate and `completion_date` is the resumption/final date.
+      `date` is officialDate and `completion_date` is the actual final date.
     - Cancelled games are retained with status='cancelled' and completion_date=None.
     - Completed Early games are normalized as status='final'.
     """
     team_id_set = set(valid_team_ids) if valid_team_ids is not None else None
     allowed_types = set(allowed_game_types)
 
-    occurrences_by_pk: dict[int, list[tuple[str, dict[str, Any]]]] = defaultdict(list)
+    occurrences_by_pk: dict[int, list[_ClassifiedOccurrence]] = defaultdict(list)
     for date_entry in raw_schedule_payload.get("dates", []):
         bucket_date = str(date_entry.get("date") or "")
         for raw_game in date_entry.get("games", []):
             game_type = str(raw_game.get("gameType") or "")
             if game_type not in allowed_types:
                 continue
+            status = normalize_game_status(raw_game.get("status", {}))
             game_pk = int(raw_game["gamePk"])
-            occurrences_by_pk[game_pk].append((bucket_date, raw_game))
-
-    # Track makeup games that explicitly reference a prior date (handles the rare
-    # case where a replacement game was assigned a distinct game_pk).
-    rescheduled_targets: set[tuple[str, str, int | None, int | None]] = set()
-    chosen_by_pk: dict[int, tuple[str, dict[str, Any], list[tuple[str, dict[str, Any]]]]] = {}
-
-    for game_pk, occs in occurrences_by_pk.items():
-        bucket_date, chosen_raw = _select_authoritative_occurrence(occs)
-        chosen_by_pk[game_pk] = (bucket_date, chosen_raw, occs)
-        chosen_status = normalize_game_status(chosen_raw.get("status", {}))
-        if chosen_status != "postponed":
-            rescheduled_from = _extract_date_prefix(
-                chosen_raw.get("rescheduledFromDate") or chosen_raw.get("rescheduledFrom")
+            occurrences_by_pk[game_pk].append(
+                _ClassifiedOccurrence(bucket_date=bucket_date, raw_game=raw_game, status=status)
             )
-            if rescheduled_from is not None:
-                teams_obj = chosen_raw.get("teams", {})
-                h_id = _extract_team_id(teams_obj.get("home", {}), team_id_set)
-                a_id = _extract_team_id(teams_obj.get("away", {}), team_id_set)
-                rescheduled_targets.add((rescheduled_from, bucket_date, h_id, a_id))
 
-    games: list[Game] = []
-    for game_pk, (bucket_date, chosen_raw, occs) in chosen_by_pk.items():
-        chosen_status = normalize_game_status(chosen_raw.get("status", {}))
-        if chosen_status == "postponed":
-            # Drop orphan postponed stub only if a distinct-gamePk makeup already exists.
-            resched_date = _extract_date_prefix(
-                chosen_raw.get("rescheduleGameDate") or chosen_raw.get("rescheduleDate")
-            )
-            if resched_date is not None:
-                teams_obj = chosen_raw.get("teams", {})
-                h_id = _extract_team_id(teams_obj.get("home", {}), team_id_set)
-                a_id = _extract_team_id(teams_obj.get("away", {}), team_id_set)
-                if (bucket_date, resched_date, h_id, a_id) in rescheduled_targets:
-                    continue
+    chosen_by_pk = {
+        game_pk: _select_authoritative_occurrence(occs)
+        for game_pk, occs in occurrences_by_pk.items()
+    }
+    kept_by_pk = _drop_superseded_postponements(chosen_by_pk, occurrences_by_pk, team_id_set)
 
-        games.append(
-            _parse_single_occurrence(
-                bucket_date,
-                chosen_raw,
-                season=season,
-                valid_team_ids=team_id_set,
-                all_occurrences=occs,
-            )
+    games = [
+        _build_game(
+            chosen,
+            occurrences_by_pk[game_pk],
+            season=season,
+            valid_team_ids=team_id_set,
         )
-
+        for game_pk, chosen in kept_by_pk.items()
+    ]
     games.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
     return games
 
@@ -451,11 +511,55 @@ def games_to_parquet_bytes(games: Sequence[Game]) -> bytes:
     return buffer.getvalue()
 
 
+def _is_compatible_arrow_type(actual: pa.DataType, expected: pa.DataType, nullable: bool) -> bool:
+    if actual == expected:
+        return True
+    if nullable and pa.types.is_null(actual):
+        return True
+    if pa.types.is_integer(expected) and pa.types.is_integer(actual):
+        return True
+    if pa.types.is_string(expected) and (pa.types.is_string(actual) or pa.types.is_large_string(actual)):
+        return True
+    return False
+
+
 def parquet_bytes_to_games(data: bytes) -> list[Game]:
-    """Deserialize Parquet bytes back into canonical Game records."""
+    """Deserialize Parquet bytes into canonical Game records with schema validation.
+
+    Supports forward/backward schema evolution cleanly:
+    - Missing required (non-nullable) columns raise ValueError.
+    - Missing optional (nullable) columns default to None.
+    - Extra unknown columns in newer archives are ignored.
+    - Incompatible column types or nulls in non-nullable columns raise ValueError.
+    """
     table = pq.read_table(BytesIO(data))
-    rows = table.to_pylist()
-    return [Game(**row) for row in rows]
+    num_rows = table.num_rows
+    available = set(table.column_names)
+
+    validated_arrays: list[pa.Array | pa.ChunkedArray] = []
+    for field in GAMES_PARQUET_SCHEMA:
+        if field.name not in available:
+            if not field.nullable:
+                raise ValueError(f"Parquet archive missing required column: {field.name!r}")
+            validated_arrays.append(pa.nulls(num_rows, type=field.type))
+            continue
+
+        col = table[field.name]
+        if not _is_compatible_arrow_type(col.type, field.type, field.nullable):
+            raise ValueError(
+                f"Parquet column {field.name!r} has incompatible type {col.type} "
+                f"(expected {field.type})"
+            )
+        if not field.nullable and col.null_count > 0:
+            raise ValueError(
+                f"Parquet required column {field.name!r} contains {col.null_count} null values"
+            )
+        if col.type != field.type:
+            col = col.cast(field.type)
+        validated_arrays.append(col)
+
+    normalized_table = pa.table(validated_arrays, schema=GAMES_PARQUET_SCHEMA)
+    return [Game(**row) for row in normalized_table.to_pylist()]
 
 
 def archive_season(

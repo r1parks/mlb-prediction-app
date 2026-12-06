@@ -13,8 +13,10 @@ import argparse
 import os
 import sys
 from collections import Counter
+from contextlib import nullcontext
 from pathlib import Path
 
+from pipeline.ingest.base import MLBDataProvider
 from pipeline.ingest.mlb_api import MLBStatsAPIClient
 from pipeline.ingest.normalize import archive_season
 from pipeline.storage import LocalStorage, Storage, archive_games_key
@@ -26,7 +28,12 @@ def _build_storage(storage_dir: Path) -> Storage:
     return LocalStorage(storage_dir)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    *,
+    provider: MLBDataProvider | None = None,
+    storage: Storage | None = None,
+) -> int:
     parser = argparse.ArgumentParser(description="MLB Prediction Web App pipeline CLI.")
     parser.add_argument(
         "--archive-season",
@@ -46,10 +53,12 @@ def main(argv: list[str] | None = None) -> int:
     if not args.archive_season:
         parser.error("Specify --archive-season YYYY (additional modes will be added in Step 6).")
 
-    storage = _build_storage(args.storage_dir)
-    with MLBStatsAPIClient() as client:
+    active_storage = storage if storage is not None else _build_storage(args.storage_dir)
+    provider_cm = nullcontext(provider) if provider is not None else MLBStatsAPIClient()
+
+    with provider_cm as active_provider:
         for season in args.archive_season:
-            games = archive_season(season, client, storage)
+            games = archive_season(season, active_provider, active_storage)
             counts_by_type = Counter(g.game_type for g in games)
             counts_by_status = Counter(g.status for g in games)
             key = archive_games_key(season)

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
@@ -15,10 +17,12 @@ from pipeline.ingest.normalize import (
     GAMES_PARQUET_SCHEMA,
     archive_season,
     filter_resolved_games,
+    games_to_parquet_bytes,
     load_archived_season,
     normalize_game_status,
     normalize_schedule,
     normalize_teams,
+    parquet_bytes_to_games,
 )
 from pipeline.storage import LocalStorage, archive_games_key
 
@@ -44,6 +48,9 @@ class _StaticFixtureProvider(MLBDataProvider):
     ) -> dict[str, Any]:
         return self._schedule
 
+    def fetch_standings(self, date: str) -> dict[str, Any]:
+        return {"records": []}
+
 
 def test_normalize_teams_captures_franchise_abbreviation_change_oak_to_ath() -> None:
     teams_2024 = normalize_teams(_load_json("mlb_teams_2024.json"), season=2024)
@@ -65,7 +72,6 @@ def test_normalize_teams_captures_franchise_abbreviation_change_oak_to_ath() -> 
     assert by_id_2025[133].league == "AL"
     assert by_id_2025[133].division == "AL West"
 
-    # All 6 MLB divisions have 5 teams each.
     divisions_2025 = {t.division for t in teams_2025}
     assert divisions_2025 == {
         "AL East",
@@ -75,6 +81,62 @@ def test_normalize_teams_captures_franchise_abbreviation_change_oak_to_ath() -> 
         "NL Central",
         "NL West",
     }
+
+
+def test_normalize_teams_name_fallback_and_errors() -> None:
+    raw = {
+        "teams": [
+            {
+                "id": 147,
+                "abbreviation": "nyy",
+                "name": "New York Yankees",
+                "league": {"name": "American League"},
+                "division": {"name": "American League East"},
+                "sport": {"id": 1},
+            },
+            {
+                "id": 999,
+                "abbreviation": "AAA",
+                "name": "Minor League Club",
+                "league": {"name": "Other"},
+                "division": {"name": "Other"},
+                "sport": {"id": 11},
+            },
+        ]
+    }
+    teams = normalize_teams(raw, season=2027)
+    assert len(teams) == 1
+    assert teams[0].abbr == "NYY"
+    assert teams[0].league == "AL"
+    assert teams[0].division == "AL East"
+
+    bad_league = {
+        "teams": [
+            {
+                "id": 147,
+                "abbreviation": "NYY",
+                "name": "New York Yankees",
+                "league": {"name": "Unknown League"},
+                "division": {"id": 201},
+            }
+        ]
+    }
+    with pytest.raises(ValueError, match="Unrecognized MLB league"):
+        normalize_teams(bad_league, season=2027)
+
+    bad_div = {
+        "teams": [
+            {
+                "id": 147,
+                "abbreviation": "NYY",
+                "name": "New York Yankees",
+                "league": {"id": 103},
+                "division": {"name": "Unknown Division"},
+            }
+        ]
+    }
+    with pytest.raises(ValueError, match="Unrecognized MLB division"):
+        normalize_teams(bad_div, season=2027)
 
 
 def test_normalize_real_2024_schedule_anomalies() -> None:
@@ -195,19 +257,20 @@ def test_postponed_game_awaiting_makeup_date_is_retained() -> None:
     assert games[0].completion_date is None
 
 
-def test_postponed_game_with_distinct_game_pk_makeup_is_deduplicated() -> None:
+def test_chained_distinct_game_pk_postponements_collapse_to_single_makeup() -> None:
+    """A (postponed) -> B (postponed, distinct pk) -> C (scheduled, distinct pk) => only C."""
     raw = {
         "dates": [
             {
-                "date": "2027-05-03",
+                "date": "2027-04-10",
                 "games": [
                     {
                         "gamePk": 900010,
                         "gameType": "R",
                         "season": "2027",
-                        "officialDate": "2027-05-03",
-                        "gameDate": "2027-05-03T23:05:00Z",
-                        "rescheduleGameDate": "2027-07-10",
+                        "officialDate": "2027-04-10",
+                        "gameDate": "2027-04-10T23:05:00Z",
+                        "rescheduleGameDate": "2027-05-01",
                         "gameNumber": 1,
                         "status": {
                             "abstractGameState": "Final",
@@ -224,15 +287,41 @@ def test_postponed_game_with_distinct_game_pk_makeup_is_deduplicated() -> None:
                 ],
             },
             {
+                "date": "2027-05-01",
+                "games": [
+                    {
+                        "gamePk": 900011,
+                        "gameType": "R",
+                        "season": "2027",
+                        "officialDate": "2027-05-01",
+                        "gameDate": "2027-05-01T17:05:00Z",
+                        "rescheduledFromDate": "2027-04-10",
+                        "rescheduleGameDate": "2027-07-10",
+                        "gameNumber": 2,
+                        "status": {
+                            "abstractGameState": "Final",
+                            "codedGameState": "D",
+                            "detailedState": "Postponed",
+                            "statusCode": "DI",
+                            "startTimeTBD": True,
+                        },
+                        "teams": {
+                            "home": {"team": {"id": 147}},
+                            "away": {"team": {"id": 110}},
+                        },
+                    }
+                ],
+            },
+            {
                 "date": "2027-07-10",
                 "games": [
                     {
-                        "gamePk": 900099,
+                        "gamePk": 900012,
                         "gameType": "R",
                         "season": "2027",
                         "officialDate": "2027-07-10",
                         "gameDate": "2027-07-10T17:05:00Z",
-                        "rescheduledFromDate": "2027-05-03",
+                        "rescheduledFromDate": "2027-05-01",
                         "gameNumber": 2,
                         "status": {
                             "abstractGameState": "Preview",
@@ -252,9 +341,106 @@ def test_postponed_game_with_distinct_game_pk_makeup_is_deduplicated() -> None:
     }
 
     games = normalize_schedule(raw, season=2027, valid_team_ids={147, 110})
-    assert [g.game_pk for g in games] == [900099]
+    assert [g.game_pk for g in games] == [900012]
     assert games[0].status == "scheduled"
     assert games[0].start_time_tbd is True
+
+
+def test_stale_planned_resume_date_does_not_override_actual_completion_date() -> None:
+    """If a suspended game finishes earlier than a stale resumeGameDate, use actual final date."""
+    raw = {
+        "dates": [
+            {
+                "date": "2027-06-01",
+                "games": [
+                    {
+                        "gamePk": 900030,
+                        "gameType": "R",
+                        "season": "2027",
+                        "officialDate": "2027-06-01",
+                        "gameDate": "2027-06-01T23:10:00Z",
+                        "resumeGameDate": "2027-06-10",
+                        "gameNumber": 1,
+                        "status": {
+                            "abstractGameState": "Final",
+                            "codedGameState": "F",
+                            "detailedState": "Final",
+                            "statusCode": "F",
+                            "startTimeTBD": False,
+                        },
+                        "teams": {
+                            "home": {"team": {"id": 111}, "score": 3},
+                            "away": {"team": {"id": 141}, "score": 2},
+                        },
+                    }
+                ],
+            },
+            {
+                "date": "2027-06-05",
+                "games": [
+                    {
+                        "gamePk": 900030,
+                        "gameType": "R",
+                        "season": "2027",
+                        "officialDate": "2027-06-01",
+                        "gameDate": "2027-06-05T18:05:00Z",
+                        "resumedFromDate": "2027-06-01",
+                        "gameNumber": 1,
+                        "status": {
+                            "abstractGameState": "Final",
+                            "codedGameState": "F",
+                            "detailedState": "Final",
+                            "statusCode": "F",
+                            "startTimeTBD": False,
+                        },
+                        "teams": {
+                            "home": {"team": {"id": 111}, "score": 3},
+                            "away": {"team": {"id": 141}, "score": 2},
+                        },
+                    }
+                ],
+            },
+        ]
+    }
+
+    games = normalize_schedule(raw, season=2027, valid_team_ids={111, 141})
+    assert len(games) == 1
+    assert games[0].date == "2027-06-01"
+    assert games[0].completion_date == "2027-06-05"
+
+
+def test_single_occurrence_suspended_slice_uses_resume_date_fallback() -> None:
+    raw = {
+        "dates": [
+            {
+                "date": "2027-06-01",
+                "games": [
+                    {
+                        "gamePk": 900031,
+                        "gameType": "R",
+                        "season": "2027",
+                        "officialDate": "2027-06-01",
+                        "gameDate": "2027-06-01T23:10:00Z",
+                        "resumeGameDate": "2027-06-05",
+                        "gameNumber": 1,
+                        "status": {
+                            "abstractGameState": "Final",
+                            "codedGameState": "F",
+                            "detailedState": "Final",
+                            "statusCode": "F",
+                            "startTimeTBD": False,
+                        },
+                        "teams": {
+                            "home": {"team": {"id": 111}, "score": 3},
+                            "away": {"team": {"id": 141}, "score": 2},
+                        },
+                    }
+                ],
+            }
+        ]
+    }
+    games = normalize_schedule(raw, season=2027, valid_team_ids={111, 141})
+    assert games[0].completion_date == "2027-06-05"
 
 
 def test_suspended_in_progress_game_remains_non_final_until_completed() -> None:
@@ -398,6 +584,18 @@ def test_normalize_game_status(status_obj: dict[str, Any], expected: str) -> Non
     assert normalize_game_status(status_obj) == expected
 
 
+def test_normalize_game_status_raises_on_unknown_code() -> None:
+    with pytest.raises(ValueError, match="Unrecognized MLB game status"):
+        normalize_game_status(
+            {
+                "abstractGameState": "Unknown",
+                "codedGameState": "Z",
+                "statusCode": "ZZ",
+                "detailedState": "Mystery State",
+            }
+        )
+
+
 def test_archive_season_roundtrip_via_local_storage(tmp_path: Path) -> None:
     storage = LocalStorage(tmp_path)
     provider = _StaticFixtureProvider(
@@ -409,10 +607,53 @@ def test_archive_season_roundtrip_via_local_storage(tmp_path: Path) -> None:
     key = archive_games_key(2024)
     assert storage.exists(key)
 
-    # Verify exact PyArrow Parquet schema matches the 22 canonical columns.
     table = pq.read_table(tmp_path / key)
     assert table.schema.names == GAMES_PARQUET_SCHEMA.names
 
     loaded = load_archived_season(2024, storage)
     assert loaded == written
     assert len(loaded) == 8
+
+
+def test_parquet_schema_evolution_and_validation() -> None:
+    teams_2024 = normalize_teams(_load_json("mlb_teams_2024.json"), season=2024)
+    games = normalize_schedule(
+        _load_json("mlb_schedule_anomalies_2024.json"),
+        season=2024,
+        valid_team_ids={t.team_id for t in teams_2024},
+    )
+    base_table = pq.read_table(BytesIO(games_to_parquet_bytes(games)))
+
+    # 1. Missing optional column defaults to None; extra unknown column is ignored.
+    evolved = base_table.drop(["away_starter_id"]).append_column(
+        "future_v2_col", pa.array(["x"] * base_table.num_rows)
+    )
+    buf = BytesIO()
+    pq.write_table(evolved, buf)
+    loaded = parquet_bytes_to_games(buf.getvalue())
+    assert len(loaded) == len(games)
+    assert all(g.away_starter_id is None for g in loaded)
+
+    # 2. Missing required column raises ValueError.
+    missing_req = base_table.drop(["game_pk"])
+    buf = BytesIO()
+    pq.write_table(missing_req, buf)
+    with pytest.raises(ValueError, match="missing required column: 'game_pk'"):
+        parquet_bytes_to_games(buf.getvalue())
+
+    # 3. Incompatible column type raises ValueError.
+    idx = base_table.schema.get_field_index("season")
+    bad_type = base_table.set_column(idx, "season", pa.array(["2024"] * base_table.num_rows))
+    buf = BytesIO()
+    pq.write_table(bad_type, buf)
+    with pytest.raises(ValueError, match="incompatible type"):
+        parquet_bytes_to_games(buf.getvalue())
+
+    # 4. Null in required non-nullable column raises ValueError.
+    idx = base_table.schema.get_field_index("status")
+    null_statuses = [None] + ["final"] * (base_table.num_rows - 1)
+    bad_null = base_table.set_column(idx, "status", pa.array(null_statuses, type=pa.string()))
+    buf = BytesIO()
+    pq.write_table(bad_null, buf)
+    with pytest.raises(ValueError, match="contains 1 null values"):
+        parquet_bytes_to_games(buf.getvalue())

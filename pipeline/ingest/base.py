@@ -1,4 +1,4 @@
-"""Abstract data provider interface for MLB schedule and team ingestion."""
+"""Abstract data provider interface for MLB schedule, team, and standings ingestion."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from typing import Any
 
 DEFAULT_GAME_TYPES: tuple[str, ...] = ("R", "F", "D", "L", "W")
+VALID_GAME_TYPES: frozenset[str] = frozenset(DEFAULT_GAME_TYPES)
 
 
 class MLBDataProvider(ABC):
@@ -23,3 +24,7 @@ class MLBDataProvider(ABC):
         game_types: Sequence[str] = DEFAULT_GAME_TYPES,
     ) -> dict[str, Any]:
         """Fetch raw hydrated MLB schedule payload for a given season."""
+
+    @abstractmethod
+    def fetch_standings(self, date: str) -> dict[str, Any]:
+        """Fetch raw MLB /standings payload for a date (validation reference only)."""
