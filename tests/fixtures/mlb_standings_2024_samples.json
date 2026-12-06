@@ -1,0 +1,2256 @@
+{
+  "2024-03-28": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 6
+          },
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 8
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 2
+          },
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 1
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -6
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 1
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 3
+          },
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 8
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -1
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -3
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 1
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -8
+          },
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -1
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -8
+          },
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -2
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 0,
+            "losses": 0,
+            "runDifferential": 0
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 0,
+            "losses": 0,
+            "runDifferential": 0
+          },
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 0,
+            "losses": 0,
+            "runDifferential": 0
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -1
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -6
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 6
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 1
+          },
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 0,
+            "losses": 0,
+            "runDifferential": 0
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -6
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -1
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 1,
+            "losses": 0,
+            "runDifferential": 15
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 2,
+            "losses": 1,
+            "runDifferential": 3
+          },
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 2,
+            "losses": 1,
+            "runDifferential": 5
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -15
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 0,
+            "losses": 1,
+            "runDifferential": -2
+          }
+        ]
+      }
+    ]
+  },
+  "2024-05-01": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 19,
+            "losses": 11,
+            "runDifferential": 36
+          },
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 20,
+            "losses": 12,
+            "runDifferential": 41
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 18,
+            "losses": 13,
+            "runDifferential": 41
+          },
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 15,
+            "losses": 17,
+            "runDifferential": -31
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 14,
+            "losses": 18,
+            "runDifferential": -43
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 20,
+            "losses": 10,
+            "runDifferential": 46
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 19,
+            "losses": 13,
+            "runDifferential": 50
+          },
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 18,
+            "losses": 13,
+            "runDifferential": 10
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 17,
+            "losses": 13,
+            "runDifferential": 15
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 6,
+            "losses": 25,
+            "runDifferential": -84
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 17,
+            "losses": 14,
+            "runDifferential": 9
+          },
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 16,
+            "losses": 15,
+            "runDifferential": 12
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 15,
+            "losses": 17,
+            "runDifferential": -32
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 11,
+            "losses": 20,
+            "runDifferential": -38
+          },
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 10,
+            "losses": 20,
+            "runDifferential": -22
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 20,
+            "losses": 9,
+            "runDifferential": 48
+          },
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 21,
+            "losses": 11,
+            "runDifferential": 27
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 15,
+            "losses": 15,
+            "runDifferential": -10
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 15,
+            "losses": 15,
+            "runDifferential": 6
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 8,
+            "losses": 24,
+            "runDifferential": -60
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 19,
+            "losses": 11,
+            "runDifferential": 25
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 19,
+            "losses": 12,
+            "runDifferential": 15
+          },
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 16,
+            "losses": 15,
+            "runDifferential": 18
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 14,
+            "losses": 17,
+            "runDifferential": -30
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 14,
+            "losses": 18,
+            "runDifferential": -17
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 20,
+            "losses": 13,
+            "runDifferential": 49
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 16,
+            "losses": 18,
+            "runDifferential": 0
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 14,
+            "losses": 17,
+            "runDifferential": -25
+          },
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 14,
+            "losses": 18,
+            "runDifferential": 18
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 7,
+            "losses": 23,
+            "runDifferential": -74
+          }
+        ]
+      }
+    ]
+  },
+  "2024-05-22": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 34,
+            "losses": 17,
+            "runDifferential": 79
+          },
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 29,
+            "losses": 18,
+            "runDifferential": 52
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 26,
+            "losses": 24,
+            "runDifferential": 39
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 25,
+            "losses": 26,
+            "runDifferential": -40
+          },
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 22,
+            "losses": 26,
+            "runDifferential": -38
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 33,
+            "losses": 17,
+            "runDifferential": 65
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 32,
+            "losses": 19,
+            "runDifferential": 72
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 26,
+            "losses": 23,
+            "runDifferential": 5
+          },
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 23,
+            "losses": 26,
+            "runDifferential": 0
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 15,
+            "losses": 35,
+            "runDifferential": -107
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 27,
+            "losses": 23,
+            "runDifferential": 1
+          },
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 24,
+            "losses": 26,
+            "runDifferential": -4
+          },
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 22,
+            "losses": 28,
+            "runDifferential": -8
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 20,
+            "losses": 30,
+            "runDifferential": -28
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 20,
+            "losses": 31,
+            "runDifferential": -60
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 36,
+            "losses": 14,
+            "runDifferential": 90
+          },
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 28,
+            "losses": 18,
+            "runDifferential": 46
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 21,
+            "losses": 27,
+            "runDifferential": -21
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 21,
+            "losses": 28,
+            "runDifferential": -19
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 17,
+            "losses": 34,
+            "runDifferential": -82
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 28,
+            "losses": 21,
+            "runDifferential": 38
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 27,
+            "losses": 23,
+            "runDifferential": 2
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 23,
+            "losses": 26,
+            "runDifferential": -43
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 23,
+            "losses": 27,
+            "runDifferential": -30
+          },
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 20,
+            "losses": 29,
+            "runDifferential": -9
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 33,
+            "losses": 19,
+            "runDifferential": 77
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 26,
+            "losses": 26,
+            "runDifferential": 14
+          },
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 24,
+            "losses": 26,
+            "runDifferential": 7
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 24,
+            "losses": 26,
+            "runDifferential": -25
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 16,
+            "losses": 32,
+            "runDifferential": -73
+          }
+        ]
+      }
+    ]
+  },
+  "2024-08-25": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 77,
+            "losses": 54,
+            "runDifferential": 128
+          },
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 76,
+            "losses": 56,
+            "runDifferential": 86
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 67,
+            "losses": 63,
+            "runDifferential": 10
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 65,
+            "losses": 65,
+            "runDifferential": -56
+          },
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 64,
+            "losses": 68,
+            "runDifferential": -64
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 75,
+            "losses": 55,
+            "runDifferential": 77
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 72,
+            "losses": 58,
+            "runDifferential": 73
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 72,
+            "losses": 58,
+            "runDifferential": 96
+          },
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 65,
+            "losses": 66,
+            "runDifferential": 10
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 31,
+            "losses": 100,
+            "runDifferential": -276
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 70,
+            "losses": 60,
+            "runDifferential": 73
+          },
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 66,
+            "losses": 65,
+            "runDifferential": 15
+          },
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 60,
+            "losses": 71,
+            "runDifferential": -45
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 56,
+            "losses": 75,
+            "runDifferential": -80
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 54,
+            "losses": 77,
+            "runDifferential": -123
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 76,
+            "losses": 54,
+            "runDifferential": 114
+          },
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 70,
+            "losses": 60,
+            "runDifferential": 51
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 68,
+            "losses": 63,
+            "runDifferential": 30
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 59,
+            "losses": 72,
+            "runDifferential": -61
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 47,
+            "losses": 83,
+            "runDifferential": -184
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 75,
+            "losses": 55,
+            "runDifferential": 111
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 65,
+            "losses": 65,
+            "runDifferential": -56
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 65,
+            "losses": 66,
+            "runDifferential": 18
+          },
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 63,
+            "losses": 68,
+            "runDifferential": 29
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 62,
+            "losses": 68,
+            "runDifferential": -28
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 78,
+            "losses": 53,
+            "runDifferential": 116
+          },
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 75,
+            "losses": 56,
+            "runDifferential": 92
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 74,
+            "losses": 58,
+            "runDifferential": 64
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 66,
+            "losses": 66,
+            "runDifferential": -12
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 48,
+            "losses": 83,
+            "runDifferential": -208
+          }
+        ]
+      }
+    ]
+  },
+  "2024-08-26": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 78,
+            "losses": 54,
+            "runDifferential": 131
+          },
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 76,
+            "losses": 56,
+            "runDifferential": 86
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 67,
+            "losses": 64,
+            "runDifferential": 6
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 65,
+            "losses": 66,
+            "runDifferential": -60
+          },
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 65,
+            "losses": 68,
+            "runDifferential": -60
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 75,
+            "losses": 57,
+            "runDifferential": 71
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 74,
+            "losses": 58,
+            "runDifferential": 102
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 72,
+            "losses": 59,
+            "runDifferential": 69
+          },
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 66,
+            "losses": 66,
+            "runDifferential": 13
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 31,
+            "losses": 101,
+            "runDifferential": -279
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 70,
+            "losses": 61,
+            "runDifferential": 72
+          },
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 67,
+            "losses": 65,
+            "runDifferential": 19
+          },
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 60,
+            "losses": 71,
+            "runDifferential": -45
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 56,
+            "losses": 75,
+            "runDifferential": -80
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 54,
+            "losses": 77,
+            "runDifferential": -123
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 77,
+            "losses": 54,
+            "runDifferential": 115
+          },
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 71,
+            "losses": 60,
+            "runDifferential": 55
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 68,
+            "losses": 63,
+            "runDifferential": 30
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 59,
+            "losses": 73,
+            "runDifferential": -64
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 47,
+            "losses": 84,
+            "runDifferential": -185
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 75,
+            "losses": 55,
+            "runDifferential": 111
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 66,
+            "losses": 66,
+            "runDifferential": 28
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 65,
+            "losses": 66,
+            "runDifferential": -59
+          },
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 63,
+            "losses": 68,
+            "runDifferential": 29
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 62,
+            "losses": 69,
+            "runDifferential": -38
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 78,
+            "losses": 53,
+            "runDifferential": 116
+          },
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 75,
+            "losses": 56,
+            "runDifferential": 92
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 75,
+            "losses": 58,
+            "runDifferential": 67
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 66,
+            "losses": 66,
+            "runDifferential": -12
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 49,
+            "losses": 83,
+            "runDifferential": -207
+          }
+        ]
+      }
+    ]
+  },
+  "2024-09-29": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 94,
+            "losses": 68,
+            "runDifferential": 147
+          },
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 91,
+            "losses": 71,
+            "runDifferential": 87
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 81,
+            "losses": 81,
+            "runDifferential": 4
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 80,
+            "losses": 82,
+            "runDifferential": -59
+          },
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 74,
+            "losses": 88,
+            "runDifferential": -72
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 92,
+            "losses": 69,
+            "runDifferential": 87
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 86,
+            "losses": 76,
+            "runDifferential": 91
+          },
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 86,
+            "losses": 76,
+            "runDifferential": 40
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 82,
+            "losses": 80,
+            "runDifferential": 7
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 41,
+            "losses": 121,
+            "runDifferential": -306
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 88,
+            "losses": 73,
+            "runDifferential": 91
+          },
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 85,
+            "losses": 77,
+            "runDifferential": 69
+          },
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 78,
+            "losses": 84,
+            "runDifferential": -55
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 69,
+            "losses": 93,
+            "runDifferential": -121
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 63,
+            "losses": 99,
+            "runDifferential": -162
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 95,
+            "losses": 67,
+            "runDifferential": 113
+          },
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 88,
+            "losses": 72,
+            "runDifferential": 95
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 88,
+            "losses": 72,
+            "runDifferential": 73
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 71,
+            "losses": 91,
+            "runDifferential": -104
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 62,
+            "losses": 100,
+            "runDifferential": -204
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 93,
+            "losses": 69,
+            "runDifferential": 136
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 83,
+            "losses": 79,
+            "runDifferential": -47
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 83,
+            "losses": 79,
+            "runDifferential": 67
+          },
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 77,
+            "losses": 85,
+            "runDifferential": 5
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 76,
+            "losses": 86,
+            "runDifferential": -74
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 98,
+            "losses": 64,
+            "runDifferential": 156
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 93,
+            "losses": 69,
+            "runDifferential": 91
+          },
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 89,
+            "losses": 73,
+            "runDifferential": 98
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 80,
+            "losses": 82,
+            "runDifferential": -6
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 61,
+            "losses": 101,
+            "runDifferential": -247
+          }
+        ]
+      }
+    ]
+  },
+  "2024-09-30": {
+    "records": [
+      {
+        "division": {
+          "id": 201,
+          "link": "/api/v1/divisions/201"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 147,
+              "name": "Yankees"
+            },
+            "wins": 94,
+            "losses": 68,
+            "runDifferential": 147
+          },
+          {
+            "team": {
+              "id": 110,
+              "name": "Orioles"
+            },
+            "wins": 91,
+            "losses": 71,
+            "runDifferential": 87
+          },
+          {
+            "team": {
+              "id": 111,
+              "name": "Red Sox"
+            },
+            "wins": 81,
+            "losses": 81,
+            "runDifferential": 4
+          },
+          {
+            "team": {
+              "id": 139,
+              "name": "Rays"
+            },
+            "wins": 80,
+            "losses": 82,
+            "runDifferential": -59
+          },
+          {
+            "team": {
+              "id": 141,
+              "name": "Blue Jays"
+            },
+            "wins": 74,
+            "losses": 88,
+            "runDifferential": -72
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 202,
+          "link": "/api/v1/divisions/202"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 114,
+              "name": "Guardians"
+            },
+            "wins": 92,
+            "losses": 69,
+            "runDifferential": 87
+          },
+          {
+            "team": {
+              "id": 118,
+              "name": "Royals"
+            },
+            "wins": 86,
+            "losses": 76,
+            "runDifferential": 91
+          },
+          {
+            "team": {
+              "id": 116,
+              "name": "Tigers"
+            },
+            "wins": 86,
+            "losses": 76,
+            "runDifferential": 40
+          },
+          {
+            "team": {
+              "id": 142,
+              "name": "Twins"
+            },
+            "wins": 82,
+            "losses": 80,
+            "runDifferential": 7
+          },
+          {
+            "team": {
+              "id": 145,
+              "name": "White Sox"
+            },
+            "wins": 41,
+            "losses": 121,
+            "runDifferential": -306
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 200,
+          "link": "/api/v1/divisions/200"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 117,
+              "name": "Astros"
+            },
+            "wins": 88,
+            "losses": 73,
+            "runDifferential": 91
+          },
+          {
+            "team": {
+              "id": 136,
+              "name": "Mariners"
+            },
+            "wins": 85,
+            "losses": 77,
+            "runDifferential": 69
+          },
+          {
+            "team": {
+              "id": 140,
+              "name": "Rangers"
+            },
+            "wins": 78,
+            "losses": 84,
+            "runDifferential": -55
+          },
+          {
+            "team": {
+              "id": 133,
+              "name": "Athletics"
+            },
+            "wins": 69,
+            "losses": 93,
+            "runDifferential": -121
+          },
+          {
+            "team": {
+              "id": 108,
+              "name": "Angels"
+            },
+            "wins": 63,
+            "losses": 99,
+            "runDifferential": -162
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 204,
+          "link": "/api/v1/divisions/204"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 143,
+              "name": "Phillies"
+            },
+            "wins": 95,
+            "losses": 67,
+            "runDifferential": 113
+          },
+          {
+            "team": {
+              "id": 144,
+              "name": "Braves"
+            },
+            "wins": 89,
+            "losses": 73,
+            "runDifferential": 97
+          },
+          {
+            "team": {
+              "id": 121,
+              "name": "Mets"
+            },
+            "wins": 89,
+            "losses": 73,
+            "runDifferential": 71
+          },
+          {
+            "team": {
+              "id": 120,
+              "name": "Nationals"
+            },
+            "wins": 71,
+            "losses": 91,
+            "runDifferential": -104
+          },
+          {
+            "team": {
+              "id": 146,
+              "name": "Marlins"
+            },
+            "wins": 62,
+            "losses": 100,
+            "runDifferential": -204
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 205,
+          "link": "/api/v1/divisions/205"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 158,
+              "name": "Brewers"
+            },
+            "wins": 93,
+            "losses": 69,
+            "runDifferential": 136
+          },
+          {
+            "team": {
+              "id": 138,
+              "name": "Cardinals"
+            },
+            "wins": 83,
+            "losses": 79,
+            "runDifferential": -47
+          },
+          {
+            "team": {
+              "id": 112,
+              "name": "Cubs"
+            },
+            "wins": 83,
+            "losses": 79,
+            "runDifferential": 67
+          },
+          {
+            "team": {
+              "id": 113,
+              "name": "Reds"
+            },
+            "wins": 77,
+            "losses": 85,
+            "runDifferential": 5
+          },
+          {
+            "team": {
+              "id": 134,
+              "name": "Pirates"
+            },
+            "wins": 76,
+            "losses": 86,
+            "runDifferential": -74
+          }
+        ]
+      },
+      {
+        "division": {
+          "id": 203,
+          "link": "/api/v1/divisions/203"
+        },
+        "teamRecords": [
+          {
+            "team": {
+              "id": 119,
+              "name": "Dodgers"
+            },
+            "wins": 98,
+            "losses": 64,
+            "runDifferential": 156
+          },
+          {
+            "team": {
+              "id": 135,
+              "name": "Padres"
+            },
+            "wins": 93,
+            "losses": 69,
+            "runDifferential": 91
+          },
+          {
+            "team": {
+              "id": 109,
+              "name": "D-backs"
+            },
+            "wins": 89,
+            "losses": 73,
+            "runDifferential": 98
+          },
+          {
+            "team": {
+              "id": 137,
+              "name": "Giants"
+            },
+            "wins": 80,
+            "losses": 82,
+            "runDifferential": -6
+          },
+          {
+            "team": {
+              "id": 115,
+              "name": "Rockies"
+            },
+            "wins": 61,
+            "losses": 101,
+            "runDifferential": -247
+          }
+        ]
+      }
+    ]
+  }
+}

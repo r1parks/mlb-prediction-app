@@ -144,9 +144,10 @@ class MLBStatsAPIClient(MLBDataProvider):
             },
         )
 
-    def fetch_standings(self, date: str) -> dict[str, Any]:
-        """Call GET /standings?leagueId=103,104&date={date} (validation reference only)."""
+    def fetch_standings(self, date: str, season: int | None = None) -> dict[str, Any]:
+        """Call GET /standings?leagueId=103,104&season={season}&date={date} (validation reference only)."""
+        resolved_season = season if season is not None else int(date[:4])
         return self._get_json(
             "/standings",
-            params={"leagueId": "103,104", "date": date},
+            params={"leagueId": "103,104", "season": resolved_season, "date": date},
         )

@@ -26,5 +26,5 @@ class MLBDataProvider(ABC):
         """Fetch raw hydrated MLB schedule payload for a given season."""
 
     @abstractmethod
-    def fetch_standings(self, date: str) -> dict[str, Any]:
+    def fetch_standings(self, date: str, season: int | None = None) -> dict[str, Any]:
         """Fetch raw MLB /standings payload for a date (validation reference only)."""

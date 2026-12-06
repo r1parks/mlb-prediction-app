@@ -1,0 +1,409 @@
+"""Time-travel (--as-of) game partitioning, schedule-derived standings, and season lifecycle.
+
+This module is the single source of truth for reconstructing MLB standings,
+tiebreaker matrices, and season_phase on any historical or live date with zero
+lookahead leakage:
+- A deduplicated game is completed before `as_of_date` iff `status == "final"`
+  and `completion_date < as_of_date`.
+- Remaining games are all non-cancelled deduplicated games not completed before
+  `as_of_date` (covering future games, games on `as_of_date`, suspended games
+  awaiting resumption, and postponed games awaiting a makeup date).
+- Cancelled games are terminal and excluded from both completed and remaining sets.
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any, Literal
+
+from pipeline.ingest.normalize import Game, Team, filter_resolved_games
+
+PRESEASON_WINDOW_DAYS = 14
+WORLD_SERIES_WINS_TO_CLINCH = 4
+UPCOMING_WINDOW_DAYS = 7
+POSTSEASON_GAME_TYPES = frozenset({"F", "D", "L", "W"})
+
+SeasonPhase = Literal["preseason", "regular_season", "postseason", "offseason"]
+
+
+@dataclass(frozen=True)
+class GamePartition:
+    """Deterministic --as-of split of a season's deduplicated schedule."""
+
+    as_of_date: str
+    completed_regular: tuple[Game, ...]
+    remaining_regular: tuple[Game, ...]
+    cancelled_regular: tuple[Game, ...]
+    completed_postseason: tuple[Game, ...]
+    remaining_postseason: tuple[Game, ...]
+    cancelled_postseason: tuple[Game, ...]
+
+
+@dataclass(frozen=True)
+class TeamRecord:
+    """Schedule-derived regular-season standing and tiebreaker components for one club."""
+
+    team: Team
+    wins: int
+    losses: int
+    remaining_games: int
+    runs_scored: int
+    runs_allowed: int
+    run_diff: int
+    div_wins: int
+    div_losses: int
+    league_wins: int
+    league_losses: int
+
+
+@dataclass(frozen=True)
+class DerivedStandings:
+    """Complete schedule-derived standings and tiebreaker matrices as of a cutoff date."""
+
+    as_of_date: str
+    season: int
+    records: dict[int, TeamRecord]
+    h2h_wins: dict[tuple[int, int], int]
+
+    def head_to_head(self, team_a: int, team_b: int) -> tuple[int, int]:
+        """Return (wins by team_a over team_b, wins by team_b over team_a)."""
+        return (self.h2h_wins.get((team_a, team_b), 0), self.h2h_wins.get((team_b, team_a), 0))
+
+    def div_record(self, team_id: int) -> tuple[int, int]:
+        """Return intradivision (wins, losses) for `team_id`."""
+        rec = self.records[team_id]
+        return (rec.div_wins, rec.div_losses)
+
+    def league_record(self, team_id: int) -> tuple[int, int]:
+        """Return intraleague (wins, losses) for `team_id`."""
+        rec = self.records[team_id]
+        return (rec.league_wins, rec.league_losses)
+
+
+def _parse_iso_date(value: str) -> date:
+    if not isinstance(value, str) or len(value) != 10:
+        raise ValueError(f"Expected YYYY-MM-DD date string, got {value!r}")
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"Invalid calendar date: {value!r}") from exc
+
+
+def _game_winner_loser(game: Game) -> tuple[int, int]:
+    if game.home_team_id is None or game.away_team_id is None:
+        raise ValueError(f"Final game {game.game_pk} has unresolved team IDs")
+    if game.home_runs is None or game.away_runs is None:
+        raise ValueError(f"Final game {game.game_pk} is missing final score")
+    if game.home_runs == game.away_runs:
+        raise ValueError(f"Final game {game.game_pk} ended in a tie ({game.home_runs}-{game.away_runs})")
+    if game.home_runs > game.away_runs:
+        return (game.home_team_id, game.away_team_id)
+    return (game.away_team_id, game.home_team_id)
+
+
+def partition_games_as_of(games: Sequence[Game], as_of_date: str) -> GamePartition:
+    """Partition deduplicated season games strictly around `as_of_date` (YYYY-MM-DD).
+
+    A game is completed before `as_of_date` iff:
+        game.status == "final" and game.completion_date is not None and game.completion_date < as_of_date
+
+    Every non-cancelled game not completed before `as_of_date` is placed in the
+    remaining bucket (zero lookahead leakage, zero dropped postponed/suspended games).
+    """
+    _parse_iso_date(as_of_date)
+
+    seen_pks: set[int] = set()
+    completed_r: list[Game] = []
+    remaining_r: list[Game] = []
+    cancelled_r: list[Game] = []
+    completed_p: list[Game] = []
+    remaining_p: list[Game] = []
+    cancelled_p: list[Game] = []
+
+    for game in games:
+        if game.game_pk in seen_pks:
+            raise ValueError(f"Duplicate game_pk in schedule input: {game.game_pk}")
+        seen_pks.add(game.game_pk)
+
+        is_regular = game.game_type == "R"
+        is_postseason = game.game_type in POSTSEASON_GAME_TYPES
+        if not (is_regular or is_postseason):
+            continue
+
+        if game.status == "cancelled":
+            (cancelled_r if is_regular else cancelled_p).append(game)
+            continue
+
+        if (
+            game.status == "final"
+            and game.completion_date is not None
+            and game.completion_date < as_of_date
+        ):
+            _game_winner_loser(game)
+            (completed_r if is_regular else completed_p).append(game)
+        else:
+            (remaining_r if is_regular else remaining_p).append(game)
+
+    completed_r.sort(
+        key=lambda g: (g.completion_date or g.date, g.date, g.game_datetime, g.game_number, g.game_pk)
+    )
+    remaining_r.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
+    cancelled_r.sort(key=lambda g: (g.date, g.game_pk))
+
+    completed_p.sort(
+        key=lambda g: (g.completion_date or g.date, g.date, g.game_datetime, g.game_number, g.game_pk)
+    )
+    remaining_p.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
+    cancelled_p.sort(key=lambda g: (g.date, g.game_pk))
+
+    return GamePartition(
+        as_of_date=as_of_date,
+        completed_regular=tuple(completed_r),
+        remaining_regular=tuple(remaining_r),
+        cancelled_regular=tuple(cancelled_r),
+        completed_postseason=tuple(completed_p),
+        remaining_postseason=tuple(remaining_p),
+        cancelled_postseason=tuple(cancelled_p),
+    )
+
+
+def derive_standings(teams: Sequence[Team], partition: GamePartition) -> DerivedStandings:
+    """Derive W-L, run_diff, remaining_games, and H2H/division/league tiebreaker matrices.
+
+    Computed strictly from `partition.completed_regular` and `partition.remaining_regular`.
+    """
+    if not teams:
+        raise ValueError("teams must be non-empty")
+
+    teams_by_id: dict[int, Team] = {}
+    seasons: set[int] = set()
+    for team in teams:
+        if team.team_id in teams_by_id:
+            raise ValueError(f"Duplicate team_id in teams: {team.team_id}")
+        teams_by_id[team.team_id] = team
+        seasons.add(team.season)
+    if len(seasons) != 1:
+        raise ValueError(f"Expected all teams from a single season, got {sorted(seasons)}")
+    season = next(iter(seasons))
+
+    wins: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    losses: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    remaining: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    runs_scored: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    runs_allowed: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    div_wins: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    div_losses: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    league_wins: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    league_losses: dict[int, int] = {tid: 0 for tid in teams_by_id}
+    h2h_wins: defaultdict[tuple[int, int], int] = defaultdict(int)
+
+    for game in partition.completed_regular:
+        winner_id, loser_id = _game_winner_loser(game)
+        if winner_id not in teams_by_id or loser_id not in teams_by_id:
+            raise ValueError(
+                f"Completed game {game.game_pk} references unknown team_id "
+                f"({game.home_team_id}, {game.away_team_id})"
+            )
+        home_id = game.home_team_id
+        away_id = game.away_team_id
+        assert home_id is not None and away_id is not None
+        assert game.home_runs is not None and game.away_runs is not None
+
+        wins[winner_id] += 1
+        losses[loser_id] += 1
+        h2h_wins[(winner_id, loser_id)] += 1
+
+        runs_scored[home_id] += game.home_runs
+        runs_allowed[home_id] += game.away_runs
+        runs_scored[away_id] += game.away_runs
+        runs_allowed[away_id] += game.home_runs
+
+        winner_team = teams_by_id[winner_id]
+        loser_team = teams_by_id[loser_id]
+        if winner_team.division == loser_team.division:
+            div_wins[winner_id] += 1
+            div_losses[loser_id] += 1
+        if winner_team.league == loser_team.league:
+            league_wins[winner_id] += 1
+            league_losses[loser_id] += 1
+
+    for game in partition.remaining_regular:
+        if game.home_team_id is None or game.away_team_id is None:
+            raise ValueError(f"Remaining regular-season game {game.game_pk} has unresolved team IDs")
+        if game.home_team_id not in teams_by_id or game.away_team_id not in teams_by_id:
+            raise ValueError(
+                f"Remaining game {game.game_pk} references unknown team_id "
+                f"({game.home_team_id}, {game.away_team_id})"
+            )
+        remaining[game.home_team_id] += 1
+        remaining[game.away_team_id] += 1
+
+    records = {
+        tid: TeamRecord(
+            team=team,
+            wins=wins[tid],
+            losses=losses[tid],
+            remaining_games=remaining[tid],
+            runs_scored=runs_scored[tid],
+            runs_allowed=runs_allowed[tid],
+            run_diff=runs_scored[tid] - runs_allowed[tid],
+            div_wins=div_wins[tid],
+            div_losses=div_losses[tid],
+            league_wins=league_wins[tid],
+            league_losses=league_losses[tid],
+        )
+        for tid, team in sorted(teams_by_id.items())
+    }
+
+    return DerivedStandings(
+        as_of_date=partition.as_of_date,
+        season=season,
+        records=records,
+        h2h_wins=dict(h2h_wins),
+    )
+
+
+def get_opening_day(games: Sequence[Game]) -> str:
+    """Return the earliest non-cancelled regular-season game date (YYYY-MM-DD)."""
+    dates = [g.date for g in games if g.game_type == "R" and g.status != "cancelled"]
+    if not dates:
+        raise ValueError("Cannot determine Opening Day: no non-cancelled regular-season games found")
+    return min(dates)
+
+
+def select_active_season(
+    as_of_date: str,
+    opening_day_of_calendar_year: str,
+    *,
+    preseason_window_days: int = PRESEASON_WINDOW_DAYS,
+) -> int:
+    """Select active MLB season year Y vs Y-1 using the 14-day preseason window rule.
+
+    If `as_of_date >= opening_day(Y) - preseason_window_days`, active season is Y;
+    otherwise active season remains Y - 1 (offseason).
+    """
+    as_of = _parse_iso_date(as_of_date)
+    opening_day = _parse_iso_date(opening_day_of_calendar_year)
+    if opening_day.year != as_of.year:
+        raise ValueError(
+            f"opening_day_of_calendar_year ({opening_day_of_calendar_year}) must belong "
+            f"to calendar year {as_of.year}"
+        )
+    window_start = opening_day - timedelta(days=preseason_window_days)
+    return as_of.year if as_of >= window_start else as_of.year - 1
+
+
+def world_series_winner(completed_postseason: Sequence[Game]) -> int | None:
+    """Return the winning team_id once a club reaches 4 World Series wins, else None."""
+    ws_wins: Counter[int] = Counter()
+    for game in completed_postseason:
+        if game.game_type != "W":
+            continue
+        winner_id, _ = _game_winner_loser(game)
+        ws_wins[winner_id] += 1
+        if ws_wins[winner_id] >= WORLD_SERIES_WINS_TO_CLINCH:
+            return winner_id
+    return None
+
+
+def is_world_series_decided(completed_postseason: Sequence[Game]) -> bool:
+    """Return True iff the World Series has been clinched before `as_of_date`."""
+    return world_series_winner(completed_postseason) is not None
+
+
+def determine_season_phase(
+    partition: GamePartition,
+    *,
+    opening_day: str | None = None,
+    preseason_window_days: int = PRESEASON_WINDOW_DAYS,
+) -> SeasonPhase:
+    """Determine canonical season_phase strictly from partitioned schedule state.
+
+    Rules (Section 3 of Technical Design Document):
+    - `preseason`: within `preseason_window_days` of Opening Day and 0 completed R games.
+    - `regular_season`: >= 1 completed R game and >= 1 remaining R game (strictly based
+      on remaining R games, never whether postseason games exist on the schedule).
+    - `postseason`: 0 remaining R games (cancelled treated as terminal) and World Series
+      not yet decided.
+    - `offseason`: World Series decided, or `as_of_date` precedes the preseason window.
+    """
+    all_non_cancelled_r = partition.completed_regular + partition.remaining_regular
+    if not all_non_cancelled_r:
+        raise ValueError("Cannot determine season_phase: schedule has no regular-season games")
+
+    as_of = _parse_iso_date(partition.as_of_date)
+    eff_opening_day = _parse_iso_date(
+        opening_day if opening_day is not None else min(g.date for g in all_non_cancelled_r)
+    )
+
+    if len(partition.completed_regular) == 0:
+        if as_of < eff_opening_day - timedelta(days=preseason_window_days):
+            return "offseason"
+        return "preseason"
+
+    if len(partition.remaining_regular) > 0:
+        return "regular_season"
+
+    if is_world_series_decided(partition.completed_postseason):
+        return "offseason"
+
+    return "postseason"
+
+
+def get_upcoming_window_games(
+    partition: GamePartition,
+    season_phase: SeasonPhase,
+    *,
+    window_days: int = UPCOMING_WINDOW_DAYS,
+    valid_team_ids: Iterable[int] | None = None,
+) -> list[Game]:
+    """Return resolved upcoming games within [as_of_date, as_of_date + window_days - 1]."""
+    if window_days < 1:
+        raise ValueError("window_days must be >= 1")
+    if season_phase == "offseason":
+        return []
+
+    start_date = _parse_iso_date(partition.as_of_date)
+    end_date = start_date + timedelta(days=window_days - 1)
+    start_str = start_date.isoformat()
+    end_str = end_date.isoformat()
+
+    pool = (
+        partition.remaining_postseason
+        if season_phase == "postseason"
+        else partition.remaining_regular
+    )
+    resolved = filter_resolved_games(pool, valid_team_ids=valid_team_ids)
+
+    windowed: list[Game] = []
+    for game in resolved:
+        # For a suspended game resumed on a later date, check its resumption datetime date
+        # when its original officialDate precedes as_of_date.
+        effective_date = game.date
+        if game.status == "suspended" and effective_date < start_str and len(game.game_datetime) >= 10:
+            effective_date = game.game_datetime[:10]
+        if start_str <= effective_date <= end_str:
+            windowed.append(game)
+
+    windowed.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
+    return windowed
+
+
+def parse_mlb_standings_reference(raw_standings: dict[str, Any]) -> dict[int, tuple[int, int, int]]:
+    """Parse MLB GET /standings response into {team_id: (wins, losses, run_diff)}.
+
+    Used strictly as an external validation reference in automated tests.
+    """
+    result: dict[int, tuple[int, int, int]] = {}
+    for record in raw_standings.get("records", []):
+        for team_record in record.get("teamRecords", []):
+            team_id = int(team_record["team"]["id"])
+            result[team_id] = (
+                int(team_record["wins"]),
+                int(team_record["losses"]),
+                int(team_record["runDifferential"]),
+            )
+    return result

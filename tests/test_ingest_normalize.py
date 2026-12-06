@@ -48,7 +48,7 @@ class _StaticFixtureProvider(MLBDataProvider):
     ) -> dict[str, Any]:
         return self._schedule
 
-    def fetch_standings(self, date: str) -> dict[str, Any]:
+    def fetch_standings(self, date: str, season: int | None = None) -> dict[str, Any]:
         return {"records": []}
 
 

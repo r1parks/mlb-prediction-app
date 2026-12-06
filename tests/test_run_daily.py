@@ -38,7 +38,7 @@ class _FakeProvider(MLBDataProvider):
         self.schedule_calls.append(season)
         return self._schedule
 
-    def fetch_standings(self, date: str) -> dict[str, Any]:
+    def fetch_standings(self, date: str, season: int | None = None) -> dict[str, Any]:
         return {"records": []}
 
 

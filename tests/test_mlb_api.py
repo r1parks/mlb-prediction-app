@@ -48,6 +48,7 @@ def test_fetch_teams_schedule_and_standings_query_params() -> None:
     }
     assert dict(seen_requests[2].url.params) == {
         "leagueId": "103,104",
+        "season": "2025",
         "date": "2025-06-15",
     }
 
