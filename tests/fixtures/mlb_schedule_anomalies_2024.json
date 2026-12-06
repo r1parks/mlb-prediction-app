@@ -1,0 +1,3731 @@
+{
+  "dates": [
+    {
+      "date": "2024-04-01",
+      "games": [
+        {
+          "gamePk": 746817,
+          "gameGuid": "414cf698-76f8-4572-80fd-085f7d5e4b9f",
+          "link": "/api/v1.1/game/746817/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-04-01T18:10:00Z",
+          "officialDate": "2024-04-01",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Completed Early",
+            "statusCode": "FR",
+            "startTimeTBD": false,
+            "reason": "Rain",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              },
+              "leagueRecord": {
+                "wins": 3,
+                "losses": 1,
+                "ties": 0,
+                "pct": ".750"
+              },
+              "score": 9,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 450203,
+                "fullName": "Charlie Morton",
+                "link": "/api/v1/people/450203",
+                "nameSlug": "charlie-morton-450203"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            },
+            "home": {
+              "team": {
+                "id": 145,
+                "name": "Chicago White Sox",
+                "link": "/api/v1/teams/145"
+              },
+              "leagueRecord": {
+                "wins": 0,
+                "losses": 4,
+                "ties": 0,
+                "pct": ".000"
+              },
+              "score": 0,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 623167,
+                "fullName": "Chris Flexen",
+                "link": "/api/v1/people/623167",
+                "nameSlug": "chris-flexen-623167"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            }
+          },
+          "linescore": {
+            "note": "Game called (rain) after the bottom of the 8th.",
+            "currentInning": 8,
+            "currentInningOrdinal": "8th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 3
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 2,
+                  "hits": 3,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 2,
+                  "hits": 3,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 3,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 0,
+                "hits": 3,
+                "errors": 0,
+                "leftOnBase": 6,
+                "isWinner": false
+              },
+              "away": {
+                "runs": 9,
+                "hits": 11,
+                "errors": 0,
+                "leftOnBase": 7,
+                "isWinner": true
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 554431,
+                "fullName": "Tyler Matzek",
+                "link": "/api/v1/people/554431",
+                "nameSlug": "tyler-matzek-554431"
+              },
+              "catcher": {
+                "id": 518595,
+                "fullName": "Travis d'Arnaud",
+                "link": "/api/v1/people/518595",
+                "nameSlug": "travis-d-arnaud-518595"
+              },
+              "first": {
+                "id": 621566,
+                "fullName": "Matt Olson",
+                "link": "/api/v1/people/621566",
+                "nameSlug": "matt-olson-621566"
+              },
+              "second": {
+                "id": 645277,
+                "fullName": "Ozzie Albies",
+                "link": "/api/v1/people/645277",
+                "nameSlug": "ozzie-albies-645277"
+              },
+              "third": {
+                "id": 663586,
+                "fullName": "Austin Riley",
+                "link": "/api/v1/people/663586",
+                "nameSlug": "austin-riley-663586"
+              },
+              "shortstop": {
+                "id": 606115,
+                "fullName": "Orlando Arcia",
+                "link": "/api/v1/people/606115",
+                "nameSlug": "orlando-arcia-606115"
+              },
+              "left": {
+                "id": 672284,
+                "fullName": "Jarred Kelenic",
+                "link": "/api/v1/people/672284",
+                "nameSlug": "jarred-kelenic-672284"
+              },
+              "center": {
+                "id": 671739,
+                "fullName": "Michael Harris II",
+                "link": "/api/v1/people/671739",
+                "nameSlug": "michael-harris-ii-671739"
+              },
+              "right": {
+                "id": 660670,
+                "fullName": "Ronald Acu\u00f1a Jr.",
+                "link": "/api/v1/people/660670",
+                "nameSlug": "ronald-acuna-jr-660670"
+              },
+              "batter": {
+                "id": 542303,
+                "fullName": "Marcell Ozuna",
+                "link": "/api/v1/people/542303",
+                "nameSlug": "marcell-ozuna-542303"
+              },
+              "onDeck": {
+                "id": 671739,
+                "fullName": "Michael Harris II",
+                "link": "/api/v1/people/671739",
+                "nameSlug": "michael-harris-ii-671739"
+              },
+              "inHole": {
+                "id": 606115,
+                "fullName": "Orlando Arcia",
+                "link": "/api/v1/people/606115",
+                "nameSlug": "orlando-arcia-606115"
+              },
+              "battingOrder": 5,
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 673357,
+                "fullName": "Luis Robert Jr.",
+                "link": "/api/v1/people/673357",
+                "nameSlug": "luis-robert-jr-673357"
+              },
+              "onDeck": {
+                "id": 683734,
+                "fullName": "Andrew Vaughn",
+                "link": "/api/v1/people/683734",
+                "nameSlug": "andrew-vaughn-683734"
+              },
+              "inHole": {
+                "id": 657757,
+                "fullName": "Gavin Sheets",
+                "link": "/api/v1/people/657757",
+                "nameSlug": "gavin-sheets-657757"
+              },
+              "first": {
+                "id": 660162,
+                "fullName": "Yo\u00e1n Moncada",
+                "link": "/api/v1/people/660162",
+                "nameSlug": "yoan-moncada-660162"
+              },
+              "pitcher": {
+                "id": 608678,
+                "fullName": "Dominic Leone",
+                "link": "/api/v1/people/608678",
+                "nameSlug": "dominic-leone-608678"
+              },
+              "battingOrder": 3,
+              "team": {
+                "id": 145,
+                "name": "Chicago White Sox",
+                "link": "/api/v1/teams/145"
+              }
+            },
+            "balls": 0,
+            "strikes": 0,
+            "outs": 3
+          },
+          "venue": {
+            "id": 4,
+            "name": "Guaranteed Rate Field",
+            "link": "/api/v1/venues/4",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/746817/content"
+          },
+          "isTie": false,
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-746817-2024-04-01",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 2,
+          "seriesGameNumber": 1,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-04-02",
+      "games": [
+        {
+          "gamePk": 745844,
+          "gameGuid": "717d86bb-9d8f-40bb-8925-7c2bbb31f17d",
+          "link": "/api/v1.1/game/745844/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-04-02T23:10:00Z",
+          "officialDate": "2024-04-04",
+          "rescheduleDate": "2024-04-04T16:10:00Z",
+          "rescheduleGameDate": "2024-04-04",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "D",
+            "detailedState": "Postponed",
+            "statusCode": "DR",
+            "startTimeTBD": false,
+            "reason": "Rain",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 116,
+                "name": "Detroit Tigers",
+                "link": "/api/v1/teams/116"
+              },
+              "leagueRecord": {
+                "wins": 5,
+                "losses": 0,
+                "ties": 0,
+                "pct": "1.000"
+              },
+              "probablePitcher": {
+                "id": 663554,
+                "fullName": "Casey Mize",
+                "link": "/api/v1/people/663554",
+                "nameSlug": "casey-mize-663554"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            },
+            "home": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 0,
+                "losses": 5,
+                "ties": 0,
+                "pct": ".000"
+              },
+              "probablePitcher": {
+                "id": 605288,
+                "fullName": "Adrian Houser",
+                "link": "/api/v1/people/605288",
+                "nameSlug": "adrian-houser-605288"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            }
+          },
+          "venue": {
+            "id": 3289,
+            "name": "Citi Field",
+            "link": "/api/v1/venues/3289",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/745844/content"
+          },
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-745844-2024-04-02",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 2,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-04-03",
+      "games": [
+        {
+          "gamePk": 745843,
+          "gameGuid": "74a85d51-35e9-451b-9964-5a94170dcf9d",
+          "link": "/api/v1.1/game/745843/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-04-03T23:10:00Z",
+          "officialDate": "2024-04-04",
+          "rescheduleDate": "2024-04-04T16:15:00Z",
+          "rescheduleGameDate": "2024-04-04",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "D",
+            "detailedState": "Postponed",
+            "statusCode": "DR",
+            "startTimeTBD": false,
+            "reason": "Rain",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 116,
+                "name": "Detroit Tigers",
+                "link": "/api/v1/teams/116"
+              },
+              "leagueRecord": {
+                "wins": 5,
+                "losses": 0,
+                "ties": 0,
+                "pct": "1.000"
+              },
+              "probablePitcher": {
+                "id": 663554,
+                "fullName": "Casey Mize",
+                "link": "/api/v1/people/663554",
+                "nameSlug": "casey-mize-663554"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            },
+            "home": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 0,
+                "losses": 5,
+                "ties": 0,
+                "pct": ".000"
+              },
+              "probablePitcher": {
+                "id": 605288,
+                "fullName": "Adrian Houser",
+                "link": "/api/v1/people/605288",
+                "nameSlug": "adrian-houser-605288"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            }
+          },
+          "venue": {
+            "id": 3289,
+            "name": "Citi Field",
+            "link": "/api/v1/venues/3289",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/745843/content"
+          },
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-745843-2024-04-03",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "description": "Makeup 4/4",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 2,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-04-04",
+      "games": [
+        {
+          "gamePk": 745844,
+          "gameGuid": "717d86bb-9d8f-40bb-8925-7c2bbb31f17d",
+          "link": "/api/v1.1/game/745844/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-04-04T16:10:00Z",
+          "officialDate": "2024-04-04",
+          "rescheduledFrom": "2024-04-02T23:10:00Z",
+          "rescheduledFromDate": "2024-04-02",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": false,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 116,
+                "name": "Detroit Tigers",
+                "link": "/api/v1/teams/116"
+              },
+              "leagueRecord": {
+                "wins": 5,
+                "losses": 0,
+                "ties": 0,
+                "pct": "1.000"
+              },
+              "score": 6,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 663554,
+                "fullName": "Casey Mize",
+                "link": "/api/v1/people/663554",
+                "nameSlug": "casey-mize-663554"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            },
+            "home": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 0,
+                "losses": 5,
+                "ties": 0,
+                "pct": ".000"
+              },
+              "score": 3,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 605288,
+                "fullName": "Adrian Houser",
+                "link": "/api/v1/people/605288",
+                "nameSlug": "adrian-houser-605288"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            }
+          },
+          "linescore": {
+            "currentInning": 11,
+            "currentInningOrdinal": "11th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 2,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 1,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 10,
+                "ordinalNum": "10th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 11,
+                "ordinalNum": "11th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 3,
+                  "hits": 4,
+                  "errors": 0,
+                  "leftOnBase": 3
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 3,
+                "hits": 6,
+                "errors": 0,
+                "leftOnBase": 14,
+                "isWinner": false
+              },
+              "away": {
+                "runs": 6,
+                "hits": 9,
+                "errors": 0,
+                "leftOnBase": 10,
+                "isWinner": true
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 571946,
+                "fullName": "Shelby Miller",
+                "link": "/api/v1/people/571946",
+                "nameSlug": "shelby-miller-571946"
+              },
+              "catcher": {
+                "id": 608348,
+                "fullName": "Carson Kelly",
+                "link": "/api/v1/people/608348",
+                "nameSlug": "carson-kelly-608348"
+              },
+              "first": {
+                "id": 679529,
+                "fullName": "Spencer Torkelson",
+                "link": "/api/v1/people/679529",
+                "nameSlug": "spencer-torkelson-679529"
+              },
+              "second": {
+                "id": 690993,
+                "fullName": "Colt Keith",
+                "link": "/api/v1/people/690993",
+                "nameSlug": "colt-keith-690993"
+              },
+              "third": {
+                "id": 570482,
+                "fullName": "Gio Urshela",
+                "link": "/api/v1/people/570482",
+                "nameSlug": "gio-urshela-570482"
+              },
+              "shortstop": {
+                "id": 656716,
+                "fullName": "Zach McKinstry",
+                "link": "/api/v1/people/656716",
+                "nameSlug": "zach-mckinstry-656716"
+              },
+              "left": {
+                "id": 592192,
+                "fullName": "Mark Canha",
+                "link": "/api/v1/people/592192",
+                "nameSlug": "mark-canha-592192"
+              },
+              "center": {
+                "id": 663837,
+                "fullName": "Matt Vierling",
+                "link": "/api/v1/people/663837",
+                "nameSlug": "matt-vierling-663837"
+              },
+              "right": {
+                "id": 682985,
+                "fullName": "Riley Greene",
+                "link": "/api/v1/people/682985",
+                "nameSlug": "riley-greene-682985"
+              },
+              "batter": {
+                "id": 628451,
+                "fullName": "Andy Ib\u00e1\u00f1ez",
+                "link": "/api/v1/people/628451",
+                "nameSlug": "andy-ibanez-628451"
+              },
+              "onDeck": {
+                "id": 682985,
+                "fullName": "Riley Greene",
+                "link": "/api/v1/people/682985",
+                "nameSlug": "riley-greene-682985"
+              },
+              "inHole": {
+                "id": 663837,
+                "fullName": "Matt Vierling",
+                "link": "/api/v1/people/663837",
+                "nameSlug": "matt-vierling-663837"
+              },
+              "battingOrder": 3,
+              "team": {
+                "id": 116,
+                "name": "Detroit Tigers",
+                "link": "/api/v1/teams/116"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 624413,
+                "fullName": "Pete Alonso",
+                "link": "/api/v1/people/624413",
+                "nameSlug": "pete-alonso-624413"
+              },
+              "onDeck": {
+                "id": 553882,
+                "fullName": "Omar Narv\u00e1ez",
+                "link": "/api/v1/people/553882",
+                "nameSlug": "omar-narvaez-553882"
+              },
+              "inHole": {
+                "id": 683146,
+                "fullName": "Brett Baty",
+                "link": "/api/v1/people/683146",
+                "nameSlug": "brett-baty-683146"
+              },
+              "second": {
+                "id": 596019,
+                "fullName": "Francisco Lindor",
+                "link": "/api/v1/people/596019",
+                "nameSlug": "francisco-lindor-596019"
+              },
+              "third": {
+                "id": 621438,
+                "fullName": "Tyrone Taylor",
+                "link": "/api/v1/people/621438",
+                "nameSlug": "tyrone-taylor-621438"
+              },
+              "pitcher": {
+                "id": 543859,
+                "fullName": "Michael Tonkin",
+                "link": "/api/v1/people/543859",
+                "nameSlug": "michael-tonkin-543859"
+              },
+              "battingOrder": 3,
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              }
+            },
+            "balls": 2,
+            "strikes": 3,
+            "outs": 3
+          },
+          "venue": {
+            "id": 3289,
+            "name": "Citi Field",
+            "link": "/api/v1/venues/3289",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/745844/content"
+          },
+          "isTie": false,
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "Y",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-745844-2024-04-04",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "description": "Makeup of 4/2 PPD",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 2,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        },
+        {
+          "gamePk": 745843,
+          "gameGuid": "74a85d51-35e9-451b-9964-5a94170dcf9d",
+          "link": "/api/v1.1/game/745843/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-04-04T16:15:00Z",
+          "officialDate": "2024-04-04",
+          "rescheduledFrom": "2024-04-03T23:10:00Z",
+          "rescheduledFromDate": "2024-04-03",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": true,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 116,
+                "name": "Detroit Tigers",
+                "link": "/api/v1/teams/116"
+              },
+              "leagueRecord": {
+                "wins": 5,
+                "losses": 1,
+                "ties": 0,
+                "pct": ".833"
+              },
+              "score": 1,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 666159,
+                "fullName": "Matt Manning",
+                "link": "/api/v1/people/666159",
+                "nameSlug": "matt-manning-666159"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            },
+            "home": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 1,
+                "losses": 5,
+                "ties": 0,
+                "pct": ".167"
+              },
+              "score": 2,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 676130,
+                "fullName": "Jos\u00e9 Butt\u00f3",
+                "link": "/api/v1/people/676130",
+                "nameSlug": "jose-butto-676130"
+              },
+              "splitSquad": false,
+              "seriesNumber": 2
+            }
+          },
+          "linescore": {
+            "note": "One out when winning run scored.",
+            "currentInning": 9,
+            "currentInningOrdinal": "9th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 1,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "runs": 2,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 2,
+                "hits": 3,
+                "errors": 1,
+                "leftOnBase": 6,
+                "isWinner": true
+              },
+              "away": {
+                "runs": 1,
+                "hits": 5,
+                "errors": 0,
+                "leftOnBase": 6,
+                "isWinner": false
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 656412,
+                "fullName": "Alex Faedo",
+                "link": "/api/v1/people/656412",
+                "nameSlug": "alex-faedo-656412"
+              },
+              "catcher": {
+                "id": 668670,
+                "fullName": "Jake Rogers",
+                "link": "/api/v1/people/668670",
+                "nameSlug": "jake-rogers-668670"
+              },
+              "first": {
+                "id": 679529,
+                "fullName": "Spencer Torkelson",
+                "link": "/api/v1/people/679529",
+                "nameSlug": "spencer-torkelson-679529"
+              },
+              "second": {
+                "id": 690993,
+                "fullName": "Colt Keith",
+                "link": "/api/v1/people/690993",
+                "nameSlug": "colt-keith-690993"
+              },
+              "third": {
+                "id": 656716,
+                "fullName": "Zach McKinstry",
+                "link": "/api/v1/people/656716",
+                "nameSlug": "zach-mckinstry-656716"
+              },
+              "shortstop": {
+                "id": 595879,
+                "fullName": "Javier B\u00e1ez",
+                "link": "/api/v1/people/595879",
+                "nameSlug": "javier-baez-595879"
+              },
+              "left": {
+                "id": 592192,
+                "fullName": "Mark Canha",
+                "link": "/api/v1/people/592192",
+                "nameSlug": "mark-canha-592192"
+              },
+              "center": {
+                "id": 678009,
+                "fullName": "Parker Meadows",
+                "link": "/api/v1/people/678009",
+                "nameSlug": "parker-meadows-678009"
+              },
+              "right": {
+                "id": 681481,
+                "fullName": "Kerry Carpenter",
+                "link": "/api/v1/people/681481",
+                "nameSlug": "kerry-carpenter-681481"
+              },
+              "batter": {
+                "id": 595879,
+                "fullName": "Javier B\u00e1ez",
+                "link": "/api/v1/people/595879",
+                "nameSlug": "javier-baez-595879"
+              },
+              "onDeck": {
+                "id": 668670,
+                "fullName": "Jake Rogers",
+                "link": "/api/v1/people/668670",
+                "nameSlug": "jake-rogers-668670"
+              },
+              "inHole": {
+                "id": 678009,
+                "fullName": "Parker Meadows",
+                "link": "/api/v1/people/678009",
+                "nameSlug": "parker-meadows-678009"
+              },
+              "battingOrder": 8,
+              "team": {
+                "id": 116,
+                "name": "Detroit Tigers",
+                "link": "/api/v1/teams/116"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 621438,
+                "fullName": "Tyrone Taylor",
+                "link": "/api/v1/people/621438",
+                "nameSlug": "tyrone-taylor-621438"
+              },
+              "onDeck": {
+                "id": 682626,
+                "fullName": "Francisco Alvarez",
+                "link": "/api/v1/people/682626",
+                "nameSlug": "francisco-alvarez-682626"
+              },
+              "inHole": {
+                "id": 664056,
+                "fullName": "Harrison Bader",
+                "link": "/api/v1/people/664056",
+                "nameSlug": "harrison-bader-664056"
+              },
+              "first": {
+                "id": 621438,
+                "fullName": "Tyrone Taylor",
+                "link": "/api/v1/people/621438",
+                "nameSlug": "tyrone-taylor-621438"
+              },
+              "pitcher": {
+                "id": 657585,
+                "fullName": "Reed Garrett",
+                "link": "/api/v1/people/657585",
+                "nameSlug": "reed-garrett-657585"
+              },
+              "battingOrder": 6,
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              }
+            },
+            "balls": 3,
+            "strikes": 2,
+            "outs": 1
+          },
+          "venue": {
+            "id": 3289,
+            "name": "Citi Field",
+            "link": "/api/v1/venues/3289",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/745843/content"
+          },
+          "isTie": false,
+          "gameNumber": 2,
+          "publicFacing": true,
+          "doubleHeader": "Y",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-745843-2024-04-04",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "description": "Makeup of 4/3 PPD",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 3,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-04-10",
+      "games": [
+        {
+          "gamePk": 747139,
+          "gameGuid": "ba42d3d4-bf1c-4a45-8f10-2b5b3cc6a3ce",
+          "link": "/api/v1.1/game/747139/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-04-10T23:20:00Z",
+          "officialDate": "2024-09-30",
+          "rescheduleDate": "2024-09-26T23:20:00Z",
+          "rescheduleGameDate": "2024-09-26",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "D",
+            "detailedState": "Postponed",
+            "statusCode": "DI",
+            "startTimeTBD": false,
+            "reason": "Inclement Weather",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 89,
+                "losses": 72,
+                "ties": 0,
+                "pct": ".553"
+              },
+              "probablePitcher": {
+                "id": 500779,
+                "fullName": "Jose Quintana",
+                "link": "/api/v1/people/500779",
+                "nameSlug": "jose-quintana-500779"
+              },
+              "splitSquad": false,
+              "seriesNumber": 4
+            },
+            "home": {
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              },
+              "leagueRecord": {
+                "wins": 88,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".547"
+              },
+              "probablePitcher": {
+                "id": 642216,
+                "fullName": "Allan Winans",
+                "link": "/api/v1/people/642216",
+                "nameSlug": "allan-winans-642216"
+              },
+              "splitSquad": false,
+              "seriesNumber": 4
+            }
+          },
+          "venue": {
+            "id": 4705,
+            "name": "Truist Park",
+            "link": "/api/v1/venues/4705",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/747139/content"
+          },
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-747139-2024-04-10",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "description": "Makeup 9/26",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 145,
+          "gamesInSeries": 4,
+          "seriesGameNumber": 3,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-06-26",
+      "games": [
+        {
+          "gamePk": 746942,
+          "gameGuid": "83929067-fbf6-433a-8b91-454c2c5beba3",
+          "link": "/api/v1.1/game/746942/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-06-26T23:10:00Z",
+          "officialDate": "2024-06-26",
+          "resumeDate": "2024-08-26T18:05:00Z",
+          "resumeGameDate": "2024-08-26",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": false,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 141,
+                "name": "Toronto Blue Jays",
+                "link": "/api/v1/teams/141"
+              },
+              "leagueRecord": {
+                "wins": 37,
+                "losses": 43,
+                "ties": 0,
+                "pct": ".463"
+              },
+              "score": 4,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 621114,
+                "fullName": "Ryan Burr",
+                "link": "/api/v1/people/621114",
+                "nameSlug": "ryan-burr-621114"
+              },
+              "splitSquad": false,
+              "seriesNumber": 26
+            },
+            "home": {
+              "team": {
+                "id": 111,
+                "name": "Boston Red Sox",
+                "link": "/api/v1/teams/111"
+              },
+              "leagueRecord": {
+                "wins": 43,
+                "losses": 38,
+                "ties": 0,
+                "pct": ".531"
+              },
+              "score": 1,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 601713,
+                "fullName": "Nick Pivetta",
+                "link": "/api/v1/people/601713",
+                "nameSlug": "nick-pivetta-601713"
+              },
+              "splitSquad": false,
+              "seriesNumber": 26
+            }
+          },
+          "linescore": {
+            "currentInning": 9,
+            "currentInningOrdinal": "9th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 1,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 1,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 3,
+                  "hits": 3,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 1,
+                "hits": 4,
+                "errors": 2,
+                "leftOnBase": 6,
+                "isWinner": false
+              },
+              "away": {
+                "runs": 4,
+                "hits": 6,
+                "errors": 0,
+                "leftOnBase": 5,
+                "isWinner": true
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 643338,
+                "fullName": "Chad Green",
+                "link": "/api/v1/people/643338",
+                "nameSlug": "chad-green-643338"
+              },
+              "catcher": {
+                "id": 661531,
+                "fullName": "Brian Serven",
+                "link": "/api/v1/people/661531",
+                "nameSlug": "brian-serven-661531"
+              },
+              "first": {
+                "id": 665489,
+                "fullName": "Vladimir Guerrero Jr.",
+                "link": "/api/v1/people/665489",
+                "nameSlug": "vladimir-guerrero-jr-665489"
+              },
+              "second": {
+                "id": 695238,
+                "fullName": "Will Wagner",
+                "link": "/api/v1/people/695238",
+                "nameSlug": "will-wagner-695238"
+              },
+              "third": {
+                "id": 676391,
+                "fullName": "Ernie Clement",
+                "link": "/api/v1/people/676391",
+                "nameSlug": "ernie-clement-676391"
+              },
+              "shortstop": {
+                "id": 677870,
+                "fullName": "Leo Jim\u00e9nez",
+                "link": "/api/v1/people/677870",
+                "nameSlug": "leo-jimenez-677870"
+              },
+              "left": {
+                "id": 694388,
+                "fullName": "Joey Loperfido",
+                "link": "/api/v1/people/694388",
+                "nameSlug": "joey-loperfido-694388"
+              },
+              "center": {
+                "id": 662139,
+                "fullName": "Daulton Varsho",
+                "link": "/api/v1/people/662139",
+                "nameSlug": "daulton-varsho-662139"
+              },
+              "right": {
+                "id": 543807,
+                "fullName": "George Springer",
+                "link": "/api/v1/people/543807",
+                "nameSlug": "george-springer-543807"
+              },
+              "batter": {
+                "id": 661531,
+                "fullName": "Brian Serven",
+                "link": "/api/v1/people/661531",
+                "nameSlug": "brian-serven-661531"
+              },
+              "onDeck": {
+                "id": 676391,
+                "fullName": "Ernie Clement",
+                "link": "/api/v1/people/676391",
+                "nameSlug": "ernie-clement-676391"
+              },
+              "inHole": {
+                "id": 665489,
+                "fullName": "Vladimir Guerrero Jr.",
+                "link": "/api/v1/people/665489",
+                "nameSlug": "vladimir-guerrero-jr-665489"
+              },
+              "battingOrder": 1,
+              "team": {
+                "id": 141,
+                "name": "Toronto Blue Jays",
+                "link": "/api/v1/teams/141"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 643376,
+                "fullName": "Danny Jansen",
+                "link": "/api/v1/people/643376",
+                "nameSlug": "danny-jansen-643376"
+              },
+              "onDeck": {
+                "id": 671213,
+                "fullName": "Triston Casas",
+                "link": "/api/v1/people/671213",
+                "nameSlug": "triston-casas-671213"
+              },
+              "inHole": {
+                "id": 678882,
+                "fullName": "Ceddanne Rafaela",
+                "link": "/api/v1/people/678882",
+                "nameSlug": "ceddanne-rafaela-678882"
+              },
+              "second": {
+                "id": 807799,
+                "fullName": "Masataka Yoshida",
+                "link": "/api/v1/people/807799",
+                "nameSlug": "masataka-yoshida-807799"
+              },
+              "pitcher": {
+                "id": 670174,
+                "fullName": "Josh Winckowski",
+                "link": "/api/v1/people/670174",
+                "nameSlug": "josh-winckowski-670174"
+              },
+              "battingOrder": 7,
+              "team": {
+                "id": 111,
+                "name": "Boston Red Sox",
+                "link": "/api/v1/teams/111"
+              }
+            },
+            "balls": 2,
+            "strikes": 3,
+            "outs": 3
+          },
+          "venue": {
+            "id": 3,
+            "name": "Fenway Park",
+            "link": "/api/v1/venues/3",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/746942/content"
+          },
+          "isTie": false,
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-746942-2024-06-26",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 3,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-08-26",
+      "games": [
+        {
+          "gamePk": 746942,
+          "gameGuid": "83929067-fbf6-433a-8b91-454c2c5beba3",
+          "link": "/api/v1.1/game/746942/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-08-26T18:05:00Z",
+          "officialDate": "2024-06-26",
+          "resumedFrom": "2024-06-26T23:10:00Z",
+          "resumedFromDate": "2024-06-26",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": false,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 141,
+                "name": "Toronto Blue Jays",
+                "link": "/api/v1/teams/141"
+              },
+              "leagueRecord": {
+                "wins": 37,
+                "losses": 43,
+                "ties": 0,
+                "pct": ".463"
+              },
+              "score": 4,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 621114,
+                "fullName": "Ryan Burr",
+                "link": "/api/v1/people/621114",
+                "nameSlug": "ryan-burr-621114"
+              },
+              "splitSquad": false,
+              "seriesNumber": 43
+            },
+            "home": {
+              "team": {
+                "id": 111,
+                "name": "Boston Red Sox",
+                "link": "/api/v1/teams/111"
+              },
+              "leagueRecord": {
+                "wins": 43,
+                "losses": 38,
+                "ties": 0,
+                "pct": ".531"
+              },
+              "score": 1,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 601713,
+                "fullName": "Nick Pivetta",
+                "link": "/api/v1/people/601713",
+                "nameSlug": "nick-pivetta-601713"
+              },
+              "splitSquad": false,
+              "seriesNumber": 43
+            }
+          },
+          "linescore": {
+            "currentInning": 9,
+            "currentInningOrdinal": "9th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 1,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 1,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 3,
+                  "hits": 3,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 1,
+                "hits": 4,
+                "errors": 2,
+                "leftOnBase": 6,
+                "isWinner": false
+              },
+              "away": {
+                "runs": 4,
+                "hits": 6,
+                "errors": 0,
+                "leftOnBase": 5,
+                "isWinner": true
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 643338,
+                "fullName": "Chad Green",
+                "link": "/api/v1/people/643338",
+                "nameSlug": "chad-green-643338"
+              },
+              "catcher": {
+                "id": 661531,
+                "fullName": "Brian Serven",
+                "link": "/api/v1/people/661531",
+                "nameSlug": "brian-serven-661531"
+              },
+              "first": {
+                "id": 665489,
+                "fullName": "Vladimir Guerrero Jr.",
+                "link": "/api/v1/people/665489",
+                "nameSlug": "vladimir-guerrero-jr-665489"
+              },
+              "second": {
+                "id": 695238,
+                "fullName": "Will Wagner",
+                "link": "/api/v1/people/695238",
+                "nameSlug": "will-wagner-695238"
+              },
+              "third": {
+                "id": 676391,
+                "fullName": "Ernie Clement",
+                "link": "/api/v1/people/676391",
+                "nameSlug": "ernie-clement-676391"
+              },
+              "shortstop": {
+                "id": 677870,
+                "fullName": "Leo Jim\u00e9nez",
+                "link": "/api/v1/people/677870",
+                "nameSlug": "leo-jimenez-677870"
+              },
+              "left": {
+                "id": 694388,
+                "fullName": "Joey Loperfido",
+                "link": "/api/v1/people/694388",
+                "nameSlug": "joey-loperfido-694388"
+              },
+              "center": {
+                "id": 662139,
+                "fullName": "Daulton Varsho",
+                "link": "/api/v1/people/662139",
+                "nameSlug": "daulton-varsho-662139"
+              },
+              "right": {
+                "id": 543807,
+                "fullName": "George Springer",
+                "link": "/api/v1/people/543807",
+                "nameSlug": "george-springer-543807"
+              },
+              "batter": {
+                "id": 661531,
+                "fullName": "Brian Serven",
+                "link": "/api/v1/people/661531",
+                "nameSlug": "brian-serven-661531"
+              },
+              "onDeck": {
+                "id": 676391,
+                "fullName": "Ernie Clement",
+                "link": "/api/v1/people/676391",
+                "nameSlug": "ernie-clement-676391"
+              },
+              "inHole": {
+                "id": 665489,
+                "fullName": "Vladimir Guerrero Jr.",
+                "link": "/api/v1/people/665489",
+                "nameSlug": "vladimir-guerrero-jr-665489"
+              },
+              "battingOrder": 1,
+              "team": {
+                "id": 141,
+                "name": "Toronto Blue Jays",
+                "link": "/api/v1/teams/141"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 643376,
+                "fullName": "Danny Jansen",
+                "link": "/api/v1/people/643376",
+                "nameSlug": "danny-jansen-643376"
+              },
+              "onDeck": {
+                "id": 671213,
+                "fullName": "Triston Casas",
+                "link": "/api/v1/people/671213",
+                "nameSlug": "triston-casas-671213"
+              },
+              "inHole": {
+                "id": 678882,
+                "fullName": "Ceddanne Rafaela",
+                "link": "/api/v1/people/678882",
+                "nameSlug": "ceddanne-rafaela-678882"
+              },
+              "second": {
+                "id": 807799,
+                "fullName": "Masataka Yoshida",
+                "link": "/api/v1/people/807799",
+                "nameSlug": "masataka-yoshida-807799"
+              },
+              "pitcher": {
+                "id": 670174,
+                "fullName": "Josh Winckowski",
+                "link": "/api/v1/people/670174",
+                "nameSlug": "josh-winckowski-670174"
+              },
+              "battingOrder": 7,
+              "team": {
+                "id": 111,
+                "name": "Boston Red Sox",
+                "link": "/api/v1/teams/111"
+              }
+            },
+            "balls": 2,
+            "strikes": 3,
+            "outs": 3
+          },
+          "venue": {
+            "id": 3,
+            "name": "Fenway Park",
+            "link": "/api/v1/venues/3",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/746942/content"
+          },
+          "isTie": false,
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-746942-2024-08-26",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 4,
+          "seriesGameNumber": 1,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-09-25",
+      "games": [
+        {
+          "gamePk": 747064,
+          "gameGuid": "84941e55-16e8-41c8-8deb-9ad4140936af",
+          "link": "/api/v1.1/game/747064/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-09-25T23:20:00Z",
+          "officialDate": "2024-09-30",
+          "rescheduleDate": "2024-09-30T17:15:00Z",
+          "rescheduleGameDate": "2024-09-30",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "D",
+            "detailedState": "Postponed",
+            "statusCode": "DI",
+            "startTimeTBD": false,
+            "reason": "Inclement Weather",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 89,
+                "losses": 72,
+                "ties": 0,
+                "pct": ".553"
+              },
+              "probablePitcher": {
+                "id": 656849,
+                "fullName": "David Peterson",
+                "link": "/api/v1/people/656849",
+                "nameSlug": "david-peterson-656849"
+              },
+              "splitSquad": false,
+              "seriesNumber": 52
+            },
+            "home": {
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              },
+              "leagueRecord": {
+                "wins": 88,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".547"
+              },
+              "probablePitcher": {
+                "id": 519242,
+                "fullName": "Chris Sale",
+                "link": "/api/v1/people/519242",
+                "nameSlug": "chris-sale-519242"
+              },
+              "splitSquad": false,
+              "seriesNumber": 53
+            }
+          },
+          "venue": {
+            "id": 4705,
+            "name": "Truist Park",
+            "link": "/api/v1/venues/4705",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/747064/content"
+          },
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-747064-2024-09-25",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 145,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 2,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-09-26",
+      "games": [
+        {
+          "gamePk": 747139,
+          "gameGuid": "ba42d3d4-bf1c-4a45-8f10-2b5b3cc6a3ce",
+          "link": "/api/v1.1/game/747139/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-09-26T23:20:00Z",
+          "officialDate": "2024-09-30",
+          "rescheduleDate": "2024-09-30T17:10:00Z",
+          "rescheduleGameDate": "2024-09-30",
+          "rescheduledFrom": "2024-04-10T23:20:00Z",
+          "rescheduledFromDate": "2024-04-10",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "D",
+            "detailedState": "Postponed",
+            "statusCode": "DI",
+            "startTimeTBD": false,
+            "reason": "Inclement Weather",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 89,
+                "losses": 72,
+                "ties": 0,
+                "pct": ".553"
+              },
+              "probablePitcher": {
+                "id": 640455,
+                "fullName": "Sean Manaea",
+                "link": "/api/v1/people/640455",
+                "nameSlug": "sean-manaea-640455"
+              },
+              "splitSquad": false,
+              "seriesNumber": 52
+            },
+            "home": {
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              },
+              "leagueRecord": {
+                "wins": 88,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".547"
+              },
+              "probablePitcher": {
+                "id": 608331,
+                "fullName": "Max Fried",
+                "link": "/api/v1/people/608331",
+                "nameSlug": "max-fried-608331"
+              },
+              "splitSquad": false,
+              "seriesNumber": 53
+            }
+          },
+          "venue": {
+            "id": 4705,
+            "name": "Truist Park",
+            "link": "/api/v1/venues/4705",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/747139/content"
+          },
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-747139-2024-09-26",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "description": "Makeup of 4/10 PPD",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 145,
+          "gamesInSeries": 2,
+          "seriesGameNumber": 2,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-09-29",
+      "games": [
+        {
+          "gamePk": 746577,
+          "gameGuid": "a0e7f85c-fcbd-4bce-ae81-ee0b744a764c",
+          "link": "/api/v1.1/game/746577/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-09-29T19:10:00Z",
+          "officialDate": "2024-09-29",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "C",
+            "detailedState": "Cancelled",
+            "statusCode": "CR",
+            "startTimeTBD": false,
+            "reason": "Rain",
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 117,
+                "name": "Houston Astros",
+                "link": "/api/v1/teams/117"
+              },
+              "leagueRecord": {
+                "wins": 88,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".547"
+              },
+              "probablePitcher": {
+                "id": 687473,
+                "fullName": "Ryan Gusto",
+                "link": "/api/v1/people/687473",
+                "nameSlug": "ryan-gusto-687473"
+              },
+              "splitSquad": false,
+              "seriesNumber": 52
+            },
+            "home": {
+              "team": {
+                "id": 114,
+                "name": "Cleveland Guardians",
+                "link": "/api/v1/teams/114"
+              },
+              "leagueRecord": {
+                "wins": 92,
+                "losses": 69,
+                "ties": 0,
+                "pct": ".571"
+              },
+              "probablePitcher": {
+                "id": 680704,
+                "fullName": "Nick Sandlin",
+                "link": "/api/v1/people/680704",
+                "nameSlug": "nick-sandlin-680704"
+              },
+              "splitSquad": false,
+              "seriesNumber": 52
+            }
+          },
+          "venue": {
+            "id": 5,
+            "name": "Progressive Field",
+            "link": "/api/v1/venues/5",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/746577/content"
+          },
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-746577-2024-09-29",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 3,
+          "seriesGameNumber": 3,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-09-30",
+      "games": [
+        {
+          "gamePk": 747139,
+          "gameGuid": "ba42d3d4-bf1c-4a45-8f10-2b5b3cc6a3ce",
+          "link": "/api/v1.1/game/747139/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-09-30T17:10:00Z",
+          "officialDate": "2024-09-30",
+          "rescheduledFrom": "2024-09-26T23:20:00Z",
+          "rescheduledFromDate": "2024-09-26",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": false,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 89,
+                "losses": 72,
+                "ties": 0,
+                "pct": ".553"
+              },
+              "score": 8,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 656731,
+                "fullName": "Tylor Megill",
+                "link": "/api/v1/people/656731",
+                "nameSlug": "tylor-megill-656731"
+              },
+              "splitSquad": false,
+              "seriesNumber": 54
+            },
+            "home": {
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              },
+              "leagueRecord": {
+                "wins": 88,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".547"
+              },
+              "score": 7,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 680885,
+                "fullName": "Spencer Schwellenbach",
+                "link": "/api/v1/people/680885",
+                "nameSlug": "spencer-schwellenbach-680885"
+              },
+              "splitSquad": false,
+              "seriesNumber": 56
+            }
+          },
+          "linescore": {
+            "currentInning": 9,
+            "currentInningOrdinal": "9th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 2,
+                  "hits": 4,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 1,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 4,
+                  "hits": 3,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 6,
+                  "hits": 6,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 2,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 7,
+                "hits": 12,
+                "errors": 0,
+                "leftOnBase": 9,
+                "isWinner": false
+              },
+              "away": {
+                "runs": 8,
+                "hits": 11,
+                "errors": 0,
+                "leftOnBase": 4,
+                "isWinner": true
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 621242,
+                "fullName": "Edwin D\u00edaz",
+                "link": "/api/v1/people/621242",
+                "nameSlug": "edwin-diaz-621242"
+              },
+              "catcher": {
+                "id": 682626,
+                "fullName": "Francisco Alvarez",
+                "link": "/api/v1/people/682626",
+                "nameSlug": "francisco-alvarez-682626"
+              },
+              "first": {
+                "id": 624413,
+                "fullName": "Pete Alonso",
+                "link": "/api/v1/people/624413",
+                "nameSlug": "pete-alonso-624413"
+              },
+              "second": {
+                "id": 657193,
+                "fullName": "Eddy Alvarez",
+                "link": "/api/v1/people/657193",
+                "nameSlug": "eddy-alvarez-657193"
+              },
+              "third": {
+                "id": 578428,
+                "fullName": "Jose Iglesias",
+                "link": "/api/v1/people/578428",
+                "nameSlug": "jose-iglesias-578428"
+              },
+              "shortstop": {
+                "id": 596019,
+                "fullName": "Francisco Lindor",
+                "link": "/api/v1/people/596019",
+                "nameSlug": "francisco-lindor-596019"
+              },
+              "left": {
+                "id": 607043,
+                "fullName": "Brandon Nimmo",
+                "link": "/api/v1/people/607043",
+                "nameSlug": "brandon-nimmo-607043"
+              },
+              "center": {
+                "id": 621438,
+                "fullName": "Tyrone Taylor",
+                "link": "/api/v1/people/621438",
+                "nameSlug": "tyrone-taylor-621438"
+              },
+              "right": {
+                "id": 516782,
+                "fullName": "Starling Marte",
+                "link": "/api/v1/people/516782",
+                "nameSlug": "starling-marte-516782"
+              },
+              "batter": {
+                "id": 607043,
+                "fullName": "Brandon Nimmo",
+                "link": "/api/v1/people/607043",
+                "nameSlug": "brandon-nimmo-607043"
+              },
+              "onDeck": {
+                "id": 624413,
+                "fullName": "Pete Alonso",
+                "link": "/api/v1/people/624413",
+                "nameSlug": "pete-alonso-624413"
+              },
+              "inHole": {
+                "id": 682668,
+                "fullName": "Luisangel Acu\u00f1a",
+                "link": "/api/v1/people/682668",
+                "nameSlug": "luisangel-acuna-682668"
+              },
+              "battingOrder": 4,
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 518595,
+                "fullName": "Travis d'Arnaud",
+                "link": "/api/v1/people/518595",
+                "nameSlug": "travis-d-arnaud-518595"
+              },
+              "onDeck": {
+                "id": 570482,
+                "fullName": "Gio Urshela",
+                "link": "/api/v1/people/570482",
+                "nameSlug": "gio-urshela-570482"
+              },
+              "inHole": {
+                "id": 593160,
+                "fullName": "Whit Merrifield",
+                "link": "/api/v1/people/593160",
+                "nameSlug": "whit-merrifield-593160"
+              },
+              "second": {
+                "id": 642201,
+                "fullName": "Eli White",
+                "link": "/api/v1/people/642201",
+                "nameSlug": "eli-white-642201"
+              },
+              "pitcher": {
+                "id": 572955,
+                "fullName": "Pierce Johnson",
+                "link": "/api/v1/people/572955",
+                "nameSlug": "pierce-johnson-572955"
+              },
+              "battingOrder": 7,
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              }
+            },
+            "balls": 2,
+            "strikes": 2,
+            "outs": 3
+          },
+          "venue": {
+            "id": 4705,
+            "name": "Truist Park",
+            "link": "/api/v1/venues/4705",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/747139/content"
+          },
+          "isTie": false,
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "Y",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-747139-2024-09-30",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "description": "Makeup of 4/10 PPD, PPD again on 9/26",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 145,
+          "gamesInSeries": 2,
+          "seriesGameNumber": 1,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        },
+        {
+          "gamePk": 747064,
+          "gameGuid": "84941e55-16e8-41c8-8deb-9ad4140936af",
+          "link": "/api/v1.1/game/747064/feed/live",
+          "gameType": "R",
+          "season": "2024",
+          "gameDate": "2024-09-30T17:15:00Z",
+          "officialDate": "2024-09-30",
+          "rescheduledFrom": "2024-09-25T23:20:00Z",
+          "rescheduledFromDate": "2024-09-25",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": true,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              },
+              "leagueRecord": {
+                "wins": 89,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".549"
+              },
+              "score": 0,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 664192,
+                "fullName": "Joey Lucchesi",
+                "link": "/api/v1/people/664192",
+                "nameSlug": "joey-lucchesi-664192"
+              },
+              "splitSquad": false,
+              "seriesNumber": 54
+            },
+            "home": {
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              },
+              "leagueRecord": {
+                "wins": 89,
+                "losses": 73,
+                "ties": 0,
+                "pct": ".549"
+              },
+              "score": 3,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 656550,
+                "fullName": "Grant Holmes",
+                "link": "/api/v1/people/656550",
+                "nameSlug": "grant-holmes-656550"
+              },
+              "splitSquad": false,
+              "seriesNumber": 56
+            }
+          },
+          "linescore": {
+            "currentInning": 9,
+            "currentInningOrdinal": "9th",
+            "inningState": "Top",
+            "inningHalf": "Top",
+            "isTopInning": true,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 1,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 2,
+                  "hits": 3,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 1,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 3,
+                "hits": 6,
+                "errors": 0,
+                "leftOnBase": 7,
+                "isWinner": true
+              },
+              "away": {
+                "runs": 0,
+                "hits": 3,
+                "errors": 1,
+                "leftOnBase": 4,
+                "isWinner": false
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 628452,
+                "fullName": "Raisel Iglesias",
+                "link": "/api/v1/people/628452",
+                "nameSlug": "raisel-iglesias-628452"
+              },
+              "catcher": {
+                "id": 669221,
+                "fullName": "Sean Murphy",
+                "link": "/api/v1/people/669221",
+                "nameSlug": "sean-murphy-669221"
+              },
+              "first": {
+                "id": 621566,
+                "fullName": "Matt Olson",
+                "link": "/api/v1/people/621566",
+                "nameSlug": "matt-olson-621566"
+              },
+              "second": {
+                "id": 645277,
+                "fullName": "Ozzie Albies",
+                "link": "/api/v1/people/645277",
+                "nameSlug": "ozzie-albies-645277"
+              },
+              "third": {
+                "id": 570482,
+                "fullName": "Gio Urshela",
+                "link": "/api/v1/people/570482",
+                "nameSlug": "gio-urshela-570482"
+              },
+              "shortstop": {
+                "id": 606115,
+                "fullName": "Orlando Arcia",
+                "link": "/api/v1/people/606115",
+                "nameSlug": "orlando-arcia-606115"
+              },
+              "left": {
+                "id": 657656,
+                "fullName": "Ram\u00f3n Laureano",
+                "link": "/api/v1/people/657656",
+                "nameSlug": "ramon-laureano-657656"
+              },
+              "center": {
+                "id": 671739,
+                "fullName": "Michael Harris II",
+                "link": "/api/v1/people/671739",
+                "nameSlug": "michael-harris-ii-671739"
+              },
+              "right": {
+                "id": 642201,
+                "fullName": "Eli White",
+                "link": "/api/v1/people/642201",
+                "nameSlug": "eli-white-642201"
+              },
+              "batter": {
+                "id": 669221,
+                "fullName": "Sean Murphy",
+                "link": "/api/v1/people/669221",
+                "nameSlug": "sean-murphy-669221"
+              },
+              "onDeck": {
+                "id": 606115,
+                "fullName": "Orlando Arcia",
+                "link": "/api/v1/people/606115",
+                "nameSlug": "orlando-arcia-606115"
+              },
+              "inHole": {
+                "id": 671739,
+                "fullName": "Michael Harris II",
+                "link": "/api/v1/people/671739",
+                "nameSlug": "michael-harris-ii-671739"
+              },
+              "battingOrder": 8,
+              "team": {
+                "id": 144,
+                "name": "Atlanta Braves",
+                "link": "/api/v1/teams/144"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 624413,
+                "fullName": "Pete Alonso",
+                "link": "/api/v1/people/624413",
+                "nameSlug": "pete-alonso-624413"
+              },
+              "onDeck": {
+                "id": 516782,
+                "fullName": "Starling Marte",
+                "link": "/api/v1/people/516782",
+                "nameSlug": "starling-marte-516782"
+              },
+              "inHole": {
+                "id": 621438,
+                "fullName": "Tyrone Taylor",
+                "link": "/api/v1/people/621438",
+                "nameSlug": "tyrone-taylor-621438"
+              },
+              "pitcher": {
+                "id": 493603,
+                "fullName": "Adam Ottavino",
+                "link": "/api/v1/people/493603",
+                "nameSlug": "adam-ottavino-493603"
+              },
+              "battingOrder": 4,
+              "team": {
+                "id": 121,
+                "name": "New York Mets",
+                "link": "/api/v1/teams/121"
+              }
+            },
+            "balls": 0,
+            "strikes": 0,
+            "outs": 3
+          },
+          "venue": {
+            "id": 4705,
+            "name": "Truist Park",
+            "link": "/api/v1/venues/4705",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/747064/content"
+          },
+          "isTie": false,
+          "gameNumber": 2,
+          "publicFacing": true,
+          "doubleHeader": "Y",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-747064-2024-09-30",
+          "seasonDisplay": "2024",
+          "dayNight": "day",
+          "description": "Makeup of 9/25 PPD",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 145,
+          "gamesInSeries": 2,
+          "seriesGameNumber": 2,
+          "seriesDescription": "Regular Season",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    },
+    {
+      "date": "2024-10-25",
+      "games": [
+        {
+          "gamePk": 775300,
+          "gameGuid": "fb97fd78-be7e-4439-b30c-733a91400fbf",
+          "link": "/api/v1.1/game/775300/feed/live",
+          "gameType": "W",
+          "season": "2024",
+          "gameDate": "2024-10-26T00:08:00Z",
+          "officialDate": "2024-10-25",
+          "status": {
+            "abstractGameState": "Final",
+            "codedGameState": "F",
+            "detailedState": "Final",
+            "statusCode": "F",
+            "startTimeTBD": false,
+            "abstractGameCode": "F"
+          },
+          "teams": {
+            "away": {
+              "team": {
+                "id": 147,
+                "name": "New York Yankees",
+                "link": "/api/v1/teams/147"
+              },
+              "leagueRecord": {
+                "wins": 0,
+                "losses": 1,
+                "ties": 0,
+                "pct": ".000"
+              },
+              "score": 3,
+              "isWinner": false,
+              "probablePitcher": {
+                "id": 543037,
+                "fullName": "Gerrit Cole",
+                "link": "/api/v1/people/543037",
+                "nameSlug": "gerrit-cole-543037"
+              },
+              "splitSquad": false,
+              "seriesNumber": 1
+            },
+            "home": {
+              "team": {
+                "id": 119,
+                "name": "Los Angeles Dodgers",
+                "link": "/api/v1/teams/119"
+              },
+              "leagueRecord": {
+                "wins": 1,
+                "losses": 0,
+                "ties": 0,
+                "pct": "1.000"
+              },
+              "score": 6,
+              "isWinner": true,
+              "probablePitcher": {
+                "id": 656427,
+                "fullName": "Jack Flaherty",
+                "link": "/api/v1/people/656427",
+                "nameSlug": "jack-flaherty-656427"
+              },
+              "splitSquad": false,
+              "seriesNumber": 1
+            }
+          },
+          "linescore": {
+            "note": "Two out when winning run scored.",
+            "currentInning": 10,
+            "currentInningOrdinal": "10th",
+            "inningState": "Bottom",
+            "inningHalf": "Bottom",
+            "isTopInning": false,
+            "scheduledInnings": 9,
+            "innings": [
+              {
+                "num": 1,
+                "ordinalNum": "1st",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 1,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 2,
+                "ordinalNum": "2nd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 3,
+                "ordinalNum": "3rd",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 4,
+                "ordinalNum": "4th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 5,
+                "ordinalNum": "5th",
+                "home": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 6,
+                "ordinalNum": "6th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                },
+                "away": {
+                  "runs": 2,
+                  "hits": 4,
+                  "errors": 0,
+                  "leftOnBase": 3
+                }
+              },
+              {
+                "num": 7,
+                "ordinalNum": "7th",
+                "home": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              },
+              {
+                "num": 8,
+                "ordinalNum": "8th",
+                "home": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 1,
+                  "leftOnBase": 0
+                }
+              },
+              {
+                "num": 9,
+                "ordinalNum": "9th",
+                "home": {
+                  "runs": 0,
+                  "hits": 0,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 0,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 2
+                }
+              },
+              {
+                "num": 10,
+                "ordinalNum": "10th",
+                "home": {
+                  "runs": 4,
+                  "hits": 2,
+                  "errors": 0,
+                  "leftOnBase": 0
+                },
+                "away": {
+                  "runs": 1,
+                  "hits": 1,
+                  "errors": 0,
+                  "leftOnBase": 1
+                }
+              }
+            ],
+            "teams": {
+              "home": {
+                "runs": 6,
+                "hits": 7,
+                "errors": 1,
+                "leftOnBase": 4,
+                "isWinner": true
+              },
+              "away": {
+                "runs": 3,
+                "hits": 10,
+                "errors": 1,
+                "leftOnBase": 11,
+                "isWinner": false
+              }
+            },
+            "defense": {
+              "pitcher": {
+                "id": 641482,
+                "fullName": "Nestor Cortes",
+                "link": "/api/v1/people/641482",
+                "nameSlug": "nestor-cortes-641482"
+              },
+              "catcher": {
+                "id": 669224,
+                "fullName": "Austin Wells",
+                "link": "/api/v1/people/669224",
+                "nameSlug": "austin-wells-669224"
+              },
+              "first": {
+                "id": 519203,
+                "fullName": "Anthony Rizzo",
+                "link": "/api/v1/people/519203",
+                "nameSlug": "anthony-rizzo-519203"
+              },
+              "second": {
+                "id": 665828,
+                "fullName": "Oswaldo Cabrera",
+                "link": "/api/v1/people/665828",
+                "nameSlug": "oswaldo-cabrera-665828"
+              },
+              "third": {
+                "id": 665862,
+                "fullName": "Jazz Chisholm Jr.",
+                "link": "/api/v1/people/665862",
+                "nameSlug": "jazz-chisholm-jr-665862"
+              },
+              "shortstop": {
+                "id": 683011,
+                "fullName": "Anthony Volpe",
+                "link": "/api/v1/people/683011",
+                "nameSlug": "anthony-volpe-683011"
+              },
+              "left": {
+                "id": 657077,
+                "fullName": "Alex Verdugo",
+                "link": "/api/v1/people/657077",
+                "nameSlug": "alex-verdugo-657077"
+              },
+              "center": {
+                "id": 592450,
+                "fullName": "Aaron Judge",
+                "link": "/api/v1/people/592450",
+                "nameSlug": "aaron-judge-592450"
+              },
+              "right": {
+                "id": 665742,
+                "fullName": "Juan Soto",
+                "link": "/api/v1/people/665742",
+                "nameSlug": "juan-soto-665742"
+              },
+              "batter": {
+                "id": 657077,
+                "fullName": "Alex Verdugo",
+                "link": "/api/v1/people/657077",
+                "nameSlug": "alex-verdugo-657077"
+              },
+              "onDeck": {
+                "id": 665828,
+                "fullName": "Oswaldo Cabrera",
+                "link": "/api/v1/people/665828",
+                "nameSlug": "oswaldo-cabrera-665828"
+              },
+              "inHole": {
+                "id": 665742,
+                "fullName": "Juan Soto",
+                "link": "/api/v1/people/665742",
+                "nameSlug": "juan-soto-665742"
+              },
+              "battingOrder": 9,
+              "team": {
+                "id": 147,
+                "name": "New York Yankees",
+                "link": "/api/v1/teams/147"
+              }
+            },
+            "offense": {
+              "batter": {
+                "id": 518692,
+                "fullName": "Freddie Freeman",
+                "link": "/api/v1/people/518692",
+                "nameSlug": "freddie-freeman-518692"
+              },
+              "onDeck": {
+                "id": 606192,
+                "fullName": "Teoscar Hern\u00e1ndez",
+                "link": "/api/v1/people/606192",
+                "nameSlug": "teoscar-hernandez-606192"
+              },
+              "inHole": {
+                "id": 571970,
+                "fullName": "Max Muncy",
+                "link": "/api/v1/people/571970",
+                "nameSlug": "max-muncy-571970"
+              },
+              "pitcher": {
+                "id": 595014,
+                "fullName": "Blake Treinen",
+                "link": "/api/v1/people/595014",
+                "nameSlug": "blake-treinen-595014"
+              },
+              "battingOrder": 3,
+              "team": {
+                "id": 119,
+                "name": "Los Angeles Dodgers",
+                "link": "/api/v1/teams/119"
+              }
+            },
+            "balls": 0,
+            "strikes": 0,
+            "outs": 2
+          },
+          "venue": {
+            "id": 22,
+            "name": "Dodger Stadium",
+            "link": "/api/v1/venues/22",
+            "active": true,
+            "season": "2024"
+          },
+          "content": {
+            "link": "/api/v1/game/775300/content"
+          },
+          "isTie": false,
+          "gameNumber": 1,
+          "publicFacing": true,
+          "doubleHeader": "N",
+          "gamedayType": "P",
+          "tiebreaker": "N",
+          "calendarEventID": "14-775300-2024-10-25",
+          "seasonDisplay": "2024",
+          "dayNight": "night",
+          "description": "World Series Game 1",
+          "scheduledInnings": 9,
+          "reverseHomeAwayStatus": false,
+          "inningBreakLength": 120,
+          "gamesInSeries": 7,
+          "seriesGameNumber": 1,
+          "seriesDescription": "World Series",
+          "recordSource": "S",
+          "ifNecessary": "N",
+          "ifNecessaryDescription": "Normal Game"
+        }
+      ]
+    }
+  ]
+}

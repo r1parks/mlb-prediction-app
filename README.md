@@ -20,6 +20,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
+
+# Archive completed seasons (2021-2026) locally into gitignored data/archive/
+python -m pipeline.run_daily --archive-season 2021 2022 2023 2024 2025 2026
 ```
 
 ### Frontend (`web/`)
