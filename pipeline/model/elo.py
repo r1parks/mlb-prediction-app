@@ -7,6 +7,8 @@ Implements Section 4 of the Technical Design Document:
   `Game.season` boundary (and up to an optional `target_season` in preseason).
 - Uses stepwise binary win/loss updates with fixed K-factor and home-field
   advantage (HFA), clamping predicted probabilities strictly inside (0, 1).
+- Guards against lookahead leakage when `as_of_date` is provided and makes
+  `partial_fit` idempotent by tracking already-processed `game_pk`s.
 """
 
 from __future__ import annotations
@@ -18,8 +20,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from pipeline.games import chronological_key, game_winner_loser, is_completed_regular_game
 from pipeline.ingest.normalize import Game
-from pipeline.model.base import Predictor
+from pipeline.model.base import IncrementalPredictor
 
 DEFAULT_PARAMS_PATH = Path(__file__).resolve().parent / "params.json"
 
@@ -64,31 +67,7 @@ def load_elo_params(path: Path | None = None) -> EloParams:
     )
 
 
-def _is_trainable_regular_game(game: Game) -> bool:
-    return (
-        game.game_type == "R"
-        and game.status == "final"
-        and game.completion_date is not None
-        and game.home_team_id is not None
-        and game.away_team_id is not None
-        and game.home_runs is not None
-        and game.away_runs is not None
-        and game.home_runs != game.away_runs
-    )
-
-
-def _chronological_key(game: Game) -> tuple[int, str, str, str, int, int]:
-    return (
-        game.season,
-        game.completion_date or game.date,
-        game.date,
-        game.game_datetime,
-        game.game_number,
-        game.game_pk,
-    )
-
-
-class BasicEloPredictor(Predictor):
+class BasicEloPredictor(IncrementalPredictor):
     """Lightweight stepwise binary Elo model (elo-v1)."""
 
     def __init__(self, params: EloParams | None = None) -> None:
@@ -96,6 +75,7 @@ class BasicEloPredictor(Predictor):
         self.model_version = self.params.model_version
         self._ratings: dict[int, float] = {}
         self._last_season: int | None = None
+        self._seen_game_pks: set[int] = set()
 
     def get_rating(self, team_id: int) -> float:
         """Return current Elo rating for `team_id`, defaulting to initial_rating."""
@@ -124,33 +104,50 @@ class BasicEloPredictor(Predictor):
             self._last_season = season
 
     def _update_single_game(self, game: Game) -> None:
+        if game.game_pk in self._seen_game_pks:
+            return
         self._advance_season_if_needed(game.season)
 
+        winner_id, _ = game_winner_loser(game)
         home_id = game.home_team_id
         away_id = game.away_team_id
         assert home_id is not None and away_id is not None
-        assert game.home_runs is not None and game.away_runs is not None
 
         r_home = self.get_rating(home_id)
         r_away = self.get_rating(away_id)
         expected_home = self._raw_win_prob(r_home, r_away, neutral_site=False)
-        actual_home = 1.0 if game.home_runs > game.away_runs else 0.0
+        actual_home = 1.0 if winner_id == home_id else 0.0
         delta = self.params.k_factor * (actual_home - expected_home)
 
         self._ratings[home_id] = r_home + delta
         self._ratings[away_id] = r_away - delta
+        self._seen_game_pks.add(game.game_pk)
 
     def partial_fit(
         self,
         games: Sequence[Game],
         *,
         target_season: int | None = None,
+        as_of_date: str | None = None,
     ) -> None:
-        """Incrementally update Elo ratings from newly completed regular-season games."""
-        trainable = sorted(
-            (g for g in games if _is_trainable_regular_game(g)),
-            key=_chronological_key,
-        )
+        """Incrementally update Elo ratings from newly completed regular-season games.
+
+        Idempotent across overlapping batches (already-seen `game_pk`s are skipped).
+        When `as_of_date` is provided, raises ValueError if any completed regular-season
+        game has `completion_date >= as_of_date` (anti-lookahead guard).
+        """
+        trainable: list[Game] = []
+        for g in games:
+            if not is_completed_regular_game(g):
+                continue
+            if as_of_date is not None and g.completion_date is not None and g.completion_date >= as_of_date:
+                raise ValueError(
+                    f"Lookahead violation: game {g.game_pk} completed on {g.completion_date} "
+                    f">= as_of_date {as_of_date}"
+                )
+            trainable.append(g)
+
+        trainable.sort(key=chronological_key)
         for game in trainable:
             self._update_single_game(game)
 
@@ -170,12 +167,16 @@ class BasicEloPredictor(Predictor):
         - `last_season`: int season corresponding to `ratings`.
         - `target_season`: int active season (triggers winter regression when 0 games
           have been completed yet in `target_season`, e.g., preseason).
+        - `as_of_date`: YYYY-MM-DD cutoff guard rejecting any game with
+          `completion_date >= as_of_date`.
         - `team_ids`: iterable of team IDs to ensure every club appears in `get_team_metrics()`
           at `initial_rating` even before playing a game.
         """
         self._ratings = {}
         self._last_season = None
+        self._seen_game_pks = set()
         target_season: int | None = None
+        as_of_date: str | None = None
 
         if prior is not None:
             raw_ratings = prior.get("ratings")
@@ -185,17 +186,18 @@ class BasicEloPredictor(Predictor):
                 self._last_season = int(prior["last_season"])
             if prior.get("target_season") is not None:
                 target_season = int(prior["target_season"])
+            if prior.get("as_of_date") is not None:
+                as_of_date = str(prior["as_of_date"])
             raw_team_ids = prior.get("team_ids")
             if raw_team_ids is not None:
                 for tid in raw_team_ids:
                     self._ratings.setdefault(int(tid), self.params.initial_rating)
 
-        self.partial_fit(games, target_season=target_season)
+        self.partial_fit(games, target_season=target_season, as_of_date=as_of_date)
 
     def _raw_win_prob(self, r_home: float, r_away: float, *, neutral_site: bool) -> float:
         hfa = 0.0 if neutral_site else self.params.home_field_advantage
         diff = (r_home + hfa - r_away) / 400.0
-        # Guard against float overflow for extreme hypothetical rating spreads.
         if diff >= 15.0:
             return 1.0 - self.params.prob_epsilon
         if diff <= -15.0:

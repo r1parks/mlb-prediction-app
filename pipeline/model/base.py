@@ -1,8 +1,10 @@
-"""Pluggable model-agnostic Predictor interface.
+"""Pluggable model-agnostic Predictor interfaces.
 
 Upgrading from Basic Elo (v1) to SRS, margin-of-victory models, pitcher
-adjustments, or Bayesian models requires implementing only this interface —
+adjustments, or Bayesian models requires implementing only `Predictor` —
 with zero changes to ingestion, simulation, storage, or the frontend.
+Models that support fast day-by-day incremental updates can additionally
+implement `IncrementalPredictor`.
 """
 
 from __future__ import annotations
@@ -39,3 +41,17 @@ class Predictor(ABC):
     @abstractmethod
     def get_team_metrics(self) -> dict[int, dict[str, float]]:
         """Return arbitrary per-team numeric diagnostics (e.g., {147: {'elo': 1568.2}})."""
+
+
+class IncrementalPredictor(Predictor):
+    """Optional Predictor extension supporting idempotent incremental daily updates."""
+
+    @abstractmethod
+    def partial_fit(
+        self,
+        games: Sequence[Game],
+        *,
+        target_season: int | None = None,
+        as_of_date: str | None = None,
+    ) -> None:
+        """Incrementally update state from newly completed games without double-counting."""

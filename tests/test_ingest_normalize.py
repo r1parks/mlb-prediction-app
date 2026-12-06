@@ -615,6 +615,41 @@ def test_archive_season_roundtrip_via_local_storage(tmp_path: Path) -> None:
     assert len(loaded) == 8
 
 
+def test_single_occurrence_resumed_from_slice_uses_bucket_date() -> None:
+    raw = {
+        "dates": [
+            {
+                "date": "2027-08-26",
+                "games": [
+                    {
+                        "gamePk": 900032,
+                        "gameType": "R",
+                        "season": "2027",
+                        "officialDate": "2027-06-26",
+                        "gameDate": "2027-08-26T18:05:00Z",
+                        "resumedFromDate": "2027-06-26",
+                        "gameNumber": 1,
+                        "status": {
+                            "abstractGameState": "Final",
+                            "codedGameState": "F",
+                            "detailedState": "Final",
+                            "statusCode": "F",
+                            "startTimeTBD": False,
+                        },
+                        "teams": {
+                            "home": {"team": {"id": 111}, "score": 1},
+                            "away": {"team": {"id": 141}, "score": 4},
+                        },
+                    }
+                ],
+            }
+        ]
+    }
+    games = normalize_schedule(raw, season=2027, valid_team_ids={111, 141})
+    assert games[0].date == "2027-06-26"
+    assert games[0].completion_date == "2027-08-26"
+
+
 def test_parquet_schema_evolution_and_validation() -> None:
     teams_2024 = normalize_teams(_load_json("mlb_teams_2024.json"), season=2024)
     games = normalize_schedule(
@@ -624,15 +659,28 @@ def test_parquet_schema_evolution_and_validation() -> None:
     )
     base_table = pq.read_table(BytesIO(games_to_parquet_bytes(games)))
 
-    # 1. Missing optional column defaults to None; extra unknown column is ignored.
-    evolved = base_table.drop(["away_starter_id"]).append_column(
-        "future_v2_col", pa.array(["x"] * base_table.num_rows)
+    # 1. Missing optional column defaults to None; extra unknown column is ignored;
+    #    compatible Arrow casts (int64->int32, large_string->string, pa.null()->int64) succeed.
+    evolved = (
+        base_table.drop(["away_starter_id"])
+        .append_column("future_v2_col", pa.array(["x"] * base_table.num_rows))
     )
+    season_idx = evolved.schema.get_field_index("season")
+    evolved = evolved.set_column(season_idx, "season", evolved["season"].cast(pa.int64()))
+    series_idx = evolved.schema.get_field_index("series_description")
+    evolved = evolved.set_column(
+        series_idx, "series_description", evolved["series_description"].cast(pa.large_string())
+    )
+    starter_idx = evolved.schema.get_field_index("home_starter_id")
+    evolved = evolved.set_column(
+        starter_idx, "home_starter_id", pa.nulls(evolved.num_rows, type=pa.null())
+    )
+
     buf = BytesIO()
     pq.write_table(evolved, buf)
     loaded = parquet_bytes_to_games(buf.getvalue())
     assert len(loaded) == len(games)
-    assert all(g.away_starter_id is None for g in loaded)
+    assert all(g.away_starter_id is None and g.home_starter_id is None for g in loaded)
 
     # 2. Missing required column raises ValueError.
     missing_req = base_table.drop(["game_pk"])

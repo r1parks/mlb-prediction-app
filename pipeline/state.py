@@ -13,18 +13,26 @@ lookahead leakage:
 
 from __future__ import annotations
 
+import logging
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Literal
 
+from pipeline.games import (
+    POSTSEASON_GAME_TYPES,
+    chronological_key,
+    game_winner_loser,
+    utc_datetime_to_eastern_date,
+)
 from pipeline.ingest.normalize import Game, Team, filter_resolved_games
+
+logger = logging.getLogger(__name__)
 
 PRESEASON_WINDOW_DAYS = 14
 WORLD_SERIES_WINS_TO_CLINCH = 4
 UPCOMING_WINDOW_DAYS = 7
-POSTSEASON_GAME_TYPES = frozenset({"F", "D", "L", "W"})
 
 SeasonPhase = Literal["preseason", "regular_season", "postseason", "offseason"]
 
@@ -92,18 +100,6 @@ def _parse_iso_date(value: str) -> date:
         raise ValueError(f"Invalid calendar date: {value!r}") from exc
 
 
-def _game_winner_loser(game: Game) -> tuple[int, int]:
-    if game.home_team_id is None or game.away_team_id is None:
-        raise ValueError(f"Final game {game.game_pk} has unresolved team IDs")
-    if game.home_runs is None or game.away_runs is None:
-        raise ValueError(f"Final game {game.game_pk} is missing final score")
-    if game.home_runs == game.away_runs:
-        raise ValueError(f"Final game {game.game_pk} ended in a tie ({game.home_runs}-{game.away_runs})")
-    if game.home_runs > game.away_runs:
-        return (game.home_team_id, game.away_team_id)
-    return (game.away_team_id, game.home_team_id)
-
-
 def partition_games_as_of(games: Sequence[Game], as_of_date: str) -> GamePartition:
     """Partition deduplicated season games strictly around `as_of_date` (YYYY-MM-DD).
 
@@ -142,20 +138,16 @@ def partition_games_as_of(games: Sequence[Game], as_of_date: str) -> GamePartiti
             and game.completion_date is not None
             and game.completion_date < as_of_date
         ):
-            _game_winner_loser(game)
+            game_winner_loser(game)
             (completed_r if is_regular else completed_p).append(game)
         else:
             (remaining_r if is_regular else remaining_p).append(game)
 
-    completed_r.sort(
-        key=lambda g: (g.completion_date or g.date, g.date, g.game_datetime, g.game_number, g.game_pk)
-    )
+    completed_r.sort(key=chronological_key)
     remaining_r.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
     cancelled_r.sort(key=lambda g: (g.date, g.game_pk))
 
-    completed_p.sort(
-        key=lambda g: (g.completion_date or g.date, g.date, g.game_datetime, g.game_number, g.game_pk)
-    )
+    completed_p.sort(key=chronological_key)
     remaining_p.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
     cancelled_p.sort(key=lambda g: (g.date, g.game_pk))
 
@@ -201,7 +193,7 @@ def derive_standings(teams: Sequence[Team], partition: GamePartition) -> Derived
     h2h_wins: defaultdict[tuple[int, int], int] = defaultdict(int)
 
     for game in partition.completed_regular:
-        winner_id, loser_id = _game_winner_loser(game)
+        winner_id, loser_id = game_winner_loser(game)
         if winner_id not in teams_by_id or loser_id not in teams_by_id:
             raise ValueError(
                 f"Completed game {game.game_pk} references unknown team_id "
@@ -302,7 +294,7 @@ def world_series_winner(completed_postseason: Sequence[Game]) -> int | None:
     for game in completed_postseason:
         if game.game_type != "W":
             continue
-        winner_id, _ = _game_winner_loser(game)
+        winner_id, _ = game_winner_loser(game)
         ws_wins[winner_id] += 1
         if ws_wins[winner_id] >= WORLD_SERIES_WINS_TO_CLINCH:
             return winner_id
@@ -325,10 +317,15 @@ def determine_season_phase(
     Rules (Section 3 of Technical Design Document):
     - `preseason`: within `preseason_window_days` of Opening Day and 0 completed R games.
     - `regular_season`: >= 1 completed R game and >= 1 remaining R game (strictly based
-      on remaining R games, never whether postseason games exist on the schedule).
+      on remaining R games, never whether future postseason games exist on the schedule).
     - `postseason`: 0 remaining R games (cancelled treated as terminal) and World Series
       not yet decided.
     - `offseason`: World Series decided, or `as_of_date` precedes the preseason window.
+
+    Live-data safeguard: if postseason games have ALREADY completed (`completed_postseason`
+    is non-empty) and every remaining regular-season entry is a stale postponed stub
+    (`status == "postponed"` with `date < as_of_date`), log a warning and advance into
+    postseason/offseason rather than letting an un-cancelled rainout stall October.
     """
     all_non_cancelled_r = partition.completed_regular + partition.remaining_regular
     if not all_non_cancelled_r:
@@ -345,12 +342,44 @@ def determine_season_phase(
         return "preseason"
 
     if len(partition.remaining_regular) > 0:
-        return "regular_season"
+        if len(partition.completed_postseason) > 0 and all(
+            g.status == "postponed" and g.date < partition.as_of_date
+            for g in partition.remaining_regular
+        ):
+            stale_pks = [g.game_pk for g in partition.remaining_regular]
+            logger.warning(
+                "Advancing past regular_season on %s despite stale un-cancelled postponed "
+                "regular-season game(s) %s because %d postseason game(s) have already completed.",
+                partition.as_of_date,
+                stale_pks,
+                len(partition.completed_postseason),
+            )
+        else:
+            return "regular_season"
 
     if is_world_series_decided(partition.completed_postseason):
         return "offseason"
 
     return "postseason"
+
+
+def _effective_upcoming_date(game: Game, as_of_date: str) -> str:
+    """Return the local MLB schedule date on which a remaining game is due to be played.
+
+    For normal games this is `game.date` (`officialDate`). For a suspended game
+    resumed on a later day (`game.date < as_of_date`):
+    - In backfills (finalized archives), `game.completion_date` is the exact local
+      resumption date.
+    - In live runs (`status == "suspended"`, `completion_date is None`), convert
+      `game.game_datetime` (UTC) to US/Eastern local schedule date so West Coast
+      night resumptions (e.g. 7:10 PM PT = 02:10Z next day) stay on their real date.
+    """
+    if game.date < as_of_date:
+        if game.completion_date is not None:
+            return game.completion_date
+        if game.status == "suspended" and game.game_datetime:
+            return utc_datetime_to_eastern_date(game.game_datetime)
+    return game.date
 
 
 def get_upcoming_window_games(
@@ -378,18 +407,14 @@ def get_upcoming_window_games(
     )
     resolved = filter_resolved_games(pool, valid_team_ids=valid_team_ids)
 
-    windowed: list[Game] = []
+    windowed: list[tuple[str, Game]] = []
     for game in resolved:
-        # For a suspended game resumed on a later date, check its resumption datetime date
-        # when its original officialDate precedes as_of_date.
-        effective_date = game.date
-        if game.status == "suspended" and effective_date < start_str and len(game.game_datetime) >= 10:
-            effective_date = game.game_datetime[:10]
-        if start_str <= effective_date <= end_str:
-            windowed.append(game)
+        eff_date = _effective_upcoming_date(game, start_str)
+        if start_str <= eff_date <= end_str:
+            windowed.append((eff_date, game))
 
-    windowed.sort(key=lambda g: (g.date, g.game_datetime, g.game_number, g.game_pk))
-    return windowed
+    windowed.sort(key=lambda pair: (pair[0], pair[1].game_datetime, pair[1].game_number, pair[1].game_pk))
+    return [game for _, game in windowed]
 
 
 def parse_mlb_standings_reference(raw_standings: dict[str, Any]) -> dict[int, tuple[int, int, int]]:

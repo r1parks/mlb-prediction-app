@@ -75,6 +75,13 @@ def test_retries_with_exponential_backoff_and_bounded_retry_after() -> None:
                 headers={"Retry-After": "Mon, 15 Jun 2026 12:00:12 GMT"},
                 text="Too Many Requests",
             )
+        if attempts == 5:
+            # Timezone-naive HTTP-date Retry-After (treated as UTC, 7s after fixed_now).
+            return httpx.Response(
+                429,
+                headers={"Retry-After": "Mon, 15 Jun 2026 12:00:07"},
+                text="Too Many Requests",
+            )
         return httpx.Response(200, json={"dates": []})
 
     http_client = httpx.Client(
@@ -83,15 +90,15 @@ def test_retries_with_exponential_backoff_and_bounded_retry_after() -> None:
     )
     api = MLBStatsAPIClient(
         client=http_client,
-        max_retries=5,
+        max_retries=6,
         backoff_base=0.5,
         max_retry_delay=15.0,
         sleep_fn=sleeps.append,
         now_fn=lambda: fixed_now,
     )
     assert api.fetch_schedule(2025) == {"dates": []}
-    assert attempts == 5
-    assert sleeps == [0.5, 1.0, 15.0, 12.0]
+    assert attempts == 6
+    assert sleeps == [0.5, 1.0, 15.0, 12.0, 7.0]
 
 
 def test_retries_on_corrupt_json_200_response() -> None:

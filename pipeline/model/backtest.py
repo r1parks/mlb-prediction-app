@@ -20,8 +20,9 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from pipeline.games import chronological_key, game_winner_loser, is_completed_regular_game
 from pipeline.ingest.normalize import Game, load_archived_season
-from pipeline.model.base import Predictor
+from pipeline.model.base import IncrementalPredictor, Predictor
 from pipeline.model.elo import BasicEloPredictor
 from pipeline.storage import LocalStorage, Storage
 
@@ -78,19 +79,6 @@ def compute_log_loss(
     return total / len(probs)
 
 
-def _is_eval_regular_game(game: Game) -> bool:
-    return (
-        game.game_type == "R"
-        and game.status == "final"
-        and game.completion_date is not None
-        and game.home_team_id is not None
-        and game.away_team_id is not None
-        and game.home_runs is not None
-        and game.away_runs is not None
-        and game.home_runs != game.away_runs
-    )
-
-
 def _summarize_season(
     season: int,
     probs: Sequence[float],
@@ -123,8 +111,8 @@ def evaluate_walk_forward(
     `completion_date`: every game on date D is predicted BEFORE the model sees
     any game outcome from date D (zero lookahead leakage).
 
-    Works with any `Predictor` implementation; uses `partial_fit` when available
-    and `use_incremental=True`, otherwise refits cleanly from `history`.
+    Works with any `Predictor` implementation; uses `IncrementalPredictor.partial_fit`
+    when available and `use_incremental=True`, otherwise refits cleanly from `history`.
     """
     eval_season_tuple = tuple(sorted(set(eval_seasons)))
     if not eval_season_tuple:
@@ -134,18 +122,9 @@ def evaluate_walk_forward(
     max_eval_season = max(eval_season_tuple)
 
     qualifying = [
-        g for g in games if _is_eval_regular_game(g) and g.season <= max_eval_season
+        g for g in games if g.season <= max_eval_season and is_completed_regular_game(g)
     ]
-    qualifying.sort(
-        key=lambda g: (
-            g.season,
-            g.completion_date or g.date,
-            g.date,
-            g.game_datetime,
-            g.game_number,
-            g.game_pk,
-        )
-    )
+    qualifying.sort(key=chronological_key)
 
     by_season_games: dict[int, list[Game]] = defaultdict(list)
     for g in qualifying:
@@ -159,14 +138,16 @@ def evaluate_walk_forward(
     burn_in_seasons = tuple(y for y in all_seasons if y < eval_season_tuple[0])
 
     predictor = predictor_factory()
-    can_incremental = use_incremental and callable(getattr(predictor, "partial_fit", None))
+    incremental_predictor: IncrementalPredictor | None = (
+        predictor if (use_incremental and isinstance(predictor, IncrementalPredictor)) else None
+    )
 
     history: list[Game] = []
     for y in burn_in_seasons:
         history.extend(by_season_games[y])
 
-    if can_incremental:
-        predictor.fit(history)
+    if incremental_predictor is not None:
+        incremental_predictor.fit(history)
 
     all_probs: list[float] = []
     all_outcomes: list[float] = []
@@ -178,14 +159,14 @@ def evaluate_walk_forward(
 
         season_games = by_season_games[season]
         if season not in eval_set:
-            if can_incremental:
-                predictor.partial_fit(season_games)  # type: ignore[attr-defined]
+            if incremental_predictor is not None:
+                incremental_predictor.partial_fit(season_games)
             history.extend(season_games)
             continue
 
-        # Advance winter regression into `season` before predicting Opening Day!
-        if can_incremental:
-            predictor.partial_fit([], target_season=season)  # type: ignore[attr-defined]
+        # Advance winter regression into `season` before predicting Opening Day.
+        if incremental_predictor is not None:
+            incremental_predictor.partial_fit([], target_season=season)
 
         dates_in_season: dict[str, list[Game]] = defaultdict(list)
         for g in season_games:
@@ -197,12 +178,12 @@ def evaluate_walk_forward(
 
         for comp_date in sorted(dates_in_season.keys()):
             day_games = dates_in_season[comp_date]
-            if not can_incremental:
-                predictor.fit(history, prior={"target_season": season})
+            if incremental_predictor is None:
+                predictor.fit(history, prior={"target_season": season, "as_of_date": comp_date})
 
             for g in day_games:
+                winner_id, _ = game_winner_loser(g)
                 assert g.home_team_id is not None and g.away_team_id is not None
-                assert g.home_runs is not None and g.away_runs is not None
                 prob = predictor.predict_game(
                     g.home_team_id,
                     g.away_team_id,
@@ -213,12 +194,12 @@ def evaluate_walk_forward(
                         f"Predictor {predictor.model_version!r} emitted invalid probability "
                         f"{prob!r} for game {g.game_pk}"
                     )
-                outcome = 1.0 if g.home_runs > g.away_runs else 0.0
+                outcome = 1.0 if winner_id == g.home_team_id else 0.0
                 season_probs.append(prob)
                 season_outcomes.append(outcome)
 
-            if can_incremental:
-                predictor.partial_fit(day_games)  # type: ignore[attr-defined]
+            if incremental_predictor is not None:
+                incremental_predictor.partial_fit(day_games)
             history.extend(day_games)
 
         by_season_metrics[season] = _summarize_season(season, season_probs, season_outcomes)
