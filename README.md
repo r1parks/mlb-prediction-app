@@ -36,9 +36,25 @@ python -m pipeline.run_daily --backfill --season 2026 --storage-dir data
 
 ### Frontend (`web/`)
 
+Run the local CORS-enabled data server in one terminal (pointing at the `data/` directory created by `pipeline.run_daily`), and Vite in a second terminal:
+
 ```bash
+# Terminal 1: serve local data/snapshots/ with CORS headers
+python3 scripts/serve_local_data.py --dir data --port 8000
+
+# Terminal 2: launch the Vite dev server pointing at the local data server
 cd web
 npm install
+VITE_DATA_BASE_URL=http://127.0.0.1:8000 npm run dev
+```
+
+Then open `http://localhost:5173/` for the live view or `http://localhost:5173/historical?date=2026-07-01` for the unlisted historical snapshot viewer.
+
+Production typecheck and static build:
+
+```bash
+cd web
+npm run typecheck
 npm run build
 ```
 

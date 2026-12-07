@@ -1,0 +1,266 @@
+import { useMemo, useState } from "react";
+import type { Division, League, TeamStanding } from "../types";
+import {
+  formatExpectedRecord,
+  formatPercent,
+  formatRunDiff,
+} from "../lib/format";
+
+type FilterValue = "ALL" | League | Division;
+
+type SortKey =
+  | "club"
+  | "record"
+  | "run_diff"
+  | "proj_wins"
+  | "div_prob"
+  | "playoff_prob"
+  | "ws_prob";
+
+type SortDir = "asc" | "desc";
+
+const LEAGUE_FILTERS: readonly { value: FilterValue; label: string }[] = [
+  { value: "ALL", label: "All MLB" },
+  { value: "AL", label: "AL" },
+  { value: "NL", label: "NL" },
+];
+
+const DIVISION_FILTERS: readonly Division[] = [
+  "AL East",
+  "AL Central",
+  "AL West",
+  "NL East",
+  "NL Central",
+  "NL West",
+];
+
+function winPct(team: TeamStanding): number {
+  const played = team.wins + team.losses;
+  return played > 0 ? team.wins / played : 0.5;
+}
+
+function compareTeams(a: TeamStanding, b: TeamStanding, key: SortKey, dir: SortDir): number {
+  let diff = 0;
+  switch (key) {
+    case "club":
+      diff = a.name.localeCompare(b.name);
+      break;
+    case "record":
+      diff = winPct(a) - winPct(b) || a.wins - b.wins || a.run_diff - b.run_diff;
+      break;
+    case "run_diff":
+      diff = a.run_diff - b.run_diff;
+      break;
+    case "proj_wins":
+      diff = a.proj_wins - b.proj_wins || a.ws_prob - b.ws_prob;
+      break;
+    case "div_prob":
+      diff = a.div_prob - b.div_prob || a.proj_wins - b.proj_wins;
+      break;
+    case "playoff_prob":
+      diff = a.playoff_prob - b.playoff_prob || a.proj_wins - b.proj_wins;
+      break;
+    case "ws_prob":
+      diff = a.ws_prob - b.ws_prob || a.proj_wins - b.proj_wins;
+      break;
+  }
+  if (diff === 0) {
+    diff = a.abbr.localeCompare(b.abbr);
+  }
+  return dir === "asc" ? diff : -diff;
+}
+
+interface StandingsTableProps {
+  teams: readonly TeamStanding[];
+}
+
+export function StandingsTable({ teams }: StandingsTableProps) {
+  const [filter, setFilter] = useState<FilterValue>("ALL");
+  const [sortKey, setSortKey] = useState<SortKey>("proj_wins");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+
+  const filteredAndSorted = useMemo(() => {
+    const filtered = teams.filter((team) => {
+      if (filter === "ALL") return true;
+      if (filter === "AL" || filter === "NL") return team.league === filter;
+      return team.division === filter;
+    });
+    return [...filtered].sort((a, b) => compareTeams(a, b, sortKey, sortDir));
+  }, [teams, filter, sortKey, sortDir]);
+
+  const handleSort = (key: SortKey) => {
+    if (key === sortKey) {
+      setSortDir((prev) => (prev === "desc" ? "asc" : "desc"));
+    } else {
+      setSortKey(key);
+      setSortDir(key === "club" ? "asc" : "desc");
+    }
+  };
+
+  const renderSortHeader = (key: SortKey, label: string, className = "") => {
+    const isActive = sortKey === key;
+    const arrow = isActive ? (sortDir === "desc" ? "▼" : "▲") : "";
+    return (
+      <th
+        className={className}
+        scope="col"
+        aria-sort={isActive ? (sortDir === "desc" ? "descending" : "ascending") : "none"}
+      >
+        <button
+          id={`sort-col-${key}`}
+          type="button"
+          className={`sort-btn${isActive ? " sort-btn--active" : ""}`}
+          onClick={() => handleSort(key)}
+        >
+          <span>{label}</span>
+          {arrow && (
+            <span className="sort-arrow" aria-hidden="true">
+              {arrow}
+            </span>
+          )}
+        </button>
+      </th>
+    );
+  };
+
+  const showDivisionSublabel = filter === "ALL" || filter === "AL" || filter === "NL";
+
+  return (
+    <section aria-label="MLB standings and projections">
+      <div className="toolbar">
+        <div className="filter-group" role="group" aria-label="Filter by league or division">
+          {LEAGUE_FILTERS.map((opt) => (
+            <button
+              key={opt.value}
+              id={`filter-${opt.value.toLowerCase()}`}
+              type="button"
+              className={`filter-pill${filter === opt.value ? " filter-pill--active" : ""}`}
+              aria-pressed={filter === opt.value}
+              onClick={() => setFilter(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+          <span className="filter-divider" aria-hidden="true" />
+          {DIVISION_FILTERS.map((div) => (
+            <button
+              key={div}
+              id={`filter-${div.toLowerCase().replace(/\s+/g, "-")}`}
+              type="button"
+              className={`filter-pill${filter === div ? " filter-pill--active" : ""}`}
+              aria-pressed={filter === div}
+              onClick={() => setFilter(div)}
+            >
+              {div}
+            </button>
+          ))}
+        </div>
+
+        <span className="table-caption tabular">
+          Showing {filteredAndSorted.length} of {teams.length} clubs
+        </span>
+      </div>
+
+      <div className="table-card">
+        <div className="table-scroll">
+          <table className="standings-table">
+            <thead>
+              <tr>
+                {renderSortHeader("club", "Club", "col-club")}
+                {renderSortHeader("record", "W–L")}
+                {renderSortHeader("run_diff", "RD")}
+                {renderSortHeader("proj_wins", "Proj W–L")}
+                {renderSortHeader("div_prob", "Div %")}
+                {renderSortHeader("playoff_prob", "Playoff %")}
+                {renderSortHeader("ws_prob", "WS %")}
+              </tr>
+            </thead>
+            <tbody>
+              {filteredAndSorted.map((team) => {
+                const rdClass =
+                  team.run_diff > 0
+                    ? "rd-pos"
+                    : team.run_diff < 0
+                      ? "rd-neg"
+                      : "rd-zero";
+                const divPctWidth = Math.min(100, Math.max(0, team.div_prob * 100));
+                const playoffPctWidth = Math.min(100, Math.max(0, team.playoff_prob * 100));
+                const wsPctWidth = Math.min(100, Math.max(0, team.ws_prob * 100));
+
+                return (
+                  <tr key={team.team_id}>
+                    <td className="col-club">
+                      <div className="club-cell">
+                        <span className="club-abbr">{team.abbr}</span>
+                        <div className="club-name-group">
+                          <span className="club-name">{team.name}</span>
+                          {showDivisionSublabel && (
+                            <span className="club-div">{team.division}</span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="tabular">
+                      {team.wins}–{team.losses}
+                    </td>
+                    <td className={`tabular ${rdClass}`}>
+                      {formatRunDiff(team.run_diff)}
+                    </td>
+                    <td className="tabular proj-cell">
+                      {formatExpectedRecord(team.proj_wins, team.proj_losses)}
+                    </td>
+                    <td className="tabular prob-cell">
+                      <div className="prob-wrap">
+                        <span
+                          className={`prob-value${team.div_prob < 0.0005 ? " prob-value--muted" : ""}`}
+                        >
+                          {formatPercent(team.div_prob)}
+                        </span>
+                        <div className="prob-bar-track" aria-hidden="true">
+                          <div
+                            className="prob-bar-fill"
+                            style={{ width: `${divPctWidth}%` }}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="tabular prob-cell">
+                      <div className="prob-wrap">
+                        <span
+                          className={`prob-value${team.playoff_prob < 0.0005 ? " prob-value--muted" : ""}`}
+                        >
+                          {formatPercent(team.playoff_prob)}
+                        </span>
+                        <div className="prob-bar-track" aria-hidden="true">
+                          <div
+                            className="prob-bar-fill"
+                            style={{ width: `${playoffPctWidth}%` }}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="tabular prob-cell">
+                      <div className="prob-wrap">
+                        <span
+                          className={`prob-value${team.ws_prob < 0.0005 ? " prob-value--muted" : ""}`}
+                        >
+                          {formatPercent(team.ws_prob)}
+                        </span>
+                        <div className="prob-bar-track" aria-hidden="true">
+                          <div
+                            className="prob-bar-fill prob-bar-fill--ws"
+                            style={{ width: `${wsPctWidth}%` }}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
