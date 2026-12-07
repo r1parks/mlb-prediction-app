@@ -116,3 +116,48 @@ def test_simulate_season_all_four_phases_and_10k_runtime() -> None:
     res_off = simulate_season(st_off, p_off, elo_post, "offseason", n_sims=10_000, seed=42)
     _assert_probability_invariants(res_off, st_off)
     assert res_off.teams[119].ws_prob == 1.0
+
+
+def test_fast_league_seeds_matches_full_tiebreaker_resolver_whenever_no_ties() -> None:
+    import numpy as np
+    from pipeline.sim.regular_season import _fast_league_seeds_no_ties
+    from pipeline.sim.tiebreakers import SeasonTiebreakStats, resolve_league_bracket
+
+    divisions = {
+        "AL East": [1, 2, 3, 4, 5],
+        "AL Central": [6, 7, 8, 9, 10],
+        "AL West": [11, 12, 13, 14, 15],
+    }
+    team_ids = tuple(range(1, 16))
+    div_idx = ((0, 1, 2, 3, 4), (5, 6, 7, 8, 9), (10, 11, 12, 13, 14))
+    rng = np.random.default_rng(77)
+
+    checked = 0
+    for _ in range(300):
+        wins_arr = rng.integers(55, 110, size=15)
+        wp = wins_arr.astype(np.float64) / 162.0
+        fast = _fast_league_seeds_no_ties(div_idx, wp)
+        if fast is None:
+            continue
+        checked += 1
+        stats = SeasonTiebreakStats(
+            wins={tid: int(wins_arr[i]) for i, tid in enumerate(team_ids)},
+            losses={tid: 162 - int(wins_arr[i]) for i, tid in enumerate(team_ids)},
+            div_wins={tid: 25 for tid in team_ids},
+            div_losses={tid: 25 for tid in team_ids},
+            league_wins={tid: 55 for tid in team_ids},
+            league_losses={tid: 55 for tid in team_ids},
+            h2h_wins={},
+        )
+        slow = resolve_league_bracket(divisions, stats, rng)
+        assert tuple(team_ids[i] for i in fast) == slow
+    assert checked > 50
+
+
+def test_simulate_season_rejects_zero_completed_game_offseason() -> None:
+    games, teams = _load_2024_fixture()
+    p_early = partition_games_as_of(games, "2024-01-15")
+    st_early = derive_standings(teams, p_early)
+    elo = BasicEloPredictor()
+    with pytest.raises(ValueError, match="0 completed regular-season games"):
+        simulate_season(st_early, p_early, elo, "offseason", n_sims=100, seed=42)

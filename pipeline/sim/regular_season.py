@@ -13,6 +13,7 @@ Implements Section 5 of the Technical Design Document:
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -216,6 +217,88 @@ def _fast_league_seeds_no_ties(
     )
 
 
+def seed_draw(
+    *,
+    team_ids: tuple[int, ...],
+    id_to_idx: dict[int, int],
+    al_div_ids: dict[str, list[int]],
+    nl_div_ids: dict[str, list[int]],
+    al_div_idx: tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]],
+    nl_div_idx: tuple[tuple[int, ...], tuple[int, ...], tuple[int, ...]],
+    total_wins_row: np.ndarray,
+    total_games: np.ndarray,
+    win_pct_row: np.ndarray,
+    div_wins_row: np.ndarray,
+    div_total_games: np.ndarray,
+    lg_wins_row: np.ndarray,
+    lg_total_games: np.ndarray,
+    home_wins_row: np.ndarray,
+    base_h2h: dict[tuple[int, int], int],
+    rem_home_indices: dict[tuple[int, int], np.ndarray],
+    rng: np.random.Generator,
+) -> tuple[
+    tuple[int, int, int, int, int, int],
+    tuple[int, int, int, int, int, int],
+    Callable[[int, int], bool],
+]:
+    """Resolve AL/NL Seeds 1-6 (0..29 indices) and WS HFA comparator for one MC draw.
+
+    Uses the zero-allocation fast path whenever no qualification/seeding boundary
+    is tied, and lazily constructs `_LazyDrawTiebreakStats` only on draws with ties.
+    """
+    draw_stats: _LazyDrawTiebreakStats | None = None
+
+    def _get_stats() -> _LazyDrawTiebreakStats:
+        nonlocal draw_stats
+        if draw_stats is None:
+            draw_stats = _LazyDrawTiebreakStats(
+                id_to_idx,
+                total_wins_row,
+                total_games,
+                div_wins_row,
+                div_total_games,
+                lg_wins_row,
+                lg_total_games,
+                home_wins_row,
+                base_h2h,
+                rem_home_indices,
+            )
+        return draw_stats
+
+    al_idx = _fast_league_seeds_no_ties(al_div_idx, win_pct_row)
+    if al_idx is None:
+        al_tids = resolve_league_bracket(al_div_ids, _get_stats(), rng)
+        al_idx = (
+            id_to_idx[al_tids[0]],
+            id_to_idx[al_tids[1]],
+            id_to_idx[al_tids[2]],
+            id_to_idx[al_tids[3]],
+            id_to_idx[al_tids[4]],
+            id_to_idx[al_tids[5]],
+        )
+
+    nl_idx = _fast_league_seeds_no_ties(nl_div_idx, win_pct_row)
+    if nl_idx is None:
+        nl_tids = resolve_league_bracket(nl_div_ids, _get_stats(), rng)
+        nl_idx = (
+            id_to_idx[nl_tids[0]],
+            id_to_idx[nl_tids[1]],
+            id_to_idx[nl_tids[2]],
+            id_to_idx[nl_tids[3]],
+            id_to_idx[nl_tids[4]],
+            id_to_idx[nl_tids[5]],
+        )
+
+    def _al_hosts_ws_idx(i_al: int, i_nl: int) -> bool:
+        lhs = int(total_wins_row[i_al]) * int(total_games[i_nl])
+        rhs = int(total_wins_row[i_nl]) * int(total_games[i_al])
+        if lhs != rhs:
+            return lhs > rhs
+        return ws_al_has_home_field(team_ids[i_al], team_ids[i_nl], _get_stats(), rng)
+
+    return al_idx, nl_idx, _al_hosts_ws_idx
+
+
 def simulate_season(
     standings: DerivedStandings,
     partition: GamePartition,
@@ -240,6 +323,12 @@ def simulate_season(
     active_matrices = (
         matrices if matrices is not None else precompute_playoff_matrices(team_ids, predictor)
     )
+
+    if season_phase == "offseason" and len(partition.completed_regular) == 0:
+        raise ValueError(
+            "Cannot simulate offseason standings for a season with 0 completed regular-season games "
+            "(use select_active_season to display the prior completed season before preseason opens)."
+        )
 
     if season_phase in ("postseason", "offseason") or len(partition.remaining_regular) == 0:
         live = simulate_live_postseason(
@@ -382,58 +471,25 @@ def simulate_season(
         win_pct_mat = total_wins_mat.astype(np.float64) * inv_total_games[None, :]
 
         for b in range(batch):
-            wp = win_pct_mat[b]
-            tw = total_wins_mat[b]
-            draw_stats: _LazyDrawTiebreakStats | None = None
-
-            al_idx = _fast_league_seeds_no_ties(al_div_idx, wp)
-            if al_idx is None:
-                draw_stats = _LazyDrawTiebreakStats(
-                    id_to_idx,
-                    tw,
-                    total_games,
-                    div_wins_mat[b],
-                    div_total_games,
-                    lg_wins_mat[b],
-                    lg_total_games,
-                    home_wins_mat[b],
-                    base_h2h,
-                    rem_home_indices,
-                )
-                al_tids = resolve_league_bracket(al_div_ids, draw_stats, rng)
-                al_idx = (
-                    id_to_idx[al_tids[0]],
-                    id_to_idx[al_tids[1]],
-                    id_to_idx[al_tids[2]],
-                    id_to_idx[al_tids[3]],
-                    id_to_idx[al_tids[4]],
-                    id_to_idx[al_tids[5]],
-                )
-
-            nl_idx = _fast_league_seeds_no_ties(nl_div_idx, wp)
-            if nl_idx is None:
-                if draw_stats is None:
-                    draw_stats = _LazyDrawTiebreakStats(
-                        id_to_idx,
-                        tw,
-                        total_games,
-                        div_wins_mat[b],
-                        div_total_games,
-                        lg_wins_mat[b],
-                        lg_total_games,
-                        home_wins_mat[b],
-                        base_h2h,
-                        rem_home_indices,
-                    )
-                nl_tids = resolve_league_bracket(nl_div_ids, draw_stats, rng)
-                nl_idx = (
-                    id_to_idx[nl_tids[0]],
-                    id_to_idx[nl_tids[1]],
-                    id_to_idx[nl_tids[2]],
-                    id_to_idx[nl_tids[3]],
-                    id_to_idx[nl_tids[4]],
-                    id_to_idx[nl_tids[5]],
-                )
+            al_idx, nl_idx, al_hosts_ws_idx = seed_draw(
+                team_ids=team_ids,
+                id_to_idx=id_to_idx,
+                al_div_ids=al_div_ids,
+                nl_div_ids=nl_div_ids,
+                al_div_idx=al_div_idx,
+                nl_div_idx=nl_div_idx,
+                total_wins_row=total_wins_mat[b],
+                total_games=total_games,
+                win_pct_row=win_pct_mat[b],
+                div_wins_row=div_wins_mat[b],
+                div_total_games=div_total_games,
+                lg_wins_row=lg_wins_mat[b],
+                lg_total_games=lg_total_games,
+                home_wins_row=home_wins_mat[b],
+                base_h2h=base_h2h,
+                rem_home_indices=rem_home_indices,
+                rng=rng,
+            )
 
             div_counts[al_idx[0]] += 1
             div_counts[al_idx[1]] += 1
@@ -447,29 +503,8 @@ def simulate_season(
             for idx in nl_idx:
                 playoff_counts[idx] += 1
 
-            def _al_hosts_ws_idx(i_al: int, i_nl: int) -> bool:
-                nonlocal draw_stats
-                lhs = int(tw[i_al]) * int(total_games[i_nl])
-                rhs = int(tw[i_nl]) * int(total_games[i_al])
-                if lhs != rhs:
-                    return lhs > rhs
-                if draw_stats is None:
-                    draw_stats = _LazyDrawTiebreakStats(
-                        id_to_idx,
-                        tw,
-                        total_games,
-                        div_wins_mat[b],
-                        div_total_games,
-                        lg_wins_mat[b],
-                        lg_total_games,
-                        home_wins_mat[b],
-                        base_h2h,
-                        rem_home_indices,
-                    )
-                return ws_al_has_home_field(team_ids[i_al], team_ids[i_nl], draw_stats, rng)
-
             accumulate_bracket_ws_probs_idx(
-                al_idx, nl_idx, active_matrices, _al_hosts_ws_idx, ws_prob_sums
+                al_idx, nl_idx, active_matrices, al_hosts_ws_idx, ws_prob_sums
             )
 
         done += batch

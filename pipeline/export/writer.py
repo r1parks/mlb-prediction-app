@@ -15,7 +15,7 @@ from pipeline.export.validators import (
 )
 from pipeline.ingest.normalize import Game, Team
 from pipeline.sim.regular_season import SeasonSimulationResult
-from pipeline.state import DerivedStandings, SeasonPhase, _effective_upcoming_date
+from pipeline.state import DerivedStandings, SeasonPhase, effective_upcoming_date
 from pipeline.storage import (
     CACHE_CONTROL_INDEX,
     CACHE_CONTROL_SNAPSHOT,
@@ -130,7 +130,7 @@ def build_games_payload(
     game_rows: list[dict[str, Any]] = []
     for game in upcoming_games:
         assert game.home_team_id is not None and game.away_team_id is not None
-        display_date = _effective_upcoming_date(game, as_of_date)
+        display_date = effective_upcoming_date(game, as_of_date)
         game_rows.append(
             {
                 "game_pk": game.game_pk,
@@ -190,6 +190,16 @@ def read_snapshot_index(storage: Storage) -> dict[str, Any] | None:
     if not storage.exists(key):
         return None
     return json.loads(storage.read_bytes(key).decode("utf-8"))
+
+
+def existing_snapshot_origin(storage: Storage, as_of_date: str) -> str | None:
+    """Return 'live' or 'backfill' if snapshots/{as_of_date}/standings.json exists, else None."""
+    key = snapshot_standings_key(as_of_date)
+    if not storage.exists(key):
+        return None
+    payload = json.loads(storage.read_bytes(key).decode("utf-8"))
+    origin = payload.get("snapshot_origin")
+    return str(origin) if isinstance(origin, str) else None
 
 
 def publish_snapshot(

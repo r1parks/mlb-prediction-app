@@ -160,3 +160,36 @@ def test_live_postseason_actual_2024_bracket_progression_and_zero_lookahead() ->
     live_oct31 = simulate_live_postseason(derive_standings(teams_2024, p_oct31), p_oct31, elo)
     assert live_oct31.ws_probs[119] == 1.0
     assert sum(live_oct31.ws_probs.values()) == pytest.approx(1.0, abs=1e-12)
+
+
+def test_live_postseason_ds_hosts_fallback_seed6_advancement_and_ws_hfa_fallback() -> None:
+    """Cover live postseason branches: DS hosts inferred without D games, Seed 6 advancing, WS before W scheduled."""
+    games_2024 = _load_2024_fixture_games()
+    teams_2024 = normalize_teams(
+        json.loads((FIXTURES_DIR / "mlb_teams_2024.json").read_text(encoding="utf-8")),
+        season=2024,
+    )
+    elo = BasicEloPredictor()
+    elo.fit(games_2024)
+
+    # 1. Strip D/L/W games (simulating live Oct 1 morning when only F games exist) -> ds_hosts inferred cleanly!
+    r_and_f_only = [g for g in games_2024 if g.game_type in ("R", "F")]
+    p_rf = partition_games_as_of(r_and_f_only, "2024-10-01")
+    live_rf = simulate_live_postseason(derive_standings(teams_2024, p_rf), p_rf, elo)
+    assert len(live_rf.al_seeds) == 6 and len(live_rf.nl_seeds) == 6
+    assert sum(live_rf.ws_probs.values()) == pytest.approx(1.0, abs=1e-12)
+
+    # 2. Oct 6 (after Seed 6 DET beat Seed 3 HOU 2-0 and Seed 6 NYM beat Seed 3 MIL 2-1 -> DS2 with seed 6 active!)
+    p_oct6 = partition_games_as_of(games_2024, "2024-10-06")
+    live_oct6 = simulate_live_postseason(derive_standings(teams_2024, p_oct6), p_oct6, elo)
+    assert live_oct6.ws_probs[116] > 0.0  # DET (AL Seed 6) alive in ALDS
+    assert live_oct6.ws_probs[121] > 0.0  # NYM (NL Seed 6) alive in NLDS
+    assert sum(live_oct6.ws_probs.values()) == pytest.approx(1.0, abs=1e-12)
+
+    # 3. Both LCS clinched, but W games not yet scheduled -> WS host determined via ws_al_has_home_field fallback!
+    no_ws_sched = [g for g in games_2024 if g.game_type != "W"]
+    p_pre_ws = partition_games_as_of(no_ws_sched, "2024-10-25")
+    live_pre_ws = simulate_live_postseason(derive_standings(teams_2024, p_pre_ws), p_pre_ws, elo)
+    nonzero = {tid for tid, p in live_pre_ws.ws_probs.items() if p > 0.0}
+    assert nonzero == {119, 147}
+    assert sum(live_pre_ws.ws_probs.values()) == pytest.approx(1.0, abs=1e-12)

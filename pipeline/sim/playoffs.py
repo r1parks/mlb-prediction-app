@@ -397,17 +397,9 @@ def _extract_league_seeds_from_schedule(
 
     if len(ds_hosts) != 2:
         # Infer bye teams from the 3 division winners minus whichever division winner is in WC.
-        div_winner_set = set(fallback_seeds[:3])
         ds_hosts = [tid for tid in fallback_seeds[:3] if tid not in wc_team_set]
         if len(ds_hosts) != 2:
             return fallback_seeds
-    else:
-        div_winner_set = set(ds_hosts)
-        # The 3rd division winner is the WC host from the remaining division.
-        bye_divs = {teams_by_id[tid].division for tid in ds_hosts}
-        for host_id, _ in wc_pairs:
-            if teams_by_id[host_id].division not in bye_divs:
-                div_winner_set.add(host_id)
 
     # Seed 1 & Seed 2 are the two bye clubs ordered by regular-season record + tiebreakers.
     ranked_byes = rank_by_record_with_tiebreakers(ds_hosts, stats, rng)

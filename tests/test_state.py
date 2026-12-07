@@ -284,10 +284,63 @@ def test_upcoming_window_games_handles_backfill_and_west_coast_suspended_resumpt
     upcoming_reg = get_upcoming_window_games(p_reg, "regular_season")
     assert [g.game_pk for g in upcoming_reg] == [1, 746942, 2, 746999]
 
-    p_post = partition_games_as_of(games, "2024-10-12")
+    # Postseason resolved & TBD games (with DS clinched for teams 147 and 114 so L is knowable)
+    ds_clinch = [
+        _make_game(100, game_type="D", game_date="2024-10-05", completion_date="2024-10-05", home_team_id=147, away_team_id=110, home_runs=5, away_runs=1),
+        _make_game(101, game_type="D", game_date="2024-10-06", completion_date="2024-10-06", home_team_id=147, away_team_id=110, home_runs=5, away_runs=1),
+        _make_game(102, game_type="D", game_date="2024-10-08", completion_date="2024-10-08", home_team_id=110, away_team_id=147, home_runs=1, away_runs=5),
+        _make_game(103, game_type="D", game_date="2024-10-05", completion_date="2024-10-05", home_team_id=114, away_team_id=119, home_runs=5, away_runs=1),
+        _make_game(104, game_type="D", game_date="2024-10-06", completion_date="2024-10-06", home_team_id=114, away_team_id=119, home_runs=5, away_runs=1),
+        _make_game(105, game_type="D", game_date="2024-10-08", completion_date="2024-10-08", home_team_id=119, away_team_id=114, home_runs=1, away_runs=5),
+    ]
+    p_post = partition_games_as_of(games + ds_clinch, "2024-10-12")
     upcoming_post = get_upcoming_window_games(p_post, "postseason")
     assert [g.game_pk for g in upcoming_post] == [10]
     assert get_upcoming_window_games(p_post, "offseason") == []
+
+
+def test_backfill_postseason_upcoming_window_has_zero_opponent_leakage() -> None:
+    """Regression test for Bug #1: archived DS/LCS/WS games must not appear before feeding rounds clinch."""
+    from pipeline.state import is_season_archive_complete
+
+    games_2024 = _load_2024_fixture_games()
+    assert is_season_archive_complete(games_2024)
+    # Truncated mid-season schedule is NOT complete.
+    partial_2024 = [
+        g if (g.completion_date and g.completion_date < "2024-07-01") else _make_game(g.game_pk, game_date=g.date, status="scheduled")
+        for g in games_2024
+        if g.game_type == "R"
+    ]
+    assert not is_season_archive_complete(partial_2024)
+
+    # 1. Oct 1 (before any WC game played): ONLY Wild Card (F) games may appear — zero DS/LCS/WS!
+    p_oct1 = partition_games_as_of(games_2024, "2024-10-01")
+    win_oct1 = get_upcoming_window_games(p_oct1, "postseason")
+    assert len(win_oct1) > 0
+    assert {g.game_type for g in win_oct1} == {"F"}
+
+    # 2. Oct 3 (3 WC series clinched 2-0 on Oct 2; NYM@MIL is 1-1 heading into Game 3):
+    #    DET@CLE, KC@NYY, SD@LAD DS games are now knowable, but NYM@PHI DS MUST NOT leak!
+    p_oct3 = partition_games_as_of(games_2024, "2024-10-03")
+    win_oct3 = get_upcoming_window_games(p_oct3, "postseason")
+    ds_matchups_oct3 = {
+        frozenset({g.home_team_id, g.away_team_id})
+        for g in win_oct3
+        if g.game_type == "D"
+    }
+    assert frozenset({143, 121}) not in ds_matchups_oct3  # PHI vs NYM still undecided!
+    assert frozenset({147, 118}) in ds_matchups_oct3      # NYY vs KC already clinched!
+
+    # 3. Oct 11 (before NLDS G5 SD@LAD and ALDS G5 DET@CLE): ZERO LCS games may appear!
+    p_oct11 = partition_games_as_of(games_2024, "2024-10-11")
+    win_oct11 = get_upcoming_window_games(p_oct11, "postseason")
+    assert all(g.game_type == "D" for g in win_oct11)
+
+    # 4. Oct 13 (both DS G5s finished): LCS matchups are now knowable!
+    p_oct13 = partition_games_as_of(games_2024, "2024-10-13")
+    win_oct13 = get_upcoming_window_games(p_oct13, "postseason")
+    assert len(win_oct13) > 0
+    assert {g.game_type for g in win_oct13} == {"L"}
 
 
 def test_2024_season_matches_official_mlb_standings_100_percent() -> None:

@@ -153,6 +153,16 @@ def test_four_team_deadlock_splits_and_fallback() -> None:
     )
     assert rank_tied_teams([1, 2, 3, 4], stats, np.random.default_rng(0)) == [2, 1, 3, 4]
 
+    # 3-team tie deadlocked on H2H and intradivision % -> resolved by Step 3 (intraleague win %).
+    lg_break = _stats(
+        {1: 87, 2: 87, 3: 87},
+        div_wins={1: 26, 2: 26, 3: 26},
+        div_losses={1: 26, 2: 26, 3: 26},
+        league_wins={1: 60, 2: 64, 3: 55},
+        league_losses={1: 56, 2: 52, 3: 61},
+    )
+    assert rank_tied_teams([1, 2, 3], lg_break, np.random.default_rng(0)) == [2, 1, 3]
+
     # Complete 4-team deadlock through Steps 1-3 resolves cleanly via Step 4+ coin flip.
     deadlock = _stats({1: 85, 2: 85, 3: 85, 4: 85})
     ordered = rank_tied_teams([1, 2, 3, 4], deadlock, np.random.default_rng(42))

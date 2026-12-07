@@ -48,15 +48,25 @@ def test_run_daily_archive_season_cli_end_to_end(
     provider = _FakeProvider()
     storage = LocalStorage(tmp_path)
 
+    # An 8-game partial fixture is rejected unless --force is passed.
+    with pytest.raises(ValueError, match="not yet complete"):
+        main(
+            ["--archive-season", "2024", "--storage-dir", str(tmp_path)],
+            provider=provider,
+            storage=storage,
+        )
+    assert not storage.exists(archive_games_key(2024))
+
+    # Passing --force explicitly allows archiving an in-progress/partial season.
     exit_code = main(
-        ["--archive-season", "2024", "--storage-dir", str(tmp_path)],
+        ["--archive-season", "2024", "--force", "--storage-dir", str(tmp_path)],
         provider=provider,
         storage=storage,
     )
 
     assert exit_code == 0
-    assert provider.teams_calls == [2024]
-    assert provider.schedule_calls == [2024]
+    assert provider.teams_calls == [2024, 2024]
+    assert provider.schedule_calls == [2024, 2024]
     assert storage.exists(archive_games_key(2024))
 
     loaded = load_archived_season(2024, storage)

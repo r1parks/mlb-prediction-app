@@ -321,7 +321,7 @@ def test_backfill_mode_via_cli_across_regular_season_and_postseason(
     )
     assert rc == 0
     out = capsys.readouterr().out
-    assert "Backfill complete for 2024: 4 snapshots" in out
+    assert "Backfill complete for 2024: 4 published, 0 skipped" in out
 
     idx = read_snapshot_index(storage)
     assert idx is not None
@@ -335,3 +335,200 @@ def test_backfill_mode_via_cli_across_regular_season_and_postseason(
     assert st_sep30["snapshot_origin"] == "backfill"
     assert st_oct01["season_phase"] == "postseason"
     assert st_oct01["snapshot_origin"] == "backfill"
+
+
+def test_backfill_preserves_existing_live_snapshots_unless_forced(tmp_path: Path) -> None:
+    """Bug #4 regression: --backfill must not overwrite existing live snapshots unless force=True."""
+    games_2024, teams_raw = _load_2024_games_and_teams()
+    raw_sched_2024 = _games_to_raw_schedule(games_2024)
+    storage = LocalStorage(tmp_path)
+    storage.write_bytes(archive_games_key(2024), games_to_parquet_bytes(games_2024))
+    provider = _MockSeasonProvider({2024: teams_raw}, {2024: raw_sched_2024})
+
+    # Publish a live snapshot on 2024-10-01 first.
+    run_single_date(
+        as_of_date="2024-10-01",
+        provider=provider,
+        storage=storage,
+        snapshot_origin="live",
+        n_sims=100,
+        generated_at="2024-10-01T09:00:00Z",
+    )
+    live_bytes_before = storage.read_bytes(snapshot_standings_key("2024-10-01"))
+
+    # Backfill across 2024-09-30..2024-10-02 without force -> Oct 1 MUST be preserved!
+    results = run_backfill_season(
+        season=2024,
+        provider=provider,
+        storage=storage,
+        start_date="2024-09-30",
+        end_date="2024-10-02",
+        n_sims=100,
+        generated_at="2024-11-01T09:00:00Z",
+    )
+    by_date = {r.as_of_date: r for r in results}
+    assert by_date["2024-09-30"].published is True
+    assert by_date["2024-10-01"].published is False
+    assert "live snapshot" in (by_date["2024-10-01"].skipped_reason or "")
+    assert by_date["2024-10-02"].published is True
+    assert storage.read_bytes(snapshot_standings_key("2024-10-01")) == live_bytes_before
+
+    # With force=True -> Oct 1 is overwritten with backfill origin.
+    forced = run_backfill_season(
+        season=2024,
+        provider=provider,
+        storage=storage,
+        start_date="2024-10-01",
+        end_date="2024-10-01",
+        n_sims=100,
+        generated_at="2024-11-02T09:00:00Z",
+        force=True,
+    )
+    assert forced[0].published is True
+    st_oct1 = json.loads(storage.read_bytes(snapshot_standings_key("2024-10-01")))
+    assert st_oct1["snapshot_origin"] == "backfill"
+
+
+def test_stale_midseason_archive_is_refreshed_and_winter_branch_uses_api(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Bug #2 & #5 regression: partial archive is bypassed in winter, refreshed on offseason, and burn-in warns."""
+    import logging
+
+    games_2024, teams_raw_2024 = _load_2024_games_and_teams()
+    teams_raw_2025 = json.loads((FIXTURES_DIR / "mlb_teams_2025.json").read_text(encoding="utf-8"))
+    raw_sched_2024 = _games_to_raw_schedule(games_2024)
+    # 2025 schedule starts 2025-03-18 so 2025-01-15 selects prior season 2024!
+    sched_2025 = {
+        "dates": [
+            {
+                "date": "2025-03-18",
+                "games": [
+                    {
+                        "gamePk": 999001,
+                        "gameType": "R",
+                        "season": "2025",
+                        "officialDate": "2025-03-18",
+                        "gameDate": "2025-03-18T10:10:00Z",
+                        "gameNumber": 1,
+                        "seriesDescription": "Regular Season",
+                        "status": {
+                            "abstractGameState": "Preview",
+                            "codedGameState": "S",
+                            "detailedState": "Scheduled",
+                            "statusCode": "S",
+                            "startTimeTBD": False,
+                        },
+                        "teams": {
+                            "home": {"team": {"id": 119}},
+                            "away": {"team": {"id": 112}},
+                        },
+                    }
+                ],
+            }
+        ]
+    }
+    provider = _MockSeasonProvider(
+        {2024: teams_raw_2024, 2025: teams_raw_2025},
+        {2024: raw_sched_2024, 2025: sched_2025},
+    )
+    storage = LocalStorage(tmp_path)
+
+    # Plant a stale mid-season 2024 archive (half of games still scheduled!).
+    partial_2024 = [
+        g
+        if (g.completion_date and g.completion_date < "2024-07-01")
+        else dataclasses.replace(g, status="scheduled", completion_date=None, home_runs=None, away_runs=None)
+        for g in games_2024
+        if g.game_type == "R"
+    ]
+    storage.write_bytes(archive_games_key(2024), games_to_parquet_bytes(partial_2024))
+
+    # Winter run on 2025-01-15: must detect partial 2024 archive, fall back to API,
+    # refresh archive/games_2024.parquet with complete season, publish offseason, AND warn about missing burn-in!
+    with caplog.at_level(logging.WARNING):
+        res = run_single_date(
+            as_of_date="2025-01-15",
+            provider=provider,
+            storage=storage,
+            n_sims=100,
+            generated_at="2025-01-15T09:00:00Z",
+        )
+    assert res.published is True
+    assert res.season == 2024
+    assert res.season_phase == "offseason"
+    assert "incomplete" in caplog.text.lower()
+    assert "Burn-in degraded" in caplog.text
+
+    # Verify archive/games_2024.parquet was refreshed to the complete 2024 season.
+    from pipeline.ingest.normalize import load_archived_season
+    from pipeline.state import is_season_archive_complete
+
+    assert is_season_archive_complete(load_archived_season(2024, storage))
+
+
+def test_preseason_offseason_does_not_auto_archive_and_non_incremental_backfill_works(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Bug #3 + Refactoring A: early explicit season fails without archiving; generic Predictor backfills; CLI --as-of works."""
+    from pipeline.model.base import Predictor
+
+    games_2024, teams_raw = _load_2024_games_and_teams()
+    raw_sched_2024 = _games_to_raw_schedule(games_2024)
+    provider = _MockSeasonProvider({2024: teams_raw}, {2024: raw_sched_2024})
+    storage = LocalStorage(tmp_path)
+
+    # Explicit --season 2024 on Jan 15 (before preseason window): must NOT write archive and must raise!
+    with pytest.raises(ValueError, match="0 completed regular-season games"):
+        run_single_date(
+            as_of_date="2024-01-15",
+            provider=provider,
+            storage=storage,
+            explicit_season=2024,
+            n_sims=50,
+        )
+    assert not storage.exists(archive_games_key(2024))
+
+    # Single-date CLI path via main(["--as-of", ...]) works cleanly.
+    rc = cli_main(
+        ["--as-of", "2024-10-31", "--n-sims", "50", "--storage-dir", str(tmp_path)],
+        provider=provider,
+        storage=storage,
+    )
+    assert rc == 0
+    assert "Published 2024-10-31" in capsys.readouterr().out
+
+    # Subsequent winter CLI run triggers No-op message.
+    rc2 = cli_main(
+        ["--as-of", "2024-12-06", "--n-sims", "50", "--storage-dir", str(tmp_path)],
+        provider=provider,
+        storage=storage,
+    )
+    assert rc2 == 0
+    assert "No-op for 2024-12-06" in capsys.readouterr().out
+
+    # Non-incremental Predictor works cleanly in run_backfill_season.
+    class _FlatModel(Predictor):
+        model_version = "flat-v1"
+
+        def fit(self, games: Sequence[Game], prior: dict[str, Any] | None = None) -> None:
+            self._tids = list((prior or {}).get("team_ids", []))
+
+        def predict_game(self, home_id: int, away_id: int, ctx: dict[str, Any] | None = None) -> float:
+            return 0.54
+
+        def get_team_metrics(self) -> dict[int, dict[str, float]]:
+            return {tid: {"const": 0.54} for tid in self._tids}
+
+    storage2 = LocalStorage(tmp_path / "non_inc")
+    storage2.write_bytes(archive_games_key(2024), games_to_parquet_bytes(games_2024))
+    res = run_backfill_season(
+        season=2024,
+        provider=provider,
+        storage=storage2,
+        predictor_factory=_FlatModel,
+        start_date="2024-10-01",
+        end_date="2024-10-01",
+        n_sims=50,
+    )
+    assert len(res) == 1 and res[0].published is True

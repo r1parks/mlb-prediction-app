@@ -12,6 +12,7 @@ Modes:
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import sys
 from collections import Counter
@@ -25,6 +26,7 @@ from pipeline.export.writer import (
     SnapshotOrigin,
     build_games_payload,
     build_standings_payload,
+    existing_snapshot_origin,
     publish_snapshot,
     should_skip_offseason_publish,
     utc_now_iso,
@@ -45,15 +47,20 @@ from pipeline.model.base import IncrementalPredictor, Predictor
 from pipeline.model.elo import BasicEloPredictor
 from pipeline.sim.regular_season import DEFAULT_N_SIMS, simulate_season
 from pipeline.state import (
+    GamePartition,
     SeasonPhase,
     derive_standings,
     determine_season_phase,
     get_opening_day,
     get_upcoming_window_games,
+    is_season_archive_complete,
+    is_world_series_decided,
     partition_games_as_of,
     select_active_season,
 )
 from pipeline.storage import LocalStorage, Storage, archive_games_key
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_STORAGE_DIR = Path("data")
 BURN_IN_YEARS = 5
@@ -82,10 +89,37 @@ def _load_burn_in_games(
     *,
     burn_in_years: int = BURN_IN_YEARS,
 ) -> list[Game]:
+    expected_years = list(range(target_season - burn_in_years, target_season))
     games: list[Game] = []
-    for year in range(target_season - burn_in_years, target_season):
-        if storage.exists(archive_games_key(year)):
-            games.extend(load_archived_season(year, storage))
+    loaded_years: list[int] = []
+    missing_years: list[int] = []
+    incomplete_years: list[int] = []
+
+    for year in expected_years:
+        if not storage.exists(archive_games_key(year)):
+            missing_years.append(year)
+            continue
+        season_games = load_archived_season(year, storage)
+        if not is_season_archive_complete(season_games):
+            incomplete_years.append(year)
+        games.extend(season_games)
+        loaded_years.append(year)
+
+    logger.info("Loaded burn-in archives for season %d: %s", target_season, loaded_years)
+    if missing_years:
+        logger.warning(
+            "Burn-in degraded for season %d: missing %d/%d archived season(s) %s (loaded %s).",
+            target_season,
+            len(missing_years),
+            burn_in_years,
+            missing_years,
+            loaded_years,
+        )
+    if incomplete_years:
+        logger.warning(
+            "Burn-in archive(s) %s appear incomplete (unfinished regular season or undecided WS).",
+            incomplete_years,
+        )
     return games
 
 
@@ -125,82 +159,61 @@ def _resolve_active_season_data(
 
     # Prior season (winter offseason before Y's 14-day preseason window opens).
     prev_teams = normalize_teams(provider.fetch_teams(active_season), season=active_season)
-    if storage.exists(archive_games_key(active_season)):
-        prev_games = load_archived_season(active_season, storage)
-    else:
-        valid_ids = {t.team_id for t in prev_teams}
-        prev_games = normalize_schedule(
-            provider.fetch_schedule(active_season),
-            season=active_season,
-            valid_team_ids=valid_ids,
+    archive_key = archive_games_key(active_season)
+    if storage.exists(archive_key):
+        archived_games = load_archived_season(active_season, storage)
+        if is_season_archive_complete(archived_games):
+            return active_season, prev_teams, archived_games
+        logger.warning(
+            "Archived season %d at %s is incomplete; fetching finalized schedule from provider.",
+            active_season,
+            archive_key,
         )
+
+    valid_ids = {t.team_id for t in prev_teams}
+    prev_games = normalize_schedule(
+        provider.fetch_schedule(active_season),
+        season=active_season,
+        valid_team_ids=valid_ids,
+    )
     return active_season, prev_teams, prev_games
 
 
-def run_single_date(
-    *,
-    as_of_date: str,
-    provider: MLBDataProvider,
+def _ensure_complete_archive(
+    season: int,
+    season_games: list[Game],
     storage: Storage,
-    predictor_factory: Callable[[], Predictor] = BasicEloPredictor,
-    snapshot_origin: SnapshotOrigin = "live",
-    n_sims: int = DEFAULT_N_SIMS,
-    seed: int = 42,
-    explicit_season: int | None = None,
-    generated_at: str | None = None,
-    force: bool = False,
+) -> None:
+    """Write or refresh `archive/games_{season}.parquet` when missing or incomplete."""
+    archive_key = archive_games_key(season)
+    if storage.exists(archive_key):
+        existing_games = load_archived_season(season, storage)
+        if is_season_archive_complete(existing_games):
+            return
+        logger.warning("Refreshing incomplete archive %s with finalized %d season.", archive_key, season)
+    storage.write_bytes(
+        archive_key,
+        games_to_parquet_bytes(season_games),
+        content_type="application/octet-stream",
+    )
+
+
+def _compute_and_publish_date(
+    *,
+    season: int,
+    teams: list[Team],
+    partition: GamePartition,
+    season_phase: SeasonPhase,
+    predictor: Predictor,
+    storage: Storage,
+    snapshot_origin: SnapshotOrigin,
+    n_sims: int,
+    seed: int,
+    generated_at: str | None,
 ) -> DailyRunResult:
-    """Execute the full ingest -> state -> model -> simulate -> validate -> publish pipeline."""
-    active_season, teams, season_games = _resolve_active_season_data(
-        as_of_date,
-        provider,
-        storage,
-        explicit_season=explicit_season,
-    )
+    """Shared simulate -> validate -> publish path used by single-date and backfill runs."""
     teams_by_id = {t.team_id: t for t in teams}
-    partition = partition_games_as_of(season_games, as_of_date)
-    season_phase = determine_season_phase(partition)
-    predictor = predictor_factory()
-
-    # Offseason auto-archival + no-op guard (Section 2 & 3).
-    if season_phase == "offseason":
-        archive_key = archive_games_key(active_season)
-        if not storage.exists(archive_key):
-            storage.write_bytes(
-                archive_key,
-                games_to_parquet_bytes(season_games),
-                content_type="application/octet-stream",
-            )
-        if not force:
-            skip, existing_date = should_skip_offseason_publish(
-                storage,
-                active_season=active_season,
-                as_of_date=as_of_date,
-                model_version=predictor.model_version,
-            )
-            if skip:
-                return DailyRunResult(
-                    as_of_date=as_of_date,
-                    season=active_season,
-                    season_phase=season_phase,
-                    published=False,
-                    skipped_reason=(
-                        f"Final offseason snapshot for season {active_season} already published "
-                        f"on {existing_date}"
-                    ),
-                )
-
     standings = derive_standings(teams, partition)
-    burn_in_games = _load_burn_in_games(active_season, storage)
-    predictor.fit(
-        burn_in_games + list(partition.completed_regular),
-        prior={
-            "target_season": active_season,
-            "as_of_date": as_of_date,
-            "team_ids": list(teams_by_id.keys()),
-        },
-    )
-
     sim_result = simulate_season(
         standings,
         partition,
@@ -232,7 +245,7 @@ def run_single_date(
         upcoming,
         home_win_probs,
         teams_by_id,
-        as_of_date=as_of_date,
+        as_of_date=partition.as_of_date,
         season_phase=season_phase,
         generated_at=ts,
         snapshot_origin=snapshot_origin,
@@ -245,12 +258,83 @@ def run_single_date(
     )
 
     return DailyRunResult(
-        as_of_date=as_of_date,
-        season=active_season,
+        as_of_date=partition.as_of_date,
+        season=season,
         season_phase=season_phase,
         published=True,
         latest_revision=index_payload["latest_revision"],
         upcoming_games_count=len(upcoming),
+    )
+
+
+def run_single_date(
+    *,
+    as_of_date: str,
+    provider: MLBDataProvider,
+    storage: Storage,
+    predictor_factory: Callable[[], Predictor] = BasicEloPredictor,
+    snapshot_origin: SnapshotOrigin = "live",
+    n_sims: int = DEFAULT_N_SIMS,
+    seed: int = 42,
+    explicit_season: int | None = None,
+    generated_at: str | None = None,
+    force: bool = False,
+) -> DailyRunResult:
+    """Execute the full ingest -> state -> model -> simulate -> validate -> publish pipeline."""
+    active_season, teams, season_games = _resolve_active_season_data(
+        as_of_date,
+        provider,
+        storage,
+        explicit_season=explicit_season,
+    )
+    teams_by_id = {t.team_id: t for t in teams}
+    partition = partition_games_as_of(season_games, as_of_date)
+    season_phase = determine_season_phase(partition)
+    predictor = predictor_factory()
+
+    # Auto-archive ONLY once the World Series has actually been decided (never in pre-season offseason).
+    if season_phase == "offseason" and is_world_series_decided(partition.completed_postseason):
+        _ensure_complete_archive(active_season, season_games, storage)
+        if not force:
+            skip, existing_date = should_skip_offseason_publish(
+                storage,
+                active_season=active_season,
+                as_of_date=as_of_date,
+                model_version=predictor.model_version,
+            )
+            if skip:
+                return DailyRunResult(
+                    as_of_date=as_of_date,
+                    season=active_season,
+                    season_phase=season_phase,
+                    published=False,
+                    skipped_reason=(
+                        f"Final offseason snapshot for season {active_season} already published "
+                        f"on {existing_date}"
+                    ),
+                )
+
+    burn_in_games = _load_burn_in_games(active_season, storage)
+    predictor.fit(
+        burn_in_games + list(partition.completed_regular),
+        prior={
+            "target_season": active_season,
+            "as_of_date": as_of_date,
+            "team_ids": list(teams_by_id.keys()),
+        },
+    )
+
+    return _compute_and_publish_date(
+        season=active_season,
+        teams=teams,
+        partition=partition,
+        season_phase=season_phase,
+        predictor=predictor,
+        storage=storage,
+        snapshot_origin=snapshot_origin,
+        n_sims=n_sims,
+        seed=seed,
+        generated_at=generated_at,
     )
 
 
@@ -263,7 +347,6 @@ def _default_backfill_date_range(season_games: list[Game]) -> tuple[date, date]:
     ]
     if not final_dates:
         return opening, opening
-    # Include the day after the final completed game so the final offseason snapshot is published.
     last_day = date.fromisoformat(max(final_dates)) + timedelta(days=1)
     return opening, last_day
 
@@ -279,9 +362,13 @@ def run_backfill_season(
     n_sims: int = DEFAULT_N_SIMS,
     seed: int = 42,
     generated_at: str | None = None,
+    force: bool = False,
     progress_fn: Callable[[int, int, str, SeasonPhase], None] | None = None,
 ) -> list[DailyRunResult]:
-    """Backfill an archived season day by day, reading Parquet archives once into memory."""
+    """Backfill an archived season day by day, reading Parquet archives once into memory.
+
+    Preserves any existing `snapshot_origin == "live"` snapshots unless `force=True`.
+    """
     if not storage.exists(archive_games_key(season)):
         raise FileNotFoundError(
             f"Missing {archive_games_key(season)} in storage. "
@@ -291,8 +378,7 @@ def run_backfill_season(
     season_games = load_archived_season(season, storage)
     burn_in_games = _load_burn_in_games(season, storage)
     teams = normalize_teams(provider.fetch_teams(season), season=season)
-    teams_by_id = {t.team_id: t for t in teams}
-    team_id_list = list(teams_by_id.keys())
+    team_id_list = [t.team_id for t in teams]
 
     default_start, default_end = _default_backfill_date_range(season_games)
     d_start = date.fromisoformat(start_date) if start_date else default_start
@@ -320,8 +406,8 @@ def run_backfill_season(
     for idx, as_of_str in enumerate(all_dates, start=1):
         partition = partition_games_as_of(season_games, as_of_str)
         season_phase = determine_season_phase(partition)
-        standings = derive_standings(teams, partition)
 
+        # Always keep incremental predictor up to date even if this date's publish is skipped.
         if is_incremental:
             assert isinstance(predictor, IncrementalPredictor)
             predictor.partial_fit(
@@ -329,7 +415,23 @@ def run_backfill_season(
                 target_season=season,
                 as_of_date=as_of_str,
             )
-        else:
+
+        if not force and existing_snapshot_origin(storage, as_of_str) == "live":
+            logger.info("Preserving existing live snapshot on %s during backfill.", as_of_str)
+            results.append(
+                DailyRunResult(
+                    as_of_date=as_of_str,
+                    season=season,
+                    season_phase=season_phase,
+                    published=False,
+                    skipped_reason="Preserved existing live snapshot (pass --force to overwrite)",
+                )
+            )
+            if progress_fn is not None:
+                progress_fn(idx, total_days, as_of_str, season_phase)
+            continue
+
+        if not is_incremental:
             predictor.fit(
                 burn_in_games + list(partition.completed_regular),
                 prior={
@@ -339,59 +441,19 @@ def run_backfill_season(
                 },
             )
 
-        sim_result = simulate_season(
-            standings,
-            partition,
-            predictor,
-            season_phase,
+        res = _compute_and_publish_date(
+            season=season,
+            teams=teams,
+            partition=partition,
+            season_phase=season_phase,
+            predictor=predictor,
+            storage=storage,
+            snapshot_origin="backfill",
             n_sims=n_sims,
             seed=seed,
+            generated_at=generated_at,
         )
-        upcoming = get_upcoming_window_games(
-            partition,
-            season_phase,
-            valid_team_ids=teams_by_id.keys(),
-        )
-        home_win_probs = {
-            g.game_pk: predictor.predict_game(g.home_team_id, g.away_team_id)  # type: ignore[arg-type]
-            for g in upcoming
-        }
-
-        ts = generated_at if generated_at is not None else utc_now_iso()
-        standings_payload = build_standings_payload(
-            standings,
-            sim_result,
-            predictor.get_team_metrics(),
-            generated_at=ts,
-            snapshot_origin="backfill",
-            model_version=predictor.model_version,
-        )
-        games_payload = build_games_payload(
-            upcoming,
-            home_win_probs,
-            teams_by_id,
-            as_of_date=as_of_str,
-            season_phase=season_phase,
-            generated_at=ts,
-            snapshot_origin="backfill",
-        )
-        index_payload = publish_snapshot(
-            storage,
-            standings_payload,
-            games_payload,
-            generated_at=ts,
-        )
-
-        results.append(
-            DailyRunResult(
-                as_of_date=as_of_str,
-                season=season,
-                season_phase=season_phase,
-                published=True,
-                latest_revision=index_payload["latest_revision"],
-                upcoming_games_count=len(upcoming),
-            )
-        )
+        results.append(res)
         if progress_fn is not None:
             progress_fn(idx, total_days, as_of_str, season_phase)
 
@@ -415,7 +477,7 @@ def main(
         type=int,
         nargs="+",
         metavar="YYYY",
-        help="Archive one or more MLB seasons (R + F,D,L,W) into archive/games_{YYYY}.parquet.",
+        help="Archive one or more completed MLB seasons (R + F,D,L,W) into archive/games_{YYYY}.parquet.",
     )
     parser.add_argument(
         "--as-of",
@@ -471,7 +533,7 @@ def main(
     parser.add_argument(
         "--force",
         action="store_true",
-        help="Bypass offseason no-op guard and republish.",
+        help="Bypass offseason no-op guard, live-snapshot backfill protection, or incomplete-season archive guard.",
     )
     parser.add_argument(
         "--storage-dir",
@@ -492,7 +554,18 @@ def main(
     with provider_cm as active_provider:
         if args.archive_season:
             for season in args.archive_season:
-                games = archive_season(season, active_provider, active_storage)
+                teams, games = _fetch_normalized_season(season, active_provider)
+                del teams
+                if not args.force and not is_season_archive_complete(games):
+                    raise ValueError(
+                        f"Season {season} is not yet complete (unfinished regular-season games or "
+                        "undecided World Series). Pass --force to archive an in-progress season."
+                    )
+                active_storage.write_bytes(
+                    archive_games_key(season),
+                    games_to_parquet_bytes(games),
+                    content_type="application/octet-stream",
+                )
                 counts_by_type = Counter(g.game_type for g in games)
                 counts_by_status = Counter(g.status for g in games)
                 key = archive_games_key(season)
@@ -517,12 +590,15 @@ def main(
                 end_date=args.end_date,
                 n_sims=args.n_sims,
                 seed=args.seed,
+                force=args.force,
                 progress_fn=_log_progress,
             )
-            phases = Counter(r.season_phase for r in results)
+            published_count = sum(1 for r in results if r.published)
+            skipped_count = len(results) - published_count
+            phases = Counter(r.season_phase for r in results if r.published)
             print(
-                f"Backfill complete for {args.season}: {len(results)} snapshots "
-                f"(phases={dict(sorted(phases.items()))})"
+                f"Backfill complete for {args.season}: {published_count} published, "
+                f"{skipped_count} skipped (phases={dict(sorted(phases.items()))})"
             )
             return 0
 
