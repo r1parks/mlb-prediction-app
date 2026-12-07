@@ -6,10 +6,12 @@ Lightweight, statically hosted MLB projection and game win-probability web app t
 
 - `pipeline/` — Python batch pipeline (`storage.py`, `ingest/`, `model/`, `sim/`, `export/`)
 - `docs/schema.json` — Formal JSON Schemas for `standings.json`, `games.json`, and `snapshots/index.json`
+- `docs/deployment.md` — Production deployment runbook (Squarespace → Cloudflare DNS, R2, Pages, GitHub Actions)
 - `scripts/sync_ts_types.py` — Generates and verifies synced TypeScript types in `web/src/types/schema.ts`
+- `scripts/seed_r2.py` — Parallel, atomic (index-last) uploader for seeding local archives/snapshots into Cloudflare R2
 - `web/` — Vite + React + TypeScript static SPA
 - `tests/` — `pytest` unit and contract test suite
-- `.github/workflows/` — Scheduled publishing workflows (added in Step 8)
+- `.github/workflows/` — Concurrency-serialized daily R2 publish (`daily_update.yml`) and CI (`ci.yml`)
 
 ## Local Setup
 

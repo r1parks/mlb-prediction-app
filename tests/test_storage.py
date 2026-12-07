@@ -136,3 +136,143 @@ def test_local_storage_rejects_invalid_keys(tmp_path: Path, bad_key: str) -> Non
         storage.read_bytes(bad_key)
     with pytest.raises(ValueError):
         storage.write_bytes(bad_key, b"data")
+
+
+class _FakeBody:
+    def __init__(self, payload: bytes) -> None:
+        self._payload = payload
+        self.closed = False
+
+    def read(self) -> bytes:
+        return self._payload
+
+    def close(self) -> None:
+        self.closed = True
+
+
+class _FakeS3Client:
+    """In-memory S3-compatible client raising real botocore ClientError."""
+
+    def __init__(self) -> None:
+        self.objects: dict[tuple[str, str], dict[str, object]] = {}
+        self.put_calls: list[dict[str, object]] = []
+        self.raise_access_denied = False
+
+    def _client_error(self, code: str, status: int, op_name: str) -> Exception:
+        from botocore.exceptions import ClientError
+
+        return ClientError(
+            {
+                "Error": {"Code": code, "Message": code},
+                "ResponseMetadata": {"HTTPStatusCode": status},
+            },
+            op_name,
+        )
+
+    def put_object(self, **kwargs: object) -> dict[str, object]:
+        if self.raise_access_denied:
+            raise self._client_error("AccessDenied", 403, "PutObject")
+        bucket = str(kwargs["Bucket"])
+        key = str(kwargs["Key"])
+        self.objects[(bucket, key)] = dict(kwargs)
+        self.put_calls.append(dict(kwargs))
+        return {"ETag": '"mock-etag"'}
+
+    def get_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
+        if self.raise_access_denied:
+            raise self._client_error("AccessDenied", 403, "GetObject")
+        entry = self.objects.get((Bucket, Key))
+        if entry is None:
+            raise self._client_error("NoSuchKey", 404, "GetObject")
+        return {"Body": _FakeBody(bytes(entry["Body"]))}  # type: ignore[arg-type]
+
+    def head_object(self, *, Bucket: str, Key: str) -> dict[str, object]:
+        if self.raise_access_denied:
+            raise self._client_error("AccessDenied", 403, "HeadObject")
+        if (Bucket, Key) not in self.objects:
+            raise self._client_error("404", 404, "HeadObject")
+        return {"ContentLength": len(bytes(self.objects[(Bucket, Key)]["Body"]))}  # type: ignore[arg-type]
+
+
+def test_r2_storage_roundtrip_headers_and_404_semantics() -> None:
+    from botocore.exceptions import ClientError
+
+    from pipeline.storage import R2Storage
+
+    fake_s3 = _FakeS3Client()
+    storage = R2Storage(bucket="mlb-prediction-data", client=fake_s3)
+
+    standings_key = snapshot_standings_key("2027-06-15")
+    index_key = snapshot_index_key()
+
+    assert not storage.exists(standings_key)
+    with pytest.raises(FileNotFoundError):
+        storage.read_bytes(standings_key)
+
+    storage.write_bytes(
+        standings_key,
+        b'{"as_of_date":"2027-06-15"}',
+        content_type="application/json",
+        cache_control=CACHE_CONTROL_SNAPSHOT,
+    )
+    storage.write_bytes(
+        index_key,
+        b'{"latest_date":"2027-06-15"}',
+        content_type="application/json",
+        cache_control=CACHE_CONTROL_INDEX,
+    )
+
+    assert storage.exists(standings_key)
+    assert storage.read_bytes(standings_key) == b'{"as_of_date":"2027-06-15"}'
+    assert storage.read_bytes(index_key) == b'{"latest_date":"2027-06-15"}'
+
+    assert len(fake_s3.put_calls) == 2
+    assert fake_s3.put_calls[0]["ContentType"] == "application/json"
+    assert fake_s3.put_calls[0]["CacheControl"] == CACHE_CONTROL_SNAPSHOT
+    assert fake_s3.put_calls[1]["CacheControl"] == CACHE_CONTROL_INDEX
+
+    # Non-404 errors (like 403 AccessDenied) must propagate rather than return False/FileNotFoundError.
+    fake_s3.raise_access_denied = True
+    with pytest.raises(ClientError):
+        storage.exists(standings_key)
+    with pytest.raises(ClientError):
+        storage.read_bytes(standings_key)
+
+
+def test_r2_storage_from_env_and_validation() -> None:
+    from pipeline.storage import R2Storage
+
+    with pytest.raises(ValueError, match="R2_BUCKET"):
+        R2Storage.from_env({})
+
+    with pytest.raises(ValueError, match="R2_ACCOUNT_ID"):
+        R2Storage.from_env(
+            {
+                "R2_BUCKET": "mlb-prediction-data",
+                "R2_ACCESS_KEY_ID": "ak",
+                "R2_SECRET_ACCESS_KEY": "sk",
+            }
+        )
+
+    storage = R2Storage.from_env(
+        {
+            "R2_BUCKET": "mlb-prediction-data",
+            "R2_ACCOUNT_ID": "abc123account",
+            "R2_ACCESS_KEY_ID": "ak-test",
+            "R2_SECRET_ACCESS_KEY": "sk-test",
+        }
+    )
+    assert storage.bucket == "mlb-prediction-data"
+    assert storage.endpoint_url == "https://abc123account.r2.cloudflarestorage.com"
+
+    # Explicit endpoint override works too.
+    storage_custom = R2Storage.from_env(
+        {
+            "R2_BUCKET": "mlb-prediction-data",
+            "R2_ENDPOINT_URL": "https://custom.r2.endpoint.example/",
+            "R2_ACCESS_KEY_ID": "ak-test",
+            "R2_SECRET_ACCESS_KEY": "sk-test",
+        }
+    )
+    assert storage_custom.endpoint_url == "https://custom.r2.endpoint.example"
+

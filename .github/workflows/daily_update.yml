@@ -1,0 +1,156 @@
+name: Daily MLB Prediction Publish
+
+on:
+  schedule:
+    # 09:00 UTC = 5:00 AM EDT (baseball season) / 4:00 AM EST (winter)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Pipeline mode"
+        type: choice
+        default: daily
+        options:
+          - daily
+          - backfill
+          - archive-season
+      as_of:
+        description: "Single-date cutoff YYYY-MM-DD (daily mode; blank = today US/Eastern)"
+        type: string
+        required: false
+        default: ""
+      season:
+        description: "Season year YYYY (required for backfill; optional for daily; space-separated years for archive-season)"
+        type: string
+        required: false
+        default: ""
+      start_date:
+        description: "Optional backfill start date YYYY-MM-DD"
+        type: string
+        required: false
+        default: ""
+      end_date:
+        description: "Optional backfill end date YYYY-MM-DD"
+        type: string
+        required: false
+        default: ""
+      n_sims:
+        description: "Monte Carlo simulation draws"
+        type: string
+        required: false
+        default: "10000"
+      force:
+        description: "Bypass offseason no-op / live-snapshot / incomplete-archive guards"
+        type: boolean
+        required: false
+        default: false
+
+# Serialize scheduled runs and manual backfills so snapshots/index.json never races.
+concurrency:
+  group: data-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Run pipeline & publish to R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Install pipeline dependencies
+        run: pip install -e .
+
+      - name: Run MLB prediction pipeline
+        env:
+          MLB_STORAGE_BACKEND: r2
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+          INPUT_AS_OF: ${{ github.event.inputs.as_of }}
+          INPUT_SEASON: ${{ github.event.inputs.season }}
+          INPUT_START_DATE: ${{ github.event.inputs.start_date }}
+          INPUT_END_DATE: ${{ github.event.inputs.end_date }}
+          INPUT_N_SIMS: ${{ github.event.inputs.n_sims }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+
+          MODE="${INPUT_MODE:-daily}"
+          ARGS=(--storage r2)
+
+          case "$MODE" in
+            daily)
+              if [[ -n "$INPUT_AS_OF" ]]; then
+                ARGS+=(--as-of "$INPUT_AS_OF")
+              fi
+              if [[ -n "$INPUT_SEASON" ]]; then
+                ARGS+=(--season "$INPUT_SEASON")
+              fi
+              if [[ -n "$INPUT_N_SIMS" ]]; then
+                ARGS+=(--n-sims "$INPUT_N_SIMS")
+              fi
+              ;;
+            backfill)
+              if [[ -z "$INPUT_SEASON" ]]; then
+                echo "::error::backfill mode requires the 'season' input (YYYY)."
+                exit 1
+              fi
+              ARGS+=(--backfill --season "$INPUT_SEASON")
+              if [[ -n "$INPUT_START_DATE" ]]; then
+                ARGS+=(--start-date "$INPUT_START_DATE")
+              fi
+              if [[ -n "$INPUT_END_DATE" ]]; then
+                ARGS+=(--end-date "$INPUT_END_DATE")
+              fi
+              if [[ -n "$INPUT_N_SIMS" ]]; then
+                ARGS+=(--n-sims "$INPUT_N_SIMS")
+              fi
+              ;;
+            archive-season)
+              if [[ -z "$INPUT_SEASON" ]]; then
+                echo "::error::archive-season mode requires the 'season' input (e.g. '2026' or '2021 2022')."
+                exit 1
+              fi
+              read -r -a SEASONS <<< "$INPUT_SEASON"
+              ARGS+=(--archive-season "${SEASONS[@]}")
+              ;;
+            *)
+              echo "::error::Unsupported mode: $MODE"
+              exit 1
+              ;;
+          esac
+
+          if [[ "$INPUT_FORCE" == "true" ]]; then
+            ARGS+=(--force)
+          fi
+
+          echo "Running: python -m pipeline.run_daily ${ARGS[*]}"
+          python -m pipeline.run_daily "${ARGS[@]}"
+
+      - name: Emit failure alert summary
+        if: failure()
+        run: |
+          echo "::error title=MLB Daily Publish Failed::Pipeline run failed; existing R2 snapshots were left intact. Check logs above for MLB API, validation, or R2 credential errors."
+          {
+            echo "### MLB Daily Publish Failed"
+            echo ""
+            echo "- Event: \`${{ github.event_name }}\`"
+            echo "- Mode: \`${{ github.event.inputs.mode || 'daily' }}\`"
+            echo "- Existing snapshots in R2 remain untouched because validation runs before writing \`snapshots/index.json\`."
+          } >> "$GITHUB_STEP_SUMMARY"

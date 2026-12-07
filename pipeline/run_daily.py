@@ -58,7 +58,7 @@ from pipeline.state import (
     partition_games_as_of,
     select_active_season,
 )
-from pipeline.storage import LocalStorage, Storage, archive_games_key
+from pipeline.storage import LocalStorage, R2Storage, Storage, archive_games_key
 
 logger = logging.getLogger(__name__)
 
@@ -460,8 +460,12 @@ def run_backfill_season(
     return results
 
 
-def _build_storage(storage_dir: Path) -> Storage:
-    return LocalStorage(storage_dir)
+def _build_storage(storage_backend: str, storage_dir: Path) -> Storage:
+    if storage_backend == "r2":
+        return R2Storage.from_env()
+    if storage_backend == "local":
+        return LocalStorage(storage_dir)
+    raise ValueError(f"Unsupported storage backend: {storage_backend!r}")
 
 
 def main(
@@ -489,7 +493,7 @@ def main(
     parser.add_argument(
         "--backfill",
         action="store_true",
-        help="Backfill snapshots for --season YYYY from local Parquet archives.",
+        help="Backfill snapshots for --season YYYY from Parquet archives.",
     )
     parser.add_argument(
         "--season",
@@ -536,6 +540,12 @@ def main(
         help="Bypass offseason no-op guard, live-snapshot backfill protection, or incomplete-season archive guard.",
     )
     parser.add_argument(
+        "--storage",
+        choices=("local", "r2"),
+        default=os.environ.get("MLB_STORAGE_BACKEND", "local"),
+        help="Storage backend: 'local' (LocalStorage) or 'r2' (Cloudflare R2 via R2_* env vars).",
+    )
+    parser.add_argument(
         "--storage-dir",
         type=Path,
         default=Path(os.environ.get("MLB_STORAGE_DIR", str(DEFAULT_STORAGE_DIR))),
@@ -548,7 +558,11 @@ def main(
     if args.backfill and args.archive_season:
         parser.error("Cannot combine --backfill and --archive-season in one invocation.")
 
-    active_storage = storage if storage is not None else _build_storage(args.storage_dir)
+    active_storage = (
+        storage
+        if storage is not None
+        else _build_storage(args.storage, args.storage_dir)
+    )
     provider_cm = nullcontext(provider) if provider is not None else MLBStatsAPIClient()
 
     with provider_cm as active_provider:
@@ -569,8 +583,9 @@ def main(
                 counts_by_type = Counter(g.game_type for g in games)
                 counts_by_status = Counter(g.status for g in games)
                 key = archive_games_key(season)
+                dest = str(args.storage_dir / key) if isinstance(active_storage, LocalStorage) else key
                 print(
-                    f"Archived {season} -> {args.storage_dir / key}: "
+                    f"Archived {season} -> {dest}: "
                     f"{len(games)} games (types={dict(sorted(counts_by_type.items()))}, "
                     f"statuses={dict(sorted(counts_by_status.items()))})"
                 )
