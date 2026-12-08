@@ -26,6 +26,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from pipeline.ingest.boxscores import GameBoxscore, load_archived_boxscores
 from pipeline.ingest.normalize import Game, load_archived_season
 from pipeline.model.backtest import (
     BacktestReport,
@@ -42,7 +43,7 @@ from pipeline.model.backtest import (
 )
 from pipeline.model.base import Predictor
 from pipeline.model.registry import get_predictor_factory, list_registered_models
-from pipeline.storage import LocalStorage, Storage
+from pipeline.storage import LocalStorage, Storage, archive_boxscores_key
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,15 @@ def discover_archived_seasons(storage_dir: Path) -> list[int]:
     return sorted(seasons)
 
 
+def load_optional_boxscores(seasons: Sequence[int], storage: Storage) -> dict[int, GameBoxscore]:
+    """Load archived boxscores for all requested seasons that exist in `storage`."""
+    merged: dict[int, GameBoxscore] = {}
+    for y in seasons:
+        if storage.exists(archive_boxscores_key(y)):
+            merged.update(load_archived_boxscores(y, storage))
+    return merged
+
+
 def _season_stage(iso_date: str) -> str:
     month = int(iso_date[5:7])
     if month <= 5:
@@ -85,6 +95,7 @@ def run_benchmark(
     *,
     eval_seasons: Sequence[int],
     factory_overrides: dict[str, Callable[[], Predictor]] | None = None,
+    boxscores: dict[int, GameBoxscore] | None = None,
 ) -> list[ModelBenchmarkResult]:
     """Evaluate each model on identical games and eval_seasons, returning ranked results."""
     results: list[ModelBenchmarkResult] = []
@@ -99,6 +110,7 @@ def run_benchmark(
             factory,
             games,
             eval_seasons=eval_seasons,
+            boxscores=boxscores,
         )
         elapsed = time.perf_counter() - t0
         probs = [p.home_win_prob for p in preds]
@@ -339,8 +351,14 @@ def main(
     all_games: list[Game] = []
     for y in seasons:
         all_games.extend(load_archived_season(y, active_storage))
+    boxscores = load_optional_boxscores(seasons, active_storage) or None
 
-    results = run_benchmark(args.models, all_games, eval_seasons=eval_seasons)
+    results = run_benchmark(
+        args.models,
+        all_games,
+        eval_seasons=eval_seasons,
+        boxscores=boxscores,
+    )
 
     if args.save_oof_dir is not None:
         for res in results:

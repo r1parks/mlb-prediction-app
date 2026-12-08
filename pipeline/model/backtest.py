@@ -319,6 +319,7 @@ def evaluate_walk_forward_predictions(
     *,
     eval_seasons: Iterable[int],
     use_incremental: bool = True,
+    boxscores: dict[int, object] | None = None,
 ) -> tuple[BacktestReport, list[GamePrediction]]:
     """Run strict day-by-day out-of-sample walk-forward evaluation and return per-game predictions.
 
@@ -351,6 +352,10 @@ def evaluate_walk_forward_predictions(
     burn_in_seasons = tuple(y for y in all_seasons if y < eval_season_tuple[0])
 
     predictor = predictor_factory()
+    if boxscores is not None:
+        set_box_fn = getattr(predictor, "set_boxscores", None)
+        if callable(set_box_fn):
+            set_box_fn(boxscores)
     incremental_predictor: IncrementalPredictor | None = (
         predictor if (use_incremental and isinstance(predictor, IncrementalPredictor)) else None
     )

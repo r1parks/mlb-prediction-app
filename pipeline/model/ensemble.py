@@ -43,7 +43,7 @@ from pipeline.model.backtest import (
     paired_bootstrap_delta,
 )
 from pipeline.model.base import IncrementalPredictor, Predictor
-from pipeline.model.benchmark import discover_archived_seasons
+from pipeline.model.benchmark import discover_archived_seasons, load_optional_boxscores
 from pipeline.model.registry import get_predictor_factory, list_registered_models
 from pipeline.storage import LocalStorage, Storage
 
@@ -187,6 +187,13 @@ class EnsemblePredictor(IncrementalPredictor):
             model_version=config.model_version,
             prob_epsilon=config.prob_epsilon,
         )
+
+    def set_boxscores(self, boxscores: dict[int, Any]) -> None:
+        """Forward completed-game boxscores to any boxscore-aware member predictors."""
+        for _name, pred, _w in self._members:
+            fn = getattr(pred, "set_boxscores", None)
+            if callable(fn):
+                fn(boxscores)
 
     def fit(
         self,
@@ -729,6 +736,7 @@ def main(
     all_games: list[Game] = []
     for y in seasons:
         all_games.extend(load_archived_season(y, active_storage))
+    boxscores = load_optional_boxscores(seasons, active_storage) or None
 
     t0 = time.perf_counter()
     oof_by_model: dict[str, list[GamePrediction]] = {}
@@ -737,6 +745,7 @@ def main(
             get_predictor_factory(name),
             all_games,
             eval_seasons=eval_seasons,
+            boxscores=boxscores,
         )
         oof_by_model[name] = preds
 

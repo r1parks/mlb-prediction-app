@@ -9,6 +9,7 @@ from pipeline.model.baselines import HomeFieldBaseline, WinRateLog5Baseline
 from pipeline.model.elo import BasicEloPredictor, EloParams
 from pipeline.model.mov_elo import MovEloPredictor
 from pipeline.model.srs import SrsPredictor
+from pipeline.model.starter import StarterPitcherPredictor
 
 MODEL_REGISTRY: dict[str, Callable[[], Predictor]] = {
     "baseline-home": HomeFieldBaseline,
@@ -25,6 +26,7 @@ MODEL_REGISTRY: dict[str, Callable[[], Predictor]] = {
     ),
     "elo-mov": MovEloPredictor,
     "srs": SrsPredictor,
+    "starter-fip": StarterPitcherPredictor,
 }
 
 
