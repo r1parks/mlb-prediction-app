@@ -6,12 +6,25 @@ from collections.abc import Callable
 
 from pipeline.model.base import Predictor
 from pipeline.model.baselines import HomeFieldBaseline, WinRateLog5Baseline
-from pipeline.model.elo import BasicEloPredictor
+from pipeline.model.elo import BasicEloPredictor, EloParams
+from pipeline.model.mov_elo import MovEloPredictor
+from pipeline.model.srs import SrsPredictor
 
 MODEL_REGISTRY: dict[str, Callable[[], Predictor]] = {
     "baseline-home": HomeFieldBaseline,
     "baseline-log5": WinRateLog5Baseline,
     "elo-v1": BasicEloPredictor,
+    "elo-tuned": lambda: BasicEloPredictor(
+        EloParams(
+            model_version="elo-tuned-v1",
+            initial_rating=1500.0,
+            k_factor=5.5,
+            home_field_advantage=23.0,
+            offseason_regression=0.30,
+        )
+    ),
+    "elo-mov": MovEloPredictor,
+    "srs": SrsPredictor,
 }
 
 

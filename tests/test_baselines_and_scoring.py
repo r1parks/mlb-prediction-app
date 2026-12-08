@@ -247,3 +247,78 @@ def test_registry_and_benchmark_end_to_end_on_synthetic_seasons(tmp_path: Path) 
     # Verify evaluate_walk_forward_predictions matches game count.
     rep, preds = evaluate_walk_forward_predictions(WinRateLog5Baseline, games, eval_seasons=[2024])
     assert rep.n_games == len(preds) == 40
+
+
+def test_mov_elo_margin_scaling_extra_innings_cap_and_guards() -> None:
+    from pipeline.model.mov_elo import MovEloParams, MovEloPredictor
+
+    m_close = MovEloPredictor(MovEloParams(k_factor=2.5, mov_exponent=0.6, margin_cap=10))
+    m_blowout = MovEloPredictor(MovEloParams(k_factor=2.5, mov_exponent=0.6, margin_cap=10))
+    m_extra = MovEloPredictor(MovEloParams(k_factor=2.5, mov_exponent=0.6, margin_cap=10, cap_extra_innings=True))
+
+    g_close = _make_game(1, home_runs=4, away_runs=3)
+    g_blowout = _make_game(2, home_runs=9, away_runs=2)
+    g_extra = Game(**{**_make_game(3, home_runs=7, away_runs=4).__dict__, "innings": 11})
+
+    m_close.fit([g_close])
+    m_blowout.fit([g_blowout])
+    m_extra.fit([g_extra])
+
+    # Blowout produces a strictly larger Elo jump than a 1-run win.
+    assert m_blowout.get_rating(147) > m_close.get_rating(147) > 1500.0
+    # Zero-sum conservation around 1500.
+    assert math.isclose(m_blowout.get_rating(147) + m_blowout.get_rating(110), 3000.0, rel_tol=1e-9)
+    # Extra-inning 3-run win is capped to the exact same delta as a 1-run win.
+    assert math.isclose(m_extra.get_rating(147), m_close.get_rating(147), rel_tol=1e-9)
+
+    # Idempotent partial_fit + lookahead guard.
+    before = m_blowout.get_rating(147)
+    m_blowout.partial_fit([g_blowout])
+    assert math.isclose(m_blowout.get_rating(147), before, rel_tol=1e-9)
+    with pytest.raises(ValueError, match="Lookahead leakage"):
+        m_blowout.partial_fit([_make_game(99, date="2024-04-05")], as_of_date="2024-04-05")
+    # Neutral site removes HFA symmetrically.
+    p_neutral = m_blowout.predict_game(147, 110, ctx={"neutral_site": True})
+    p_neutral_rev = m_blowout.predict_game(110, 147, ctx={"neutral_site": True})
+    assert math.isclose(p_neutral + p_neutral_rev, 1.0, rel_tol=1e-9)
+
+
+def test_srs_predictor_sos_ordering_decay_idempotency_and_guards() -> None:
+    from pipeline.model.srs import SrsParams, SrsPredictor
+
+    srs = SrsPredictor(SrsParams(ridge_lambda=10.0, half_life_days=90.0, season_carry=0.5))
+
+    # Zero games -> all ratings 0.0, neutral site predicts 0.5.
+    assert srs.get_rating(147) == 0.0
+    assert math.isclose(srs.predict_game(147, 110, ctx={"neutral_site": True}), 0.5, rel_tol=1e-9)
+
+    # Team 147 dominates 110; team 110 dominates 119 -> rating(147) > rating(110) > rating(119).
+    games = [
+        _make_game(1, season=2024, date="2024-04-01", home_id=147, away_id=110, home_runs=7, away_runs=2),
+        _make_game(2, season=2024, date="2024-04-02", home_id=110, away_id=147, home_runs=1, away_runs=6),
+        _make_game(3, season=2024, date="2024-04-03", home_id=110, away_id=119, home_runs=8, away_runs=2),
+        _make_game(4, season=2024, date="2024-04-04", home_id=119, away_id=110, home_runs=1, away_runs=5),
+    ]
+    srs.fit(games)
+
+    assert srs.get_rating(147) > srs.get_rating(110) > srs.get_rating(119)
+    assert srs.predict_game(147, 119) > srs.predict_game(147, 110) > 0.5
+
+    # Neutral site symmetry.
+    p1 = srs.predict_game(147, 119, ctx={"neutral_site": True})
+    p2 = srs.predict_game(119, 147, ctx={"neutral_site": True})
+    assert math.isclose(p1 + p2, 1.0, rel_tol=1e-9)
+
+    # Offseason carry shrinks ratings smoothly toward 0.0.
+    r_before = srs.get_rating(147)
+    srs.partial_fit([], target_season=2025)
+    assert 0.0 < srs.get_rating(147) < r_before
+
+    # Idempotent partial_fit + lookahead guard.
+    r_after_carry = srs.get_rating(147)
+    srs.partial_fit([games[0]])
+    assert math.isclose(srs.get_rating(147), r_after_carry, rel_tol=1e-9)
+    with pytest.raises(ValueError, match="Lookahead leakage"):
+        srs.partial_fit([_make_game(99, season=2025, date="2025-04-01")], as_of_date="2025-04-01")
+
+
