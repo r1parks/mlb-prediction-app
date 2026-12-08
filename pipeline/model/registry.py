@@ -6,6 +6,8 @@ from collections.abc import Callable
 
 from pipeline.model.base import Predictor
 from pipeline.model.baselines import HomeFieldBaseline, WinRateLog5Baseline
+from pipeline.model.box_srs import BoxscoreSrsPredictor
+from pipeline.model.bullpen import BullpenFipPredictor
 from pipeline.model.elo import BasicEloPredictor, EloParams
 from pipeline.model.mov_elo import MovEloPredictor
 from pipeline.model.srs import SrsPredictor
@@ -26,7 +28,9 @@ MODEL_REGISTRY: dict[str, Callable[[], Predictor]] = {
     ),
     "elo-mov": MovEloPredictor,
     "srs": SrsPredictor,
+    "box-srs": BoxscoreSrsPredictor,
     "starter-fip": StarterPitcherPredictor,
+    "bullpen-fip": BullpenFipPredictor,
 }
 
 
