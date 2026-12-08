@@ -28,3 +28,7 @@ class MLBDataProvider(ABC):
     @abstractmethod
     def fetch_standings(self, date: str, season: int | None = None) -> dict[str, Any]:
         """Fetch raw MLB /standings payload for a date (validation reference only)."""
+
+    def fetch_boxscore(self, game_pk: int) -> dict[str, Any]:
+        """Fetch raw MLB /game/{game_pk}/boxscore payload for a completed game."""
+        raise NotImplementedError(f"{type(self).__name__} does not implement fetch_boxscore()")

@@ -44,6 +44,7 @@ class MLBStatsAPIClient(MLBDataProvider):
         self._client = client or httpx.Client(
             base_url=base_url,
             timeout=timeout,
+            limits=httpx.Limits(max_connections=20, max_keepalive_connections=20),
             headers={"Accept": "application/json", "User-Agent": "mlb-prediction-app/0.1"},
         )
         self._max_retries = max_retries
@@ -151,3 +152,7 @@ class MLBStatsAPIClient(MLBDataProvider):
             "/standings",
             params={"leagueId": "103,104", "season": resolved_season, "date": date},
         )
+
+    def fetch_boxscore(self, game_pk: int) -> dict[str, Any]:
+        """Call GET /game/{game_pk}/boxscore."""
+        return self._get_json(f"/game/{int(game_pk)}/boxscore", params={})

@@ -30,6 +30,11 @@ def archive_games_key(season: int) -> str:
     return f"archive/games_{season}.parquet"
 
 
+def archive_boxscores_key(season: int) -> str:
+    """Return the canonical storage key for a season's boxscore Parquet archive."""
+    return f"archive/boxscores_{season}.parquet"
+
+
 def snapshot_index_key() -> str:
     """Return the canonical storage key for the snapshot index."""
     return "snapshots/index.json"
