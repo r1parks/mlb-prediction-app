@@ -90,20 +90,22 @@ Confirm HTTP `200`, `content-type: application/json`, `cache-control: public, ma
 
 ---
 
-## 4. Deploy Static Frontend on Cloudflare Pages (`mlb.bobparks.info`)
+## 4. Deploy Static Frontend on Cloudflare Workers Static Assets (`mlb.bobparks.info`)
 
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → select `r1parks/mlb-prediction-app`.
-2. Build configuration:
-   - **Production branch:** `main`
-   - **Root directory (advanced):** `web`
+Cloudflare serves static SPAs directly via **Workers & Pages → + Create application** using [`web/wrangler.jsonc`](../web/wrangler.jsonc) (`assets.directory = "./dist"`, `not_found_handling = "single-page-application"`). Static asset requests are free and unlimited, and SPA fallback returns HTTP 200 for direct visits and refreshes on `/historical?date=2026-07-01`.
+
+1. Cloudflare Dashboard → **Workers & Pages** → **+ Create application** → **Import a repository** → select `r1parks/mlb-prediction-app`.
+2. Build & deploy configuration:
+   - **Project name:** `mlb-prediction-app` (matches `web/wrangler.jsonc`)
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. **Environment variables** (Production & Preview):
+   - **Deploy command:** `npx wrangler deploy`
+   - **Advanced settings → Path:** `web`
+3. **Build variables (Environment variables):**
    - `VITE_DATA_BASE_URL` = `https://mlb-data.bobparks.info`
    - `NODE_VERSION` = `22`
-4. Deploy. Because `web/dist/` intentionally omits `404.html`, Cloudflare Pages automatically enables SPA fallback (`/* -> /index.html`, HTTP 200) so direct visits and refreshes on `/historical?date=2026-07-01` return HTTP 200.
+4. Click **Deploy**.
 5. **Bind custom domain:**
-   - Pages project → **Custom domains** → **Set up a custom domain** → enter `mlb.bobparks.info` → **Activate domain** (Cloudflare automatically adds the proxied `CNAME` record in your `bobparks.info` zone).
+   - Open the deployed `mlb-prediction-app` project → **Settings** → **Domains & Routes** → **+ Add** → **Custom domain** → enter `mlb.bobparks.info` → **Add domain** (Cloudflare automatically adds the DNS record and provisions free SSL in your `bobparks.info` zone).
 
 ---
 
