@@ -54,16 +54,17 @@ def collect_seed_items(source_dir: Path) -> tuple[list[UploadItem], UploadItem |
 
     archive_dir = root / "archive"
     if archive_dir.is_dir():
-        for path in sorted(archive_dir.glob("games_*.parquet")):
-            if path.is_file():
-                pre_index.append(
-                    UploadItem(
-                        key=f"archive/{path.name}",
-                        path=path,
-                        content_type="application/octet-stream",
-                        cache_control=None,
+        for pattern in ("games_*.parquet", "boxscores_*.parquet"):
+            for path in sorted(archive_dir.glob(pattern)):
+                if path.is_file():
+                    pre_index.append(
+                        UploadItem(
+                            key=f"archive/{path.name}",
+                            path=path,
+                            content_type="application/octet-stream",
+                            cache_control=None,
+                        )
                     )
-                )
 
     snapshots_dir = root / "snapshots"
     index_item: UploadItem | None = None

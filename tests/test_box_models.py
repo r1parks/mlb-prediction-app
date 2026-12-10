@@ -197,3 +197,55 @@ def test_bullpen_fip_ordering_symmetry_decay_and_ensemble() -> None:
         ctx={"season": 2024, "date": "2024-04-06", "home_starter_id": 1001, "away_starter_id": 2001},
     )
     assert p_ens > 0.55
+
+
+def test_production_ensemble_v2_and_incremental_boxscore_sync(tmp_path) -> None:
+    from pipeline.ingest.base import MLBDataProvider
+    from pipeline.ingest.boxscores import sync_season_boxscores
+    from pipeline.model.production import get_production_predictor
+    from pipeline.model.registry import get_predictor_factory
+    from pipeline.storage import LocalStorage, archive_boxscores_key
+
+    prod = get_production_predictor()
+    assert prod.model_version == "ensemble-v2"
+    assert [name for name, _, _ in prod._members] == ["srs", "box-srs", "starter-fip", "bullpen-fip"]
+
+    reg_prod = get_predictor_factory("ensemble-v2")()
+    assert reg_prod.model_version == "ensemble-v2"
+
+    # Incremental sync_season_boxscores: fetches only missing game_pks on subsequent calls
+    class _StubBoxProvider(MLBDataProvider):
+        def __init__(self) -> None:
+            self.fetched_pks: list[int] = []
+
+        def fetch_teams(self, season: int) -> dict:
+            return {"teams": []}
+
+        def fetch_schedule(self, season: int, game_types=("R",)) -> dict:
+            return {"dates": []}
+
+        def fetch_standings(self, date: str, season: int | None = None) -> dict:
+            return {"records": []}
+
+        def fetch_boxscore(self, game_pk: int) -> dict:
+            self.fetched_pks.append(game_pk)
+            return {
+                "teams": {
+                    "home": {"teamStats": {"batting": {}, "pitching": {}, "fielding": {}}, "pitchers": [], "players": {}},
+                    "away": {"teamStats": {"batting": {}, "pitching": {}, "fielding": {}}, "pitchers": [], "players": {}},
+                }
+            }
+
+    storage = LocalStorage(tmp_path)
+    prov = _StubBoxProvider()
+    g1 = _make_game(101, date="2024-04-01")
+    g2 = _make_game(102, date="2024-04-02")
+
+    boxes1, n1 = sync_season_boxscores(2024, [g1], prov, storage, max_workers=1)
+    assert n1 == 1 and set(boxes1.keys()) == {101}
+    assert storage.exists(archive_boxscores_key(2024))
+
+    boxes2, n2 = sync_season_boxscores(2024, [g1, g2], prov, storage, max_workers=1)
+    assert n2 == 1 and set(boxes2.keys()) == {101, 102}
+    assert prov.fetched_pks == [101, 102]
+

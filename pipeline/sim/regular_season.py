@@ -149,7 +149,16 @@ def _compute_exact_projections(
 
     for game in partition.remaining_regular:
         assert game.home_team_id is not None and game.away_team_id is not None
-        p_home = predictor.predict_game(game.home_team_id, game.away_team_id)
+        ctx = {
+            "season": game.season,
+            "date": game.date,
+            "game_datetime": game.game_datetime,
+            "venue_id": game.venue_id,
+            "game_number": game.game_number,
+            "home_starter_id": game.home_starter_id,
+            "away_starter_id": game.away_starter_id,
+        }
+        p_home = predictor.predict_game(game.home_team_id, game.away_team_id, ctx=ctx)
         game_probs.append(p_home)
         exp_add[game.home_team_id] += p_home
         exp_add[game.away_team_id] += 1.0 - p_home

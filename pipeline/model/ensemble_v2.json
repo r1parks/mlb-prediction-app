@@ -1,0 +1,24 @@
+{
+  "model_version": "ensemble-v2",
+  "method": "logit",
+  "members": [
+    {
+      "name": "srs",
+      "weight": 0.396941
+    },
+    {
+      "name": "box-srs",
+      "weight": 0.36253
+    },
+    {
+      "name": "starter-fip",
+      "weight": 0.512417
+    },
+    {
+      "name": "bullpen-fip",
+      "weight": 0.145337
+    }
+  ],
+  "intercept": -0.052849,
+  "prob_epsilon": 1e-06
+}

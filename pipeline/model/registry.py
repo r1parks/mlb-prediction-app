@@ -13,6 +13,13 @@ from pipeline.model.mov_elo import MovEloPredictor
 from pipeline.model.srs import SrsPredictor
 from pipeline.model.starter import StarterPitcherPredictor
 
+
+def _build_ensemble_v2() -> Predictor:
+    from pipeline.model.production import get_production_predictor
+
+    return get_production_predictor()
+
+
 MODEL_REGISTRY: dict[str, Callable[[], Predictor]] = {
     "baseline-home": HomeFieldBaseline,
     "baseline-log5": WinRateLog5Baseline,
@@ -31,6 +38,7 @@ MODEL_REGISTRY: dict[str, Callable[[], Predictor]] = {
     "box-srs": BoxscoreSrsPredictor,
     "starter-fip": StarterPitcherPredictor,
     "bullpen-fip": BullpenFipPredictor,
+    "ensemble-v2": _build_ensemble_v2,
 }
 
 

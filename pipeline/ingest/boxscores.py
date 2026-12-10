@@ -447,6 +447,84 @@ def load_archived_boxscores(season: int, storage: Storage) -> dict[int, GameBoxs
     return {r.game_pk: r for r in rows}
 
 
+def sync_season_boxscores(
+    season: int,
+    games: Sequence[Any],
+    provider: MLBDataProvider,
+    storage: Storage,
+    *,
+    max_workers: int = 10,
+    force: bool = False,
+    persist: bool = True,
+    progress_fn: Callable[[int, int], None] | None = None,
+) -> tuple[dict[int, GameBoxscore], int]:
+    """Incrementally fetch and persist missing boxscores for completed games in `games`.
+
+    Loads any existing `archive/boxscores_{season}.parquet` from `storage`, fetches
+    only `status == "final"` games not already archived, merges them, and writes the
+    updated Parquet back to `storage` when `persist=True` and new games were fetched.
+
+    If `provider.fetch_boxscore` raises `NotImplementedError` (e.g. mock unit-test
+    providers), returns whatever is already cached in `storage` without error.
+
+    Returns `(boxscores_by_game_pk, newly_fetched_count)`.
+    """
+    final_pks = sorted({int(g.game_pk) for g in games if getattr(g, "status", None) == "final"})
+
+    key = archive_boxscores_key(season)
+    existing: dict[int, GameBoxscore] = {}
+    if not force and storage.exists(key):
+        existing = load_archived_boxscores(season, storage)
+
+    missing_pks = [pk for pk in final_pks if pk not in existing]
+    if not missing_pks:
+        return (existing, 0)
+
+    fetched: dict[int, GameBoxscore] = {}
+    total_missing = len(missing_pks)
+
+    def _fetch_and_norm(pk: int) -> GameBoxscore:
+        raw = provider.fetch_boxscore(pk)
+        return normalize_boxscore(pk, season, raw)
+
+    try:
+        workers = max(1, max_workers)
+        if workers == 1 or total_missing == 1:
+            for idx, pk in enumerate(missing_pks, start=1):
+                row = _fetch_and_norm(pk)
+                fetched[row.game_pk] = row
+                if progress_fn is not None:
+                    progress_fn(idx, total_missing)
+        else:
+            # Probe first game before spinning up worker pool so NotImplementedError fails fast.
+            first_row = _fetch_and_norm(missing_pks[0])
+            fetched[first_row.game_pk] = first_row
+            if progress_fn is not None:
+                progress_fn(1, total_missing)
+
+            remaining = missing_pks[1:]
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futs = [pool.submit(_fetch_and_norm, pk) for pk in remaining]
+                completed = 1
+                for fut in as_completed(futs):
+                    row = fut.result()
+                    fetched[row.game_pk] = row
+                    completed += 1
+                    if progress_fn is not None:
+                        progress_fn(completed, total_missing)
+    except NotImplementedError:
+        return (existing, 0)
+
+    merged = {**existing, **fetched}
+    if persist and (fetched or force):
+        storage.write_bytes(
+            key,
+            boxscores_to_parquet_bytes(list(merged.values())),
+            content_type="application/octet-stream",
+        )
+    return (merged, len(fetched))
+
+
 def archive_season_boxscores(
     season: int,
     provider: MLBDataProvider,
@@ -464,49 +542,17 @@ def archive_season_boxscores(
     Returns `(fetched_count, total_count)`.
     """
     games = load_archived_season(season, storage)
-    final_pks = sorted({g.game_pk for g in games if g.status == "final"})
-
-    key = archive_boxscores_key(season)
-    existing: dict[int, GameBoxscore] = {}
-    if not force and storage.exists(key):
-        existing = load_archived_boxscores(season, storage)
-
-    missing_pks = [pk for pk in final_pks if pk not in existing]
-    if not missing_pks:
-        return (0, len(existing))
-
-    fetched: dict[int, GameBoxscore] = {}
-    total_missing = len(missing_pks)
-
-    def _fetch_and_norm(pk: int) -> GameBoxscore:
-        raw = provider.fetch_boxscore(pk)
-        return normalize_boxscore(pk, season, raw)
-
-    workers = max(1, max_workers)
-    if workers == 1 or total_missing == 1:
-        for idx, pk in enumerate(missing_pks, start=1):
-            row = _fetch_and_norm(pk)
-            fetched[row.game_pk] = row
-            if progress_fn is not None:
-                progress_fn(idx, total_missing)
-    else:
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futs = [pool.submit(_fetch_and_norm, pk) for pk in missing_pks]
-            completed = 0
-            for fut in as_completed(futs):
-                row = fut.result()
-                fetched[row.game_pk] = row
-                completed += 1
-                if progress_fn is not None:
-                    progress_fn(completed, total_missing)
-
-    merged = {**existing, **fetched}
-    storage.write_bytes(
-        key,
-        boxscores_to_parquet_bytes(list(merged.values())),
-        content_type="application/octet-stream",
+    merged, fetched_count = sync_season_boxscores(
+        season,
+        games,
+        provider,
+        storage,
+        max_workers=max_workers,
+        force=force,
+        persist=True,
+        progress_fn=progress_fn,
     )
-    return (len(fetched), len(merged))
+    return (fetched_count, len(merged))
 
 
 def main(

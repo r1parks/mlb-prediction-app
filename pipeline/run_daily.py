@@ -33,6 +33,11 @@ from pipeline.export.writer import (
 )
 from pipeline.games import EASTERN_TZ
 from pipeline.ingest.base import MLBDataProvider
+from pipeline.ingest.boxscores import (
+    GameBoxscore,
+    load_archived_boxscores,
+    sync_season_boxscores,
+)
 from pipeline.ingest.mlb_api import MLBStatsAPIClient
 from pipeline.ingest.normalize import (
     Game,
@@ -44,7 +49,8 @@ from pipeline.ingest.normalize import (
     normalize_teams,
 )
 from pipeline.model.base import IncrementalPredictor, Predictor
-from pipeline.model.elo import BasicEloPredictor
+from pipeline.model.production import get_production_predictor
+from pipeline.model.registry import get_predictor_factory, list_registered_models
 from pipeline.sim.regular_season import DEFAULT_N_SIMS, simulate_season
 from pipeline.state import (
     GamePartition,
@@ -58,7 +64,13 @@ from pipeline.state import (
     partition_games_as_of,
     select_active_season,
 )
-from pipeline.storage import LocalStorage, R2Storage, Storage, archive_games_key
+from pipeline.storage import (
+    LocalStorage,
+    R2Storage,
+    Storage,
+    archive_boxscores_key,
+    archive_games_key,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -123,6 +135,41 @@ def _load_burn_in_games(
     return games
 
 
+def _load_burn_in_boxscores(
+    target_season: int,
+    storage: Storage,
+    *,
+    burn_in_years: int = BURN_IN_YEARS,
+) -> dict[int, GameBoxscore]:
+    expected_years = list(range(target_season - burn_in_years, target_season))
+    boxscores: dict[int, GameBoxscore] = {}
+    loaded_years: list[int] = []
+    missing_years: list[int] = []
+
+    for year in expected_years:
+        if not storage.exists(archive_boxscores_key(year)):
+            missing_years.append(year)
+            continue
+        boxscores.update(load_archived_boxscores(year, storage))
+        loaded_years.append(year)
+
+    logger.info(
+        "Loaded burn-in boxscores for season %d: %s (%d games)",
+        target_season,
+        loaded_years,
+        len(boxscores),
+    )
+    if missing_years:
+        logger.warning(
+            "Burn-in boxscores missing for %d/%d season(s) %s (loaded %s).",
+            len(missing_years),
+            burn_in_years,
+            missing_years,
+            loaded_years,
+        )
+    return boxscores
+
+
 def _fetch_normalized_season(
     season: int,
     provider: MLBDataProvider,
@@ -182,20 +229,26 @@ def _resolve_active_season_data(
 def _ensure_complete_archive(
     season: int,
     season_games: list[Game],
+    provider: MLBDataProvider,
     storage: Storage,
 ) -> None:
-    """Write or refresh `archive/games_{season}.parquet` when missing or incomplete."""
+    """Write or refresh `archive/{games,boxscores}_{season}.parquet` when missing or incomplete."""
     archive_key = archive_games_key(season)
+    needs_games_write = True
     if storage.exists(archive_key):
         existing_games = load_archived_season(season, storage)
         if is_season_archive_complete(existing_games):
-            return
-        logger.warning("Refreshing incomplete archive %s with finalized %d season.", archive_key, season)
-    storage.write_bytes(
-        archive_key,
-        games_to_parquet_bytes(season_games),
-        content_type="application/octet-stream",
-    )
+            needs_games_write = False
+        else:
+            logger.warning("Refreshing incomplete archive %s with finalized %d season.", archive_key, season)
+    if needs_games_write:
+        storage.write_bytes(
+            archive_key,
+            games_to_parquet_bytes(season_games),
+            content_type="application/octet-stream",
+        )
+    # Also ensure boxscores for all final games are archived (incremental / no-op if complete).
+    sync_season_boxscores(season, season_games, provider, storage)
 
 
 def _compute_and_publish_date(
@@ -228,7 +281,19 @@ def _compute_and_publish_date(
         valid_team_ids=teams_by_id.keys(),
     )
     home_win_probs = {
-        g.game_pk: predictor.predict_game(g.home_team_id, g.away_team_id)  # type: ignore[arg-type]
+        g.game_pk: predictor.predict_game(
+            g.home_team_id,  # type: ignore[arg-type]
+            g.away_team_id,  # type: ignore[arg-type]
+            ctx={
+                "season": g.season,
+                "date": g.date,
+                "game_datetime": g.game_datetime,
+                "venue_id": g.venue_id,
+                "game_number": g.game_number,
+                "home_starter_id": g.home_starter_id,
+                "away_starter_id": g.away_starter_id,
+            },
+        )
         for g in upcoming
     }
 
@@ -272,7 +337,7 @@ def run_single_date(
     as_of_date: str,
     provider: MLBDataProvider,
     storage: Storage,
-    predictor_factory: Callable[[], Predictor] = BasicEloPredictor,
+    predictor_factory: Callable[[], Predictor] = get_production_predictor,
     snapshot_origin: SnapshotOrigin = "live",
     n_sims: int = DEFAULT_N_SIMS,
     seed: int = 42,
@@ -294,7 +359,7 @@ def run_single_date(
 
     # Auto-archive ONLY once the World Series has actually been decided (never in pre-season offseason).
     if season_phase == "offseason" and is_world_series_decided(partition.completed_postseason):
-        _ensure_complete_archive(active_season, season_games, storage)
+        _ensure_complete_archive(active_season, season_games, provider, storage)
         if not force:
             skip, existing_date = should_skip_offseason_publish(
                 storage,
@@ -315,6 +380,25 @@ def run_single_date(
                 )
 
     burn_in_games = _load_burn_in_games(active_season, storage)
+    if hasattr(predictor, "set_boxscores"):
+        all_boxscores = _load_burn_in_boxscores(active_season, storage)
+        season_boxscores, newly_fetched = sync_season_boxscores(
+            active_season,
+            partition.completed_regular,
+            provider,
+            storage,
+            max_workers=12,
+        )
+        if newly_fetched > 0:
+            logger.info(
+                "Synced %d new boxscore(s) for season %d (%d total archived).",
+                newly_fetched,
+                active_season,
+                len(season_boxscores),
+            )
+        all_boxscores.update(season_boxscores)
+        predictor.set_boxscores(all_boxscores)  # type: ignore[attr-defined]
+
     predictor.fit(
         burn_in_games + list(partition.completed_regular),
         prior={
@@ -356,7 +440,7 @@ def run_backfill_season(
     season: int,
     provider: MLBDataProvider,
     storage: Storage,
-    predictor_factory: Callable[[], Predictor] = BasicEloPredictor,
+    predictor_factory: Callable[[], Predictor] = get_production_predictor,
     start_date: str | None = None,
     end_date: str | None = None,
     n_sims: int = DEFAULT_N_SIMS,
@@ -393,6 +477,17 @@ def run_backfill_season(
         cur += timedelta(days=1)
 
     predictor = predictor_factory()
+    if hasattr(predictor, "set_boxscores"):
+        all_boxscores = _load_burn_in_boxscores(season, storage)
+        if storage.exists(archive_boxscores_key(season)):
+            all_boxscores.update(load_archived_boxscores(season, storage))
+        else:
+            logger.warning(
+                "Missing %s in storage during backfill; boxscore-based models will degrade to priors.",
+                archive_boxscores_key(season),
+            )
+        predictor.set_boxscores(all_boxscores)  # type: ignore[attr-defined]
+
     is_incremental = isinstance(predictor, IncrementalPredictor)
     if is_incremental:
         predictor.fit(
@@ -473,7 +568,7 @@ def main(
     *,
     provider: MLBDataProvider | None = None,
     storage: Storage | None = None,
-    predictor_factory: Callable[[], Predictor] = BasicEloPredictor,
+    predictor_factory: Callable[[], Predictor] = get_production_predictor,
 ) -> int:
     parser = argparse.ArgumentParser(description="MLB Prediction Web App pipeline CLI.")
     parser.add_argument(
@@ -481,7 +576,7 @@ def main(
         type=int,
         nargs="+",
         metavar="YYYY",
-        help="Archive one or more completed MLB seasons (R + F,D,L,W) into archive/games_{YYYY}.parquet.",
+        help="Archive one or more completed MLB seasons (games + boxscores Parquet).",
     )
     parser.add_argument(
         "--as-of",
@@ -523,6 +618,12 @@ def main(
         help="snapshot_origin value for single-date --as-of runs (default: live).",
     )
     parser.add_argument(
+        "--model",
+        choices=tuple(list_registered_models()),
+        default=None,
+        help="Optional registered model name override (default: production ensemble-v2).",
+    )
+    parser.add_argument(
         "--n-sims",
         type=int,
         default=DEFAULT_N_SIMS,
@@ -558,6 +659,9 @@ def main(
     if args.backfill and args.archive_season:
         parser.error("Cannot combine --backfill and --archive-season in one invocation.")
 
+    active_predictor_factory = (
+        get_predictor_factory(args.model) if args.model is not None else predictor_factory
+    )
     active_storage = (
         storage
         if storage is not None
@@ -587,7 +691,29 @@ def main(
                 print(
                     f"Archived {season} -> {dest}: "
                     f"{len(games)} games (types={dict(sorted(counts_by_type.items()))}, "
-                    f"statuses={dict(sorted(counts_by_status.items()))})"
+                    f"statuses={dict(sorted(counts_by_status.items()))})",
+                    flush=True,
+                )
+
+                def _box_progress(done: int, total: int, yr: int = season) -> None:
+                    if done == total or done % 500 == 0:
+                        print(f"  [{yr} boxscores] {done}/{total} fetched", flush=True)
+
+                merged_boxes, fetched_boxes = sync_season_boxscores(
+                    season,
+                    games,
+                    active_provider,
+                    active_storage,
+                    max_workers=12,
+                    force=args.force,
+                    progress_fn=_box_progress,
+                )
+                box_key = archive_boxscores_key(season)
+                box_dest = str(args.storage_dir / box_key) if isinstance(active_storage, LocalStorage) else box_key
+                print(
+                    f"Archived {season} boxscores -> {box_dest}: "
+                    f"{len(merged_boxes)} total ({fetched_boxes} newly fetched)",
+                    flush=True,
                 )
             return 0
 
@@ -600,7 +726,7 @@ def main(
                 season=args.season,
                 provider=active_provider,
                 storage=active_storage,
-                predictor_factory=predictor_factory,
+                predictor_factory=active_predictor_factory,
                 start_date=args.start_date,
                 end_date=args.end_date,
                 n_sims=args.n_sims,
@@ -622,7 +748,7 @@ def main(
             as_of_date=as_of,
             provider=active_provider,
             storage=active_storage,
-            predictor_factory=predictor_factory,
+            predictor_factory=active_predictor_factory,
             snapshot_origin=args.origin,
             n_sims=args.n_sims,
             seed=args.seed,

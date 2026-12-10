@@ -44,6 +44,11 @@ on:
         type: boolean
         required: false
         default: false
+      model:
+        description: "Optional registered model name override (blank = production default ensemble-v2)"
+        type: string
+        required: false
+        default: ""
 
 # Serialize scheduled runs and manual backfills so snapshots/index.json never races.
 concurrency:
@@ -88,6 +93,7 @@ jobs:
           INPUT_END_DATE: ${{ github.event.inputs.end_date }}
           INPUT_N_SIMS: ${{ github.event.inputs.n_sims }}
           INPUT_FORCE: ${{ github.event.inputs.force }}
+          INPUT_MODEL: ${{ github.event.inputs.model }}
         run: |
           set -euo pipefail
 
@@ -135,6 +141,10 @@ jobs:
               exit 1
               ;;
           esac
+
+          if [[ -n "${INPUT_MODEL:-}" ]]; then
+            ARGS+=(--model "$INPUT_MODEL")
+          fi
 
           if [[ "$INPUT_FORCE" == "true" ]]; then
             ARGS+=(--force)
