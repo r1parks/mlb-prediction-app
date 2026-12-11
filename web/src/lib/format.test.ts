@@ -5,7 +5,20 @@ import {
   filterGamesWithinDays,
   findNearestDate,
   getDoubleheaderLabels,
+  getTeamNickname,
 } from "./format";
+
+describe("getTeamNickname", () => {
+  it("extracts concise MLB nicknames including multi-word and single-word club names", () => {
+    expect(getTeamNickname("Los Angeles Dodgers")).toBe("Dodgers");
+    expect(getTeamNickname("New York Yankees")).toBe("Yankees");
+    expect(getTeamNickname("Boston Red Sox")).toBe("Red Sox");
+    expect(getTeamNickname("Chicago White Sox")).toBe("White Sox");
+    expect(getTeamNickname("Toronto Blue Jays")).toBe("Blue Jays");
+    expect(getTeamNickname("Athletics")).toBe("Athletics");
+    expect(getTeamNickname("Arizona Diamondbacks")).toBe("Diamondbacks");
+  });
+});
 
 function makeGame(overrides: Partial<ScheduledGame>): ScheduledGame {
   return {

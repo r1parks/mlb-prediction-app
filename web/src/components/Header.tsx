@@ -158,6 +158,11 @@ export function Header({
                   min={minDate}
                   max={maxDate}
                   aria-label="Select snapshot date"
+                  title={
+                    minDate && maxDate
+                      ? `Available dates: ${minDate} to ${maxDate}`
+                      : undefined
+                  }
                   onChange={(e) => handleDateChange(e.target.value)}
                   onBlur={() => commitDraftDate(draftDate)}
                   onKeyDown={(e) => {

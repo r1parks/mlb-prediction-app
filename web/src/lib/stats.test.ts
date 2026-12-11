@@ -61,10 +61,20 @@ describe("computeMatchupHighlight", () => {
       winner: "tie",
       intensity: 0,
     });
+
+    // Trivial gaps below 5% of fullScale stay neutral (e.g. Runs/G 3.99 vs 4.01, Errors/G 0.65 vs 0.64)
+    expect(computeMatchupHighlight(3.99, 4.01, "higher", 1.5, 2)).toEqual({
+      winner: "tie",
+      intensity: 0,
+    });
+    expect(computeMatchupHighlight(0.65, 0.64, "lower", 0.35, 2)).toEqual({
+      winner: "tie",
+      intensity: 0,
+    });
   });
 
   it("scales alpha smoothly with diff magnitude and clamps at fullScale", () => {
-    const small = computeMatchupHighlight(4.55, 4.5, "higher", 1.5, 2);
+    const small = computeMatchupHighlight(4.65, 4.5, "higher", 1.5, 2);
     const medium = computeMatchupHighlight(5.2, 4.5, "higher", 1.5, 2);
     const huge = computeMatchupHighlight(8.0, 4.5, "higher", 1.5, 2);
     const evenHuger = computeMatchupHighlight(12.0, 4.5, "higher", 1.5, 2);

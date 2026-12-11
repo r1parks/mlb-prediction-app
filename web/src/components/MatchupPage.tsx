@@ -3,6 +3,7 @@ import {
   formatIsoDateLong,
   formatLocalStartTime,
   formatPercent,
+  getTeamNickname,
 } from "../lib/format";
 import { StatTables } from "./StatTables";
 
@@ -11,8 +12,9 @@ interface MatchupPageProps {
   awayTeam: TeamStanding;
   homeTeam: TeamStanding;
   dhLabel?: "G1" | "G2";
-  homeUrl: string;
-  onGoHome: () => void;
+  backLabel: string;
+  backUrl: string;
+  onGoBack: () => void;
   buildTeamUrl: (abbr: string) => string;
   onSelectTeam: (abbr: string) => void;
 }
@@ -22,8 +24,9 @@ export function MatchupPage({
   awayTeam,
   homeTeam,
   dhLabel,
-  homeUrl,
-  onGoHome,
+  backLabel,
+  backUrl,
+  onGoBack,
   buildTeamUrl,
   onSelectTeam,
 }: MatchupPageProps) {
@@ -33,6 +36,8 @@ export function MatchupPage({
   const homeFav = homeProb >= 0.5;
   const awayWidth = Math.max(2, Math.min(98, awayProb * 100));
   const homeWidth = 100 - awayWidth;
+  const awayNickname = getTeamNickname(awayTeam.name);
+  const homeNickname = getTeamNickname(homeTeam.name);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -50,12 +55,12 @@ export function MatchupPage({
     >
       <nav className="breadcrumb-nav" aria-label="Breadcrumb">
         <a
-          id="matchup-back-to-standings"
-          href={homeUrl}
+          id="matchup-back-link"
+          href={backUrl}
           className="back-link"
-          onClick={(e) => handleLinkClick(e, onGoHome)}
+          onClick={(e) => handleLinkClick(e, onGoBack)}
         >
-          ← Back to Standings
+          ← {backLabel}
         </a>
       </nav>
 
@@ -82,7 +87,17 @@ export function MatchupPage({
               onClick={(e) => handleLinkClick(e, () => onSelectTeam(awayTeam.abbr))}
             >
               <span className="matchup-team-abbr">{awayTeam.abbr}</span>
-              <span className="matchup-team-name">{awayTeam.name}</span>
+              <span className="matchup-team-name-row">
+                <span className="matchup-team-name matchup-team-name--full">
+                  {awayTeam.name}
+                </span>
+                <span className="matchup-team-name matchup-team-name--short">
+                  {awayNickname}
+                </span>
+                <span className="matchup-team-chevron" aria-hidden="true">
+                  ›
+                </span>
+              </span>
             </a>
             <span className="matchup-team-record tabular">
               {awayTeam.wins}–{awayTeam.losses} · {awayTeam.division}
@@ -107,7 +122,17 @@ export function MatchupPage({
               onClick={(e) => handleLinkClick(e, () => onSelectTeam(homeTeam.abbr))}
             >
               <span className="matchup-team-abbr">{homeTeam.abbr}</span>
-              <span className="matchup-team-name">{homeTeam.name}</span>
+              <span className="matchup-team-name-row">
+                <span className="matchup-team-name matchup-team-name--full">
+                  {homeTeam.name}
+                </span>
+                <span className="matchup-team-name matchup-team-name--short">
+                  {homeNickname}
+                </span>
+                <span className="matchup-team-chevron" aria-hidden="true">
+                  ›
+                </span>
+              </span>
             </a>
             <span className="matchup-team-record tabular">
               {homeTeam.wins}–{homeTeam.losses} · {homeTeam.division}

@@ -212,10 +212,13 @@ function roundToDecimals(value: number, decimals: number): number {
   return Math.round(value * factor) / factor;
 }
 
+/** Minimum fraction of `fullScale` required before applying green highlight shading. */
+export const MIN_HIGHLIGHT_RATIO = 0.05;
+
 /**
  * Compute continuous green-gradient cell highlighting for the better stat in a matchup row.
- * Close stats get a subtle pale green; larger edges scale smoothly to a brighter green.
- * Ties (including ties at displayed precision) and missing/preseason ("—") values stay neutral.
+ * Trivial gaps (<5% of fullScale), ties at displayed precision, and missing/preseason ("—")
+ * values stay neutral; meaningful edges scale smoothly from pale green to vibrant green.
  */
 export function computeMatchupHighlight(
   awayVal: number | null,
@@ -243,8 +246,16 @@ export function computeMatchupHighlight(
     return { winner: "tie", intensity: 0 };
   }
 
+  const ratio = diff / fullScale;
+  if (ratio < MIN_HIGHLIGHT_RATIO) {
+    return { winner: "tie", intensity: 0 };
+  }
+
   const awayWins = direction === "higher" ? awayCmp > homeCmp : awayCmp < homeCmp;
-  const rawIntensity = Math.min(1, diff / fullScale);
+  const rawIntensity = Math.min(
+    1,
+    (ratio - MIN_HIGHLIGHT_RATIO) / (1 - MIN_HIGHLIGHT_RATIO)
+  );
   // Smooth perceptual ramp from pale green (0.08 alpha) to vibrant green (0.50 alpha)
   const alpha = 0.08 + 0.42 * Math.pow(rawIntensity, 0.85);
   const style: CSSProperties = {

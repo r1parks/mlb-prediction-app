@@ -76,6 +76,10 @@ function LoadingSkeleton() {
 export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseCurrentRoute());
   const [activeTab, setActiveTab] = useState<ActiveTab>("standings");
+  const [matchupOrigin, setMatchupOrigin] = useState<
+    | { kind: "team"; abbr: string; label: string }
+    | { kind: "home"; tab: ActiveTab }
+  >({ kind: "home", tab: "standings" });
   const [retryCount, setRetryCount] = useState(0);
   const [fallbackNotice, setFallbackNotice] = useState<{
     requestedDate: IsoDate;
@@ -251,9 +255,19 @@ export function App() {
   const navigateGame = useCallback(
     (gamePk: number) => {
       setFallbackNotice(null);
+      if (route.kind === "team") {
+        const originTeam = standings ? findTeamByAbbr(standings.teams, route.abbr) : null;
+        setMatchupOrigin({
+          kind: "team",
+          abbr: originTeam?.abbr ?? route.abbr,
+          label: originTeam ? `${originTeam.abbr} (${originTeam.name})` : route.abbr,
+        });
+      } else {
+        setMatchupOrigin({ kind: "home", tab: activeTab });
+      }
       pushRoute({ kind: "game", gamePk, requestedDate: pinnedDate }, true);
     },
-    [pushRoute, pinnedDate]
+    [route, standings, activeTab, pushRoute, pinnedDate]
   );
 
   const navigateDate = useCallback(
@@ -424,14 +438,34 @@ export function App() {
         );
       }
 
+      const backLabel =
+        matchupOrigin.kind === "team"
+          ? `Back to ${matchupOrigin.abbr}`
+          : matchupOrigin.tab === "games"
+            ? "Back to Upcoming Games"
+            : "Back to Standings";
+      const backUrl =
+        matchupOrigin.kind === "team"
+          ? buildTeamUrl(matchupOrigin.abbr)
+          : buildHomeUrl();
+      const handleGoBack = () => {
+        if (matchupOrigin.kind === "team") {
+          navigateTeam(matchupOrigin.abbr);
+        } else {
+          setActiveTab(matchupOrigin.tab);
+          navigateHome();
+        }
+      };
+
       return (
         <MatchupPage
           game={activeGame}
           awayTeam={awayTeam}
           homeTeam={homeTeam}
           dhLabel={dhLabelsAll.get(activeGame.game_pk)}
-          homeUrl={buildHomeUrl()}
-          onGoHome={navigateHome}
+          backLabel={backLabel}
+          backUrl={backUrl}
+          onGoBack={handleGoBack}
           buildTeamUrl={buildTeamUrl}
           onSelectTeam={navigateTeam}
         />
@@ -483,7 +517,6 @@ export function App() {
               selectedDate={resolvedTarget.effectiveDate}
               fallbackFromDate={activeFallbackFromDate}
               snapshotOrigin={standings?.snapshot_origin ?? null}
-              onReturnLive={navigateReturnLatest}
             />
           )}
 

@@ -51,32 +51,45 @@ export function StatTables(props: StatTablesProps) {
   const { awayTeam, homeTeam } = props;
   return (
     <div className="stat-tables-stack">
+      <div className="matchup-legend-bar" aria-label="Stat comparison color key">
+        <span className="matchup-legend-swatches" aria-hidden="true">
+          <span
+            className="matchup-legend-swatch"
+            style={{ backgroundColor: "rgba(34, 197, 94, 0.14)" }}
+          />
+          <span
+            className="matchup-legend-swatch"
+            style={{ backgroundColor: "rgba(34, 197, 94, 0.30)" }}
+          />
+          <span
+            className="matchup-legend-swatch"
+            style={{ backgroundColor: "rgba(34, 197, 94, 0.48)" }}
+          />
+        </span>
+        <span>Brighter green = bigger edge (close ties stay neutral)</span>
+      </div>
+
       {SHARED_STAT_GROUPS.map((group) => (
         <section
           key={group.id}
           className="stat-group-card"
           aria-labelledby={`matchup-group-${group.id}`}
         >
-          <div className="stat-group-header">
-            <h2 id={`matchup-group-${group.id}`} className="stat-group-title">
-              {group.title}
-            </h2>
-            <span className="stat-group-legend">
-              Brighter green = bigger edge
-            </span>
-          </div>
+          <h2 id={`matchup-group-${group.id}`} className="stat-group-title">
+            {group.title}
+          </h2>
           <table className="stat-table stat-table--matchup">
             <thead>
               <tr>
                 <th scope="col" className="matchup-col-team matchup-col-team--away">
-                  {awayTeam.abbr}
+                  <span className="matchup-col-abbr">{awayTeam.abbr}</span>
                   <span className="matchup-col-role">Away</span>
                 </th>
                 <th scope="col" className="matchup-col-metric">
                   Stat
                 </th>
                 <th scope="col" className="matchup-col-team matchup-col-team--home">
-                  {homeTeam.abbr}
+                  <span className="matchup-col-abbr">{homeTeam.abbr}</span>
                   <span className="matchup-col-role">Home</span>
                 </th>
               </tr>

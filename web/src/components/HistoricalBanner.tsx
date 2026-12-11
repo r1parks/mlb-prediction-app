@@ -1,18 +1,16 @@
 import type { IsoDate, SnapshotOrigin } from "../types";
-import { formatIsoDateLong } from "../lib/format";
+import { formatIsoDateLong, formatIsoDateShort } from "../lib/format";
 
 interface HistoricalBannerProps {
   selectedDate: IsoDate;
   fallbackFromDate: IsoDate | null;
   snapshotOrigin: SnapshotOrigin | null;
-  onReturnLive: () => void;
 }
 
 export function HistoricalBanner({
   selectedDate,
   fallbackFromDate,
   snapshotOrigin,
-  onReturnLive,
 }: HistoricalBannerProps) {
   return (
     <section
@@ -23,10 +21,15 @@ export function HistoricalBanner({
       <div className="historical-info">
         <div className="historical-title-row">
           <span className="historical-heading">
-            Viewing Snapshot — {formatIsoDateLong(selectedDate)}
+            <span className="historical-date--full">
+              Viewing Snapshot — {formatIsoDateLong(selectedDate)}
+            </span>
+            <span className="historical-date--short">
+              Viewing {formatIsoDateShort(selectedDate)}
+            </span>
           </span>
           {snapshotOrigin === "live" && (
-            <span className="origin-badge origin-badge--live">Live Snapshot</span>
+            <span className="origin-badge origin-badge--live">Live</span>
           )}
           {snapshotOrigin === "backfill" && (
             <span className="origin-badge origin-badge--backfill">Backfill</span>
@@ -35,17 +38,6 @@ export function HistoricalBanner({
         <p className="historical-note">
           All standings, team stats, and matchups stay pinned to this date until you change it in the header.
         </p>
-      </div>
-
-      <div className="historical-controls">
-        <button
-          id="historical-return-live"
-          type="button"
-          className="secondary-btn"
-          onClick={onReturnLive}
-        >
-          Back to Latest
-        </button>
       </div>
 
       {fallbackFromDate && (

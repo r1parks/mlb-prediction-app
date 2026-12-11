@@ -5,8 +5,8 @@
   --bg-hover: #f9f8f4;
 
   --ink-primary: #14213d;
-  --ink-secondary: #4e5d73;
-  --ink-muted: #728095;
+  --ink-secondary: #435166;
+  --ink-muted: #596579;
 
   --border-hairline: #e2dfd7;
   --border-strong: #cbc6ba;
@@ -266,6 +266,10 @@ select {
   color: var(--ink-primary);
 }
 
+.historical-date--short {
+  display: none;
+}
+
 .origin-badge {
   display: inline-block;
   padding: 2px 8px;
@@ -282,8 +286,8 @@ select {
 }
 
 .origin-badge--backfill {
-  background-color: #faebd0;
-  color: #7d4a0c;
+  background-color: #f7e3bd;
+  color: #613606;
 }
 
 .historical-note {
@@ -413,11 +417,28 @@ select {
 
 /* Standings Table */
 .table-card {
+  position: relative;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
+}
+
+.table-card--scroll-right::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(
+    to left,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0) 100%
+  );
 }
 
 .table-scroll {
@@ -484,6 +505,16 @@ select {
   opacity: 0.85;
 }
 
+.sort-arrow--idle {
+  font-size: 11px;
+  opacity: 0.38;
+  transition: opacity 120ms ease;
+}
+
+.sort-btn:hover .sort-arrow--idle {
+  opacity: 0.85;
+}
+
 .standings-table tbody tr {
   border-bottom: 1px solid var(--border-hairline);
   transition: background-color 100ms ease;
@@ -537,6 +568,10 @@ select {
 .club-name {
   font-weight: 600;
   color: var(--ink-primary);
+}
+
+.club-name--short {
+  display: none;
 }
 
 .club-div {
@@ -1163,7 +1198,7 @@ select {
   display: inline-flex;
   flex-direction: column;
   gap: 2px;
-  color: var(--ink-primary);
+  color: var(--accent-navy);
   text-decoration: none;
 }
 
@@ -1177,19 +1212,46 @@ select {
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
+  color: var(--accent-navy);
+}
+
+.matchup-team-name-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 .matchup-team-name {
   font-size: 14px;
   font-weight: 500;
-  color: var(--ink-secondary);
+  color: var(--accent-navy);
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 53, 87, 0.35);
+  text-underline-offset: 3px;
+}
+
+.matchup-team-name--short {
+  display: none;
+}
+
+.matchup-team-chevron {
+  font-size: 16px;
+  line-height: 1;
+  color: var(--accent-navy);
+  opacity: 0.72;
+  transition: transform 120ms ease, opacity 120ms ease;
 }
 
 .matchup-team-link:hover .matchup-team-abbr,
 .matchup-team-link:hover .matchup-team-name {
-  color: var(--accent-navy);
   text-decoration: underline;
+  text-decoration-color: var(--accent-navy);
   text-underline-offset: 3px;
+}
+
+.matchup-team-link:hover .matchup-team-chevron {
+  transform: translateX(2px);
+  opacity: 1;
 }
 
 .matchup-team-record {
@@ -1219,11 +1281,44 @@ select {
   height: 10px;
 }
 
+/* Compact 2-column Team Schedule Grid */
+.games-grid--team {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.game-date-inline {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
 /* Shared Stat Tables (Single & Matchup) */
 .stat-tables-stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.matchup-legend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  margin-bottom: -6px;
+}
+
+.matchup-legend-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.matchup-legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  border: 1px solid rgba(20, 61, 36, 0.16);
 }
 
 .stat-group-card {
@@ -1232,17 +1327,6 @@ select {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-}
-
-.stat-group-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 18px;
-  background-color: #faf9f5;
-  border-bottom: 1px solid var(--border-hairline);
 }
 
 .stat-group-title {
@@ -1257,11 +1341,6 @@ select {
   padding: 12px 18px;
   background-color: #faf9f5;
   border-bottom: 1px solid var(--border-hairline);
-}
-
-.stat-group-legend {
-  font-size: 11.5px;
-  color: var(--ink-muted);
 }
 
 .stat-table {
@@ -1352,23 +1431,89 @@ select {
     padding: 0 14px;
   }
 
+  .main-content {
+    padding: 14px 0 36px;
+  }
+
   .header-top {
-    padding: 16px 0 12px;
-    gap: 10px;
+    padding: 12px 0 10px;
+    gap: 8px;
   }
 
   .header-right {
     align-items: flex-start;
     width: 100%;
+    gap: 6px;
   }
 
   .site-title {
-    font-size: 23px;
+    font-size: 22px;
+  }
+
+  /* 40px touch targets on mobile */
+  .header-date-picker {
+    padding: 2px;
+  }
+
+  .header-date-step {
+    min-width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .header-date-input {
+    height: 40px;
+    font-size: 14px;
+    padding: 4px 8px;
+  }
+
+  .header-latest-btn {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .filter-pill {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .back-link {
+    min-height: 40px;
+    padding: 8px 0;
+  }
+
+  .secondary-btn {
+    min-height: 40px;
+    padding: 8px 14px;
   }
 
   .nav-tab {
     padding: 10px 12px;
     font-size: 13.5px;
+  }
+
+  /* Collapse historical banner into a slim single-line strip on mobile */
+  .banner--historical {
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .historical-heading {
+    font-size: 14px;
+  }
+
+  .historical-date--full {
+    display: none;
+  }
+
+  .historical-date--short {
+    display: inline;
+  }
+
+  .historical-note {
+    display: none;
   }
 
   .standings-table thead th.col-club,
@@ -1378,6 +1523,7 @@ select {
     z-index: 2;
     background-color: var(--bg-surface);
     box-shadow: 1px 0 0 var(--border-hairline);
+    transition: box-shadow 140ms ease;
   }
 
   .standings-table thead th.col-club {
@@ -1385,11 +1531,17 @@ select {
     z-index: 3;
   }
 
+  .table-card--scroll-left .standings-table thead th.col-club,
+  .table-card--scroll-left .standings-table tbody td.col-club {
+    box-shadow: 1px 0 0 var(--border-hairline), 4px 0 10px -2px rgba(20, 33, 61, 0.14);
+  }
+
   .standings-table tbody tr:hover td.col-club {
     background-color: var(--bg-hover);
   }
 
-  .games-grid {
+  .games-grid,
+  .games-grid--team {
     grid-template-columns: 1fr;
   }
 
@@ -1413,6 +1565,10 @@ select {
     font-size: 18px;
   }
 
+  .matchup-legend-bar {
+    justify-content: flex-start;
+  }
+
   .matchup-stat-cell {
     padding: 10px 8px;
     font-size: 13px;
@@ -1425,21 +1581,56 @@ select {
 }
 
 @media (max-width: 540px) {
+  .site-subtitle {
+    display: none;
+  }
+
   .standings-table thead th.col-club .sort-btn,
   .standings-table tbody td.col-club {
     padding-left: 10px;
     padding-right: 10px;
   }
 
-  .club-name-group {
+  .club-cell {
+    gap: 7px;
+  }
+
+  .club-abbr {
+    min-width: 34px;
+    font-size: 11px;
+  }
+
+  .club-name--full,
+  .club-div {
     display: none;
   }
 
-  .matchup-team-name {
+  .club-name--short {
+    display: inline;
+    font-size: 13px;
+  }
+
+  /* 2x2 balanced Team Hero KPI grid */
+  .team-hero-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 12px 16px;
+  }
+
+  .matchup-team-name--full {
     display: none;
+  }
+
+  .matchup-team-name--short {
+    display: inline;
+    font-size: 13px;
   }
 
   .matchup-col-role {
-    display: none;
+    display: block;
+    margin-left: 0;
+    margin-top: 1px;
+    font-size: 9.5px;
   }
 }

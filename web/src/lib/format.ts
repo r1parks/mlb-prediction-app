@@ -18,6 +18,27 @@ export function formatPhaseLabel(phase: SeasonPhase): string {
   }
 }
 
+const MULTI_WORD_NICKNAMES: readonly string[] = [
+  "Red Sox",
+  "White Sox",
+  "Blue Jays",
+];
+
+/**
+ * Extract a short, fan-friendly team nickname for compact mobile layouts
+ * (e.g. "Los Angeles Dodgers" -> "Dodgers", "Boston Red Sox" -> "Red Sox",
+ * "Athletics" -> "Athletics").
+ */
+export function getTeamNickname(fullName: string): string {
+  const trimmed = fullName.trim();
+  if (!trimmed) return "";
+  for (const multi of MULTI_WORD_NICKNAMES) {
+    if (trimmed.endsWith(multi)) return multi;
+  }
+  const parts = trimmed.split(/\s+/);
+  return parts[parts.length - 1] ?? trimmed;
+}
+
 export function formatPercent(prob: number | null | undefined): string {
   if (prob === null || prob === undefined || !Number.isFinite(prob)) return DASH;
   return `${(prob * 100).toFixed(1)}%`;

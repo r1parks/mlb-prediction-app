@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Division, League, TeamStanding } from "../types";
 import {
   formatExpectedRecord,
   formatPercent,
   formatRunDiff,
+  getTeamNickname,
 } from "../lib/format";
 import { getStrengthRating } from "../lib/stats";
 
@@ -92,6 +93,30 @@ export function StandingsTable({
   const [filter, setFilter] = useState<FilterValue>("ALL");
   const [sortKey, setSortKey] = useState<SortKey>("proj_wins");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [scrollState, setScrollState] = useState({ left: false, right: false });
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 2;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setScrollState((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    );
+  }, []);
+
+  useEffect(() => {
+    updateScrollState();
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateScrollState);
+      return () => window.removeEventListener("resize", updateScrollState);
+    }
+    const ro = new ResizeObserver(updateScrollState);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [updateScrollState, teams.length, filter]);
 
   const filteredAndSorted = useMemo(() => {
     const filtered = teams.filter((team) => {
@@ -113,7 +138,7 @@ export function StandingsTable({
 
   const renderSortHeader = (key: SortKey, label: string, className = "") => {
     const isActive = sortKey === key;
-    const arrow = isActive ? (sortDir === "desc" ? "▼" : "▲") : "";
+    const arrow = isActive ? (sortDir === "desc" ? "▼" : "▲") : "↕";
     return (
       <th
         className={className}
@@ -127,17 +152,25 @@ export function StandingsTable({
           onClick={() => handleSort(key)}
         >
           <span>{label}</span>
-          {arrow && (
-            <span className="sort-arrow" aria-hidden="true">
-              {arrow}
-            </span>
-          )}
+          <span
+            className={`sort-arrow${isActive ? "" : " sort-arrow--idle"}`}
+            aria-hidden="true"
+          >
+            {arrow}
+          </span>
         </button>
       </th>
     );
   };
 
   const showDivisionSublabel = filter === "ALL" || filter === "AL" || filter === "NL";
+  const tableCardClasses = [
+    "table-card",
+    scrollState.left ? "table-card--scroll-left" : "",
+    scrollState.right ? "table-card--scroll-right" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <section aria-label="MLB standings and projections">
@@ -175,8 +208,12 @@ export function StandingsTable({
         </span>
       </div>
 
-      <div className="table-card">
-        <div className="table-scroll">
+      <div className={tableCardClasses}>
+        <div
+          ref={scrollRef}
+          className="table-scroll"
+          onScroll={updateScrollState}
+        >
           <table className="standings-table">
             <thead>
               <tr>
@@ -210,6 +247,7 @@ export function StandingsTable({
                 const divPctWidth = Math.min(100, Math.max(0, team.div_prob * 100));
                 const playoffPctWidth = Math.min(100, Math.max(0, team.playoff_prob * 100));
                 const wsPctWidth = Math.min(100, Math.max(0, team.ws_prob * 100));
+                const nickname = getTeamNickname(team.name);
 
                 return (
                   <tr key={team.team_id}>
@@ -228,7 +266,8 @@ export function StandingsTable({
                       >
                         <span className="club-abbr">{team.abbr}</span>
                         <div className="club-name-group">
-                          <span className="club-name">{team.name}</span>
+                          <span className="club-name club-name--full">{team.name}</span>
+                          <span className="club-name club-name--short">{nickname}</span>
                           {showDivisionSublabel && (
                             <span className="club-div">{team.division}</span>
                           )}

@@ -133,6 +133,7 @@ export function TeamPage({
           games={teamGames}
           seasonPhase={seasonPhase}
           windowDays={TEAM_UPCOMING_DAYS}
+          layout="team"
           highlightTeamId={team.team_id}
           buildGameUrl={buildGameUrl}
           onSelectGame={onSelectGame}
