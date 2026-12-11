@@ -5,12 +5,14 @@ import {
   formatPercent,
   formatRunDiff,
 } from "../lib/format";
+import { getStrengthRating } from "../lib/stats";
 
 type FilterValue = "ALL" | League | Division;
 
 type SortKey =
   | "club"
   | "record"
+  | "strength_rating"
   | "run_diff"
   | "proj_wins"
   | "div_prob"
@@ -48,6 +50,12 @@ function compareTeams(a: TeamStanding, b: TeamStanding, key: SortKey, dir: SortD
     case "record":
       diff = winPct(a) - winPct(b) || a.wins - b.wins || a.run_diff - b.run_diff;
       break;
+    case "strength_rating": {
+      const sa = getStrengthRating(a) ?? -1;
+      const sb = getStrengthRating(b) ?? -1;
+      diff = sa - sb || a.proj_wins - b.proj_wins;
+      break;
+    }
     case "run_diff":
       diff = a.run_diff - b.run_diff;
       break;
@@ -72,9 +80,15 @@ function compareTeams(a: TeamStanding, b: TeamStanding, key: SortKey, dir: SortD
 
 interface StandingsTableProps {
   teams: readonly TeamStanding[];
+  buildTeamUrl: (abbr: string) => string;
+  onSelectTeam: (abbr: string) => void;
 }
 
-export function StandingsTable({ teams }: StandingsTableProps) {
+export function StandingsTable({
+  teams,
+  buildTeamUrl,
+  onSelectTeam,
+}: StandingsTableProps) {
   const [filter, setFilter] = useState<FilterValue>("ALL");
   const [sortKey, setSortKey] = useState<SortKey>("proj_wins");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
@@ -168,6 +182,7 @@ export function StandingsTable({ teams }: StandingsTableProps) {
               <tr>
                 {renderSortHeader("club", "Club", "col-club")}
                 {renderSortHeader("record", "W–L")}
+                {renderSortHeader("strength_rating", "Strength")}
                 {renderSortHeader("run_diff", "RD")}
                 {renderSortHeader("proj_wins", "Proj W–L")}
                 {renderSortHeader("div_prob", "Div %")}
@@ -183,6 +198,15 @@ export function StandingsTable({ teams }: StandingsTableProps) {
                     : team.run_diff < 0
                       ? "rd-neg"
                       : "rd-zero";
+                const sr = getStrengthRating(team);
+                const srClass =
+                  sr === null
+                    ? "strength-cell--muted"
+                    : sr >= 0.54
+                      ? "strength-cell--high"
+                      : sr <= 0.46
+                        ? "strength-cell--low"
+                        : "";
                 const divPctWidth = Math.min(100, Math.max(0, team.div_prob * 100));
                 const playoffPctWidth = Math.min(100, Math.max(0, team.playoff_prob * 100));
                 const wsPctWidth = Math.min(100, Math.max(0, team.ws_prob * 100));
@@ -190,7 +214,18 @@ export function StandingsTable({ teams }: StandingsTableProps) {
                 return (
                   <tr key={team.team_id}>
                     <td className="col-club">
-                      <div className="club-cell">
+                      <a
+                        id={`team-link-${team.abbr.toLowerCase()}`}
+                        href={buildTeamUrl(team.abbr)}
+                        className="club-cell club-link"
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                            return;
+                          }
+                          e.preventDefault();
+                          onSelectTeam(team.abbr);
+                        }}
+                      >
                         <span className="club-abbr">{team.abbr}</span>
                         <div className="club-name-group">
                           <span className="club-name">{team.name}</span>
@@ -198,10 +233,13 @@ export function StandingsTable({ teams }: StandingsTableProps) {
                             <span className="club-div">{team.division}</span>
                           )}
                         </div>
-                      </div>
+                      </a>
                     </td>
                     <td className="tabular">
                       {team.wins}–{team.losses}
+                    </td>
+                    <td className={`tabular strength-cell ${srClass}`}>
+                      {formatPercent(sr)}
                     </td>
                     <td className={`tabular ${rdClass}`}>
                       {formatRunDiff(team.run_diff)}

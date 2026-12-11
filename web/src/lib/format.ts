@@ -1,6 +1,9 @@
 import type { IsoDate, ScheduledGame, SeasonPhase } from "../types";
 
 export const STALE_THRESHOLD_MS = 36 * 60 * 60 * 1000;
+export const HOME_UPCOMING_DAYS = 7;
+export const TEAM_UPCOMING_DAYS = 14;
+export const DASH = "—";
 
 export function formatPhaseLabel(phase: SeasonPhase): string {
   switch (phase) {
@@ -15,8 +18,46 @@ export function formatPhaseLabel(phase: SeasonPhase): string {
   }
 }
 
-export function formatPercent(prob: number): string {
+export function formatPercent(prob: number | null | undefined): string {
+  if (prob === null || prob === undefined || !Number.isFinite(prob)) return DASH;
   return `${(prob * 100).toFixed(1)}%`;
+}
+
+export function formatSignedPercent(ratio: number | null | undefined): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return DASH;
+  const pct = ratio * 100;
+  if (pct < 0) return `−${Math.abs(pct).toFixed(1)}%`;
+  return `${pct.toFixed(1)}%`;
+}
+
+export function formatWinPct(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return DASH;
+  if (val >= 1) return "1.000";
+  if (val <= 0) return ".000";
+  return val.toFixed(3).replace(/^0/, "");
+}
+
+export function formatWoba(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return DASH;
+  if (val >= 1) return val.toFixed(3);
+  return val.toFixed(3).replace(/^0/, "");
+}
+
+export function formatPerGame(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return DASH;
+  return val.toFixed(2);
+}
+
+export function formatSignedPerGame(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return DASH;
+  if (val > 0.004) return `+${val.toFixed(2)}`;
+  if (val < -0.004) return `−${Math.abs(val).toFixed(2)}`;
+  return "0.00";
+}
+
+export function formatFip(val: number | null | undefined): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return DASH;
+  return val.toFixed(2);
 }
 
 export function formatExpectedRecord(projWins: number, projLosses: number): string {
@@ -27,6 +68,28 @@ export function formatRunDiff(runDiff: number): string {
   if (runDiff > 0) return `+${runDiff}`;
   if (runDiff < 0) return `−${Math.abs(runDiff)}`;
   return "0";
+}
+
+export function addDaysIso(isoDate: IsoDate, deltaDays: number): IsoDate {
+  const parts = isoDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays));
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(dt.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Filter upcoming games to [asOfDate, asOfDate + windowDays - 1].
+ */
+export function filterGamesWithinDays(
+  games: readonly ScheduledGame[],
+  asOfDate: IsoDate,
+  windowDays: number
+): ScheduledGame[] {
+  const endDate = addDaysIso(asOfDate, Math.max(1, windowDays) - 1);
+  return games.filter((g) => g.date >= asOfDate && g.date <= endDate);
 }
 
 export function isSnapshotStale(

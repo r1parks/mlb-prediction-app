@@ -10,9 +10,20 @@ import {
 interface UpcomingGamesProps {
   games: readonly ScheduledGame[];
   seasonPhase: SeasonPhase;
+  windowDays: number;
+  highlightTeamId?: number;
+  buildGameUrl: (gamePk: number) => string;
+  onSelectGame: (gamePk: number) => void;
 }
 
-export function UpcomingGames({ games, seasonPhase }: UpcomingGamesProps) {
+export function UpcomingGames({
+  games,
+  seasonPhase,
+  windowDays,
+  highlightTeamId,
+  buildGameUrl,
+  onSelectGame,
+}: UpcomingGamesProps) {
   const { groupedDates, dhLabels } = useMemo(() => {
     const sorted = [...games].sort(
       (a, b) =>
@@ -46,15 +57,18 @@ export function UpcomingGames({ games, seasonPhase }: UpcomingGamesProps) {
           {seasonPhase === "offseason"
             ? "The season has concluded. Upcoming game win probabilities will return 14 days before Opening Day."
             : seasonPhase === "postseason"
-              ? "No resolved postseason matchups are scheduled in the next 7 days while active series conclude."
-              : "There are no scheduled games within the next 7 days."}
+              ? `No resolved postseason matchups are scheduled in the next ${windowDays} days while active series conclude.`
+              : `There are no scheduled games within the next ${windowDays} days.`}
         </p>
       </section>
     );
   }
 
   return (
-    <section className="games-section" aria-label="Upcoming 7-day schedule">
+    <section
+      className="games-section"
+      aria-label={`Upcoming ${windowDays}-day schedule`}
+    >
       {groupedDates.map(([dateStr, dayGames]) => (
         <div key={dateStr} className="date-group">
           <h2 className="date-group-header">
@@ -73,23 +87,45 @@ export function UpcomingGames({ games, seasonPhase }: UpcomingGamesProps) {
               const dhLabel = dhLabels.get(game.game_pk);
               const awayWidth = Math.max(2, Math.min(98, awayProb * 100));
               const homeWidth = 100 - awayWidth;
+              const awayFocused = highlightTeamId === game.away_team_id;
+              const homeFocused = highlightTeamId === game.home_team_id;
 
               return (
-                <article key={game.game_pk} className="game-card">
+                <a
+                  key={game.game_pk}
+                  id={`game-card-${game.game_pk}`}
+                  href={buildGameUrl(game.game_pk)}
+                  className="game-card game-card--link"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                      return;
+                    }
+                    e.preventDefault();
+                    onSelectGame(game.game_pk);
+                  }}
+                >
                   <div className="game-meta">
                     <span className="game-time tabular">
                       {formatLocalStartTime(game)}
                     </span>
-                    {dhLabel && (
-                      <span className="dh-badge" title={`Doubleheader Game ${dhLabel === "G2" ? 2 : 1}`}>
-                        {dhLabel}
+                    <div className="game-meta-right">
+                      {dhLabel && (
+                        <span
+                          className="dh-badge"
+                          title={`Doubleheader Game ${dhLabel === "G2" ? 2 : 1}`}
+                        >
+                          {dhLabel}
+                        </span>
+                      )}
+                      <span className="game-card-cta" aria-hidden="true">
+                        Matchup →
                       </span>
-                    )}
+                    </div>
                   </div>
 
                   <div className="matchup-row">
                     <div
-                      className={`matchup-side matchup-side--away${awayFav ? " matchup-side--favorite" : ""}`}
+                      className={`matchup-side matchup-side--away${awayFav ? " matchup-side--favorite" : ""}${awayFocused ? " matchup-side--focused" : ""}`}
                     >
                       <span className="matchup-abbr">{game.away_abbr}</span>
                       <span className="matchup-prob tabular">{formatPercent(awayProb)}</span>
@@ -100,7 +136,7 @@ export function UpcomingGames({ games, seasonPhase }: UpcomingGamesProps) {
                     </span>
 
                     <div
-                      className={`matchup-side matchup-side--home${homeFav ? " matchup-side--favorite" : ""}`}
+                      className={`matchup-side matchup-side--home${homeFav ? " matchup-side--favorite" : ""}${homeFocused ? " matchup-side--focused" : ""}`}
                     >
                       <span className="matchup-prob tabular">{formatPercent(homeProb)}</span>
                       <span className="matchup-abbr">{game.home_abbr}</span>
@@ -122,7 +158,7 @@ export function UpcomingGames({ games, seasonPhase }: UpcomingGamesProps) {
                     />
                     <span className="split-bar-mid" aria-hidden="true" />
                   </div>
-                </article>
+                </a>
               );
             })}
           </div>
