@@ -18,12 +18,13 @@ export interface StatMetricSpec {
   id: string;
   label: string;
   direction: StatDirection;
-  /** Difference magnitude corresponding to 100% green gradient intensity. */
+  /** Difference magnitude corresponding to 100% green gradient intensity in head-to-head matchups. */
   fullScale: number;
   /** Decimal precision matching the formatted display value so displayed ties stay neutral. */
   displayDecimals: number;
   getValue: (team: TeamStanding) => number | null;
   format: (team: TeamStanding) => string;
+  formatLeagueAvg: (avg: number | null) => string;
 }
 
 export interface StatTableGroup {
@@ -66,6 +67,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
           const pct = ts?.win_pct ?? t.wins / gp;
           return `${t.wins}–${t.losses} (${formatWinPct(pct)})`;
         },
+        formatLeagueAvg: (avg) => formatWinPct(avg),
       },
       {
         id: "strength_rating",
@@ -75,6 +77,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 3,
         getValue: (t) => getStrengthRating(t),
         format: (t) => formatPercent(getStrengthRating(t)),
+        formatLeagueAvg: (avg) => formatPercent(avg),
       },
       {
         id: "proj_wins",
@@ -84,6 +87,10 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 1,
         getValue: (t) => t.proj_wins,
         format: (t) => formatExpectedRecord(t.proj_wins, t.proj_losses),
+        formatLeagueAvg: (avg) =>
+          avg === null || !Number.isFinite(avg)
+            ? DASH
+            : formatExpectedRecord(avg, Math.max(0, 162 - avg)),
       },
       {
         id: "div_prob",
@@ -93,6 +100,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 3,
         getValue: (t) => t.div_prob,
         format: (t) => formatPercent(t.div_prob),
+        formatLeagueAvg: (avg) => formatPercent(avg),
       },
       {
         id: "playoff_prob",
@@ -102,6 +110,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 3,
         getValue: (t) => t.playoff_prob,
         format: (t) => formatPercent(t.playoff_prob),
+        formatLeagueAvg: (avg) => formatPercent(avg),
       },
       {
         id: "ws_prob",
@@ -111,6 +120,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 3,
         getValue: (t) => t.ws_prob,
         format: (t) => formatPercent(t.ws_prob),
+        formatLeagueAvg: (avg) => formatPercent(avg),
       },
     ],
   },
@@ -126,6 +136,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.runs_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.runs_per_game),
+        formatLeagueAvg: (avg) => formatPerGame(avg),
       },
       {
         id: "hits_per_game",
@@ -135,6 +146,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.hits_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.hits_per_game),
+        formatLeagueAvg: (avg) => formatPerGame(avg),
       },
       {
         id: "woba",
@@ -144,6 +156,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 3,
         getValue: (t) => getTeamStats(t)?.woba ?? null,
         format: (t) => formatWoba(getTeamStats(t)?.woba),
+        formatLeagueAvg: (avg) => formatWoba(avg),
       },
     ],
   },
@@ -159,6 +172,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.runs_allowed_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.runs_allowed_per_game),
+        formatLeagueAvg: (avg) => formatPerGame(avg),
       },
       {
         id: "run_diff_per_game",
@@ -168,6 +182,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.run_diff_per_game ?? null,
         format: (t) => formatSignedPerGame(getTeamStats(t)?.run_diff_per_game),
+        formatLeagueAvg: (avg) => formatSignedPerGame(avg),
       },
       {
         id: "pitch_fip",
@@ -177,6 +192,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.pitch_fip ?? null,
         format: (t) => formatFip(getTeamStats(t)?.pitch_fip),
+        formatLeagueAvg: (avg) => formatFip(avg),
       },
       {
         id: "pitch_k_bb_pct",
@@ -186,6 +202,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 3,
         getValue: (t) => getTeamStats(t)?.pitch_k_bb_pct ?? null,
         format: (t) => formatSignedPercent(getTeamStats(t)?.pitch_k_bb_pct),
+        formatLeagueAvg: (avg) => formatSignedPercent(avg),
       },
       {
         id: "errors_per_game",
@@ -195,6 +212,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.errors_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.errors_per_game),
+        formatLeagueAvg: (avg) => formatPerGame(avg),
       },
     ],
   },
@@ -207,13 +225,44 @@ export interface ComparisonHighlight {
   homeStyle?: CSSProperties;
 }
 
+export interface TeamStatHighlight {
+  polarity: "above" | "below" | "neutral";
+  intensity: number;
+  style?: CSSProperties;
+}
+
 function roundToDecimals(value: number, decimals: number): number {
   const factor = Math.pow(10, decimals);
   return Math.round(value * factor) / factor;
 }
 
-/** Minimum fraction of `fullScale` required before applying green highlight shading. */
+/** Minimum fraction of scale required before applying green/red highlight shading. */
 export const MIN_HIGHLIGHT_RATIO = 0.05;
+
+/**
+ * Compute unweighted MLB league averages across all clubs in the snapshot for every shared metric.
+ * Returns `null` for metrics where no club has data yet (e.g., preseason 0–0).
+ */
+export function computeLeagueAverages(
+  teams: readonly TeamStanding[]
+): Record<string, number | null> {
+  const averages: Record<string, number | null> = {};
+  for (const group of SHARED_STAT_GROUPS) {
+    for (const metric of group.metrics) {
+      let sum = 0;
+      let count = 0;
+      for (const team of teams) {
+        const val = metric.getValue(team);
+        if (val !== null && Number.isFinite(val)) {
+          sum += val;
+          count += 1;
+        }
+      }
+      averages[metric.id] = count > 0 ? sum / count : null;
+    }
+  }
+  return averages;
+}
 
 /**
  * Compute continuous green-gradient cell highlighting for the better stat in a matchup row.
@@ -267,4 +316,75 @@ export function computeMatchupHighlight(
   return awayWins
     ? { winner: "away", intensity: rawIntensity, awayStyle: style }
     : { winner: "home", intensity: rawIntensity, homeStyle: style };
+}
+
+/**
+ * Compute continuous green/red gradient highlighting for a single team's stat relative to
+ * MLB league average. Green indicates better than average (respecting lower-is-better stats
+ * like Runs Allowed/G, FIP, Errors/G); red indicates worse than average; close-to-average
+ * values (<5% of half-spread scale) and missing/preseason values stay neutral.
+ */
+export function computeTeamStatHighlight(
+  teamVal: number | null,
+  leagueAvg: number | null,
+  direction: StatDirection,
+  fullScale: number,
+  displayDecimals?: number
+): TeamStatHighlight {
+  if (
+    teamVal === null ||
+    leagueAvg === null ||
+    !Number.isFinite(teamVal) ||
+    !Number.isFinite(leagueAvg) ||
+    fullScale <= 0
+  ) {
+    return { polarity: "neutral", intensity: 0 };
+  }
+
+  const teamCmp =
+    displayDecimals !== undefined ? roundToDecimals(teamVal, displayDecimals) : teamVal;
+  const avgCmp =
+    displayDecimals !== undefined ? roundToDecimals(leagueAvg, displayDecimals) : leagueAvg;
+
+  const diff = Math.abs(teamCmp - avgCmp);
+  if (diff < 1e-9) {
+    return { polarity: "neutral", intensity: 0 };
+  }
+
+  // Distance from league average to elite/poor is ~half the head-to-head team-vs-team fullScale.
+  const teamScale = fullScale * 0.5;
+  const ratio = diff / teamScale;
+  if (ratio < MIN_HIGHLIGHT_RATIO) {
+    return { polarity: "neutral", intensity: 0 };
+  }
+
+  const isBetter = direction === "higher" ? teamCmp > avgCmp : teamCmp < avgCmp;
+  const rawIntensity = Math.min(
+    1,
+    (ratio - MIN_HIGHLIGHT_RATIO) / (1 - MIN_HIGHLIGHT_RATIO)
+  );
+
+  if (isBetter) {
+    const alpha = 0.08 + 0.42 * Math.pow(rawIntensity, 0.85);
+    return {
+      polarity: "above",
+      intensity: rawIntensity,
+      style: {
+        backgroundColor: `rgba(34, 197, 94, ${alpha.toFixed(3)})`,
+        color: rawIntensity >= 0.45 ? "#0b361e" : "#143d24",
+        fontWeight: rawIntensity >= 0.25 ? 600 : 500,
+      },
+    };
+  }
+
+  const alpha = 0.07 + 0.35 * Math.pow(rawIntensity, 0.85);
+  return {
+    polarity: "below",
+    intensity: rawIntensity,
+    style: {
+      backgroundColor: `rgba(239, 68, 68, ${alpha.toFixed(3)})`,
+      color: rawIntensity >= 0.45 ? "#5c1212" : "#6e1b1b",
+      fontWeight: rawIntensity >= 0.25 ? 600 : 500,
+    },
+  };
 }

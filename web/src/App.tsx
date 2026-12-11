@@ -398,6 +398,7 @@ export function App() {
         <TeamPage
           key={activeTeam.team_id}
           team={activeTeam}
+          allTeams={standings.teams}
           allGames={games.games}
           asOfDate={games.as_of_date}
           seasonPhase={games.season_phase}

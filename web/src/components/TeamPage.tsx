@@ -15,6 +15,7 @@ type TeamTab = "stats" | "games";
 
 interface TeamPageProps {
   team: TeamStanding;
+  allTeams: readonly TeamStanding[];
   allGames: readonly ScheduledGame[];
   asOfDate: IsoDate;
   seasonPhase: SeasonPhase;
@@ -26,6 +27,7 @@ interface TeamPageProps {
 
 export function TeamPage({
   team,
+  allTeams,
   allGames,
   asOfDate,
   seasonPhase,
@@ -127,7 +129,7 @@ export function TeamPage({
       </nav>
 
       {activeTab === "stats" ? (
-        <StatTables mode="single" team={team} />
+        <StatTables mode="single" team={team} allTeams={allTeams} />
       ) : (
         <UpcomingGames
           games={teamGames}

@@ -1356,12 +1356,38 @@ select {
   border-top: none;
 }
 
+.stat-table--single thead th {
+  padding: 9px 18px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  background-color: #fcfbf8;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.stat-table--single .stat-col-label {
+  text-align: left;
+  width: 48%;
+}
+
+.stat-table--single .stat-col-team {
+  text-align: right;
+  width: 28%;
+}
+
+.stat-table--single .stat-col-avg {
+  text-align: right;
+  width: 24%;
+  color: var(--ink-muted);
+}
+
 .stat-table--single .stat-label-cell {
   text-align: left;
   font-weight: 500;
   color: var(--ink-secondary);
   padding: 11px 18px;
-  width: 60%;
 }
 
 .stat-table--single .stat-value-cell {
@@ -1369,6 +1395,17 @@ select {
   font-weight: 600;
   color: var(--ink-primary);
   padding: 11px 18px;
+  border-left: 1px solid var(--border-hairline);
+  transition: background-color 140ms ease;
+}
+
+.stat-table--single .stat-avg-cell {
+  text-align: right;
+  font-weight: 400;
+  color: var(--ink-muted);
+  padding: 11px 18px;
+  border-left: 1px solid var(--border-hairline);
+  background-color: #fcfbf8;
 }
 
 .stat-table--matchup thead th {
@@ -1567,6 +1604,14 @@ select {
 
   .matchup-legend-bar {
     justify-content: flex-start;
+  }
+
+  .stat-table--single thead th,
+  .stat-table--single .stat-label-cell,
+  .stat-table--single .stat-value-cell,
+  .stat-table--single .stat-avg-cell {
+    padding: 10px 10px;
+    font-size: 13px;
   }
 
   .matchup-stat-cell {

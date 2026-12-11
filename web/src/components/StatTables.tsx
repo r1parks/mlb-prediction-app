@@ -1,9 +1,16 @@
+import { useMemo } from "react";
 import type { TeamStanding } from "../types";
-import { SHARED_STAT_GROUPS, computeMatchupHighlight } from "../lib/stats";
+import {
+  SHARED_STAT_GROUPS,
+  computeLeagueAverages,
+  computeMatchupHighlight,
+  computeTeamStatHighlight,
+} from "../lib/stats";
 
 interface SingleTeamStatTablesProps {
   mode: "single";
   team: TeamStanding;
+  allTeams: readonly TeamStanding[];
 }
 
 interface MatchupStatTablesProps {
@@ -15,10 +22,47 @@ interface MatchupStatTablesProps {
 type StatTablesProps = SingleTeamStatTablesProps | MatchupStatTablesProps;
 
 export function StatTables(props: StatTablesProps) {
+  const singleTeams = props.mode === "single" ? props.allTeams : null;
+  const leagueAverages = useMemo(
+    () => (singleTeams ? computeLeagueAverages(singleTeams) : null),
+    [singleTeams]
+  );
+
   if (props.mode === "single") {
     const { team } = props;
+    const avgs = leagueAverages ?? {};
+
     return (
       <div className="stat-tables-stack">
+        <div
+          className="matchup-legend-bar"
+          aria-label="Team stat league-average color key"
+        >
+          <span className="matchup-legend-swatches" aria-hidden="true">
+            <span
+              className="matchup-legend-swatch"
+              style={{ backgroundColor: "rgba(239, 68, 68, 0.36)" }}
+            />
+            <span
+              className="matchup-legend-swatch"
+              style={{ backgroundColor: "rgba(239, 68, 68, 0.14)" }}
+            />
+            <span
+              className="matchup-legend-swatch"
+              style={{ backgroundColor: "#ffffff" }}
+            />
+            <span
+              className="matchup-legend-swatch"
+              style={{ backgroundColor: "rgba(34, 197, 94, 0.16)" }}
+            />
+            <span
+              className="matchup-legend-swatch"
+              style={{ backgroundColor: "rgba(34, 197, 94, 0.44)" }}
+            />
+          </span>
+          <span>Red = below MLB avg · Green = above MLB avg</span>
+        </div>
+
         {SHARED_STAT_GROUPS.map((group) => (
           <section
             key={group.id}
@@ -29,17 +73,48 @@ export function StatTables(props: StatTablesProps) {
               {group.title}
             </h2>
             <table className="stat-table stat-table--single">
+              <thead>
+                <tr>
+                  <th scope="col" className="stat-col-label">
+                    Stat
+                  </th>
+                  <th scope="col" className="stat-col-team">
+                    {team.abbr}
+                  </th>
+                  <th scope="col" className="stat-col-avg">
+                    MLB Avg
+                  </th>
+                </tr>
+              </thead>
               <tbody>
-                {group.metrics.map((metric) => (
-                  <tr key={metric.id}>
-                    <th scope="row" className="stat-label-cell">
-                      {metric.label}
-                    </th>
-                    <td className="stat-value-cell tabular">
-                      {metric.format(team)}
-                    </td>
-                  </tr>
-                ))}
+                {group.metrics.map((metric) => {
+                  const val = metric.getValue(team);
+                  const avg = avgs[metric.id] ?? null;
+                  const hl = computeTeamStatHighlight(
+                    val,
+                    avg,
+                    metric.direction,
+                    metric.fullScale,
+                    metric.displayDecimals
+                  );
+                  return (
+                    <tr key={metric.id}>
+                      <th scope="row" className="stat-label-cell">
+                        {metric.label}
+                      </th>
+                      <td
+                        className="stat-value-cell tabular"
+                        style={hl.style}
+                        data-polarity={hl.polarity}
+                      >
+                        {metric.format(team)}
+                      </td>
+                      <td className="stat-avg-cell tabular">
+                        {metric.formatLeagueAvg(avg)}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </section>
