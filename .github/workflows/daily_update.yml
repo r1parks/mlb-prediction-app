@@ -44,6 +44,11 @@ on:
         type: boolean
         required: false
         default: false
+      overwrite_live:
+        description: "Backfill only: overwrite existing live snapshots without bypassing archive guards"
+        type: boolean
+        required: false
+        default: false
       model:
         description: "Optional registered model name override (blank = production default ensemble-v2)"
         type: string
@@ -93,6 +98,7 @@ jobs:
           INPUT_END_DATE: ${{ github.event.inputs.end_date }}
           INPUT_N_SIMS: ${{ github.event.inputs.n_sims }}
           INPUT_FORCE: ${{ github.event.inputs.force }}
+          INPUT_OVERWRITE_LIVE: ${{ github.event.inputs.overwrite_live }}
           INPUT_MODEL: ${{ github.event.inputs.model }}
         run: |
           set -euo pipefail
@@ -126,6 +132,9 @@ jobs:
               fi
               if [[ -n "$INPUT_N_SIMS" ]]; then
                 ARGS+=(--n-sims "$INPUT_N_SIMS")
+              fi
+              if [[ "${INPUT_OVERWRITE_LIVE:-false}" == "true" ]]; then
+                ARGS+=(--overwrite-live)
               fi
               ;;
             archive-season)

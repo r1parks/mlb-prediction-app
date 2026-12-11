@@ -481,6 +481,7 @@ def sync_season_boxscores(
         return (existing, 0)
 
     fetched: dict[int, GameBoxscore] = {}
+    failed_pks: list[tuple[int, str]] = []
     total_missing = len(missing_pks)
 
     def _fetch_and_norm(pk: int) -> GameBoxscore:
@@ -491,32 +492,63 @@ def sync_season_boxscores(
         workers = max(1, max_workers)
         if workers == 1 or total_missing == 1:
             for idx, pk in enumerate(missing_pks, start=1):
-                row = _fetch_and_norm(pk)
-                fetched[row.game_pk] = row
+                try:
+                    row = _fetch_and_norm(pk)
+                    fetched[row.game_pk] = row
+                except NotImplementedError:
+                    raise
+                except Exception as exc:  # noqa: BLE001
+                    failed_pks.append((pk, f"{type(exc).__name__}: {exc}"))
                 if progress_fn is not None:
                     progress_fn(idx, total_missing)
         else:
             # Probe first game before spinning up worker pool so NotImplementedError fails fast.
-            first_row = _fetch_and_norm(missing_pks[0])
-            fetched[first_row.game_pk] = first_row
+            try:
+                first_row = _fetch_and_norm(missing_pks[0])
+                fetched[first_row.game_pk] = first_row
+            except NotImplementedError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                failed_pks.append((missing_pks[0], f"{type(exc).__name__}: {exc}"))
             if progress_fn is not None:
                 progress_fn(1, total_missing)
 
             remaining = missing_pks[1:]
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                futs = [pool.submit(_fetch_and_norm, pk) for pk in remaining]
+                fut_to_pk = {pool.submit(_fetch_and_norm, pk): pk for pk in remaining}
                 completed = 1
-                for fut in as_completed(futs):
-                    row = fut.result()
-                    fetched[row.game_pk] = row
+                for fut in as_completed(fut_to_pk):
+                    pk = fut_to_pk[fut]
+                    try:
+                        row = fut.result()
+                        fetched[row.game_pk] = row
+                    except NotImplementedError:
+                        raise
+                    except Exception as exc:  # noqa: BLE001
+                        failed_pks.append((pk, f"{type(exc).__name__}: {exc}"))
                     completed += 1
                     if progress_fn is not None:
                         progress_fn(completed, total_missing)
     except NotImplementedError:
         return (existing, 0)
 
+    if failed_pks:
+        sample = ", ".join(f"{pk} ({err})" for pk, err in failed_pks[:5])
+        suffix = f" (+{len(failed_pks) - 5} more)" if len(failed_pks) > 5 else ""
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "Failed to fetch %d/%d boxscore(s) for season %d (persisting %d succeeded): %s%s",
+            len(failed_pks),
+            total_missing,
+            season,
+            len(fetched),
+            sample,
+            suffix,
+        )
+
     merged = {**existing, **fetched}
-    if persist and (fetched or force):
+    if persist and (fetched or (force and not failed_pks)):
         storage.write_bytes(
             key,
             boxscores_to_parquet_bytes(list(merged.values())),

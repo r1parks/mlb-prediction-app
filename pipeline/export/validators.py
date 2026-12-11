@@ -198,6 +198,26 @@ def validate_json_schema(
         ) from exc
 
 
+_SCHEDULE_REQUIRED_STAT_FIELDS = (
+    "win_pct",
+    "runs_per_game",
+    "runs_allowed_per_game",
+    "run_diff_per_game",
+)
+
+_ALL_RATE_STAT_FIELDS = (
+    "win_pct",
+    "runs_per_game",
+    "runs_allowed_per_game",
+    "run_diff_per_game",
+    "hits_per_game",
+    "errors_per_game",
+    "woba",
+    "pitch_fip",
+    "pitch_k_bb_pct",
+)
+
+
 def validate_serialized_standings_conservation(payload: dict[str, Any]) -> None:
     """Verify 6-decimal rounded standings JSON still satisfies +/-1e-4 conservation tolerances."""
     div_sums: dict[str, float] = defaultdict(float)
@@ -225,21 +245,15 @@ def validate_serialized_standings_conservation(payload: dict[str, Any]) -> None:
             raise PublishValidationError(
                 f"team {team['abbr']} team_stats.games_played ({gp}) != wins + losses ({team['wins'] + team['losses']})"
             )
-        for field_name in (
-            "win_pct",
-            "runs_per_game",
-            "runs_allowed_per_game",
-            "run_diff_per_game",
-            "hits_per_game",
-            "errors_per_game",
-            "woba",
-            "pitch_fip",
-            "pitch_k_bb_pct",
-        ):
+        for field_name in _ALL_RATE_STAT_FIELDS:
             val = ts.get(field_name)
             if gp == 0 and val is not None:
                 raise PublishValidationError(
                     f"team {team['abbr']} team_stats.{field_name} must be null when games_played == 0, got {val}"
+                )
+            if gp > 0 and field_name in _SCHEDULE_REQUIRED_STAT_FIELDS and val is None:
+                raise PublishValidationError(
+                    f"team {team['abbr']} team_stats.{field_name} must be non-null when games_played > 0"
                 )
             if val is not None:
                 _assert_finite(val, f"team {team['abbr']} team_stats.{field_name}")

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Literal
@@ -26,7 +26,6 @@ from pipeline.games import (
     game_winner_loser,
     utc_datetime_to_eastern_date,
 )
-from pipeline.ingest.boxscores import GameBoxscore
 from pipeline.ingest.normalize import Game, Team, filter_resolved_games
 
 logger = logging.getLogger(__name__)
@@ -37,7 +36,6 @@ DIVISION_SERIES_WINS_TO_CLINCH = 3
 LCS_WINS_TO_CLINCH = 4
 WORLD_SERIES_WINS_TO_CLINCH = 4
 UPCOMING_WINDOW_DAYS = 14
-FIP_CONSTANT = 3.10
 
 SeasonPhase = Literal["preseason", "regular_season", "postseason", "offseason"]
 
@@ -251,192 +249,6 @@ def derive_standings(teams: Sequence[Team], partition: GamePartition) -> Derived
         records=records,
         h2h_wins=dict(h2h_wins),
     )
-
-
-@dataclass(frozen=True)
-class TeamAggregateStats:
-    """Season-to-date aggregate team stats derived strictly from completed regular-season games."""
-
-    games_played: int
-    win_pct: float | None = None
-    runs_per_game: float | None = None
-    runs_allowed_per_game: float | None = None
-    run_diff_per_game: float | None = None
-    hits_per_game: float | None = None
-    errors_per_game: float | None = None
-    woba: float | None = None
-    pitch_fip: float | None = None
-    pitch_k_bb_pct: float | None = None
-
-
-def derive_team_stats(
-    teams: Sequence[Team],
-    partition: GamePartition,
-    boxscores: Mapping[int, GameBoxscore] | None = None,
-) -> dict[int, TeamAggregateStats]:
-    """Derive season-to-date batting, pitching, and defense aggregates strictly before `as_of_date`.
-
-    All rate fields are `None` when a club has `games_played == 0` (preseason).
-    Boxscore-only rates (`woba`, `pitch_fip`, `pitch_k_bb_pct`) are `None` if no
-    boxscore counting stats are available for the completed games.
-    """
-    team_ids = sorted({t.team_id for t in teams})
-    box_map = boxscores if boxscores is not None else {}
-
-    gp: dict[int, int] = {tid: 0 for tid in team_ids}
-    wins: dict[int, int] = {tid: 0 for tid in team_ids}
-    rs: dict[int, int] = {tid: 0 for tid in team_ids}
-    ra: dict[int, int] = {tid: 0 for tid in team_ids}
-    hits: dict[int, int] = {tid: 0 for tid in team_ids}
-    hits_games: dict[int, int] = {tid: 0 for tid in team_ids}
-    errors: dict[int, int] = {tid: 0 for tid in team_ids}
-    errors_games: dict[int, int] = {tid: 0 for tid in team_ids}
-
-    # Boxscore batting accumulators (for wOBA)
-    woba_num: dict[int, float] = {tid: 0.0 for tid in team_ids}
-    woba_den: dict[int, int] = {tid: 0 for tid in team_ids}
-
-    # Boxscore pitching accumulators (starter + bullpen combined for FIP & K-BB%)
-    p_bf: dict[int, int] = {tid: 0 for tid in team_ids}
-    p_so: dict[int, int] = {tid: 0 for tid in team_ids}
-    p_bb: dict[int, int] = {tid: 0 for tid in team_ids}
-    p_hbp: dict[int, int] = {tid: 0 for tid in team_ids}
-    p_hr: dict[int, int] = {tid: 0 for tid in team_ids}
-    p_outs: dict[int, int] = {tid: 0 for tid in team_ids}
-
-    for game in partition.completed_regular:
-        winner_id, _ = game_winner_loser(game)
-        home_id = game.home_team_id
-        away_id = game.away_team_id
-        assert home_id is not None and away_id is not None
-        assert game.home_runs is not None and game.away_runs is not None
-
-        gp[home_id] += 1
-        gp[away_id] += 1
-        wins[winner_id] += 1
-        rs[home_id] += game.home_runs
-        ra[home_id] += game.away_runs
-        rs[away_id] += game.away_runs
-        ra[away_id] += game.home_runs
-
-        box = box_map.get(game.game_pk)
-
-        # Hits & Errors: prefer boxscore when present, otherwise use schedule linescore fields.
-        if box is not None:
-            hits[home_id] += box.home_bat_h
-            hits_games[home_id] += 1
-            hits[away_id] += box.away_bat_h
-            hits_games[away_id] += 1
-            errors[home_id] += box.home_fld_errors
-            errors_games[home_id] += 1
-            errors[away_id] += box.away_fld_errors
-            errors_games[away_id] += 1
-
-            # Batting wOBA counting stats
-            for tid, ab, h, b2, b3, hr, bb, ibb, hbp, sf in (
-                (
-                    home_id,
-                    box.home_bat_ab,
-                    box.home_bat_h,
-                    box.home_bat_2b,
-                    box.home_bat_3b,
-                    box.home_bat_hr,
-                    box.home_bat_bb,
-                    box.home_bat_ibb,
-                    box.home_bat_hbp,
-                    box.home_bat_sf,
-                ),
-                (
-                    away_id,
-                    box.away_bat_ab,
-                    box.away_bat_h,
-                    box.away_bat_2b,
-                    box.away_bat_3b,
-                    box.away_bat_hr,
-                    box.away_bat_bb,
-                    box.away_bat_ibb,
-                    box.away_bat_hbp,
-                    box.away_bat_sf,
-                ),
-            ):
-                ubb = max(0, bb - ibb)
-                singles = max(0, h - b2 - b3 - hr)
-                woba_num[tid] += (
-                    0.69 * ubb
-                    + 0.72 * hbp
-                    + 0.89 * singles
-                    + 1.27 * b2
-                    + 1.62 * b3
-                    + 2.10 * hr
-                )
-                woba_den[tid] += ab + ubb + sf + hbp
-
-            # Team Pitching (starters + bullpen combined)
-            for tid, sp_bf, bp_bf, sp_so, bp_so, sp_bb, bp_bb, sp_hbp, bp_hbp, sp_hr, bp_hr, sp_outs, bp_outs in (
-                (
-                    home_id,
-                    box.home_sp_bf, box.home_bp_bf,
-                    box.home_sp_so, box.home_bp_so,
-                    box.home_sp_bb, box.home_bp_bb,
-                    box.home_sp_hbp, box.home_bp_hbp,
-                    box.home_sp_hr, box.home_bp_hr,
-                    box.home_sp_outs, box.home_bp_outs,
-                ),
-                (
-                    away_id,
-                    box.away_sp_bf, box.away_bp_bf,
-                    box.away_sp_so, box.away_bp_so,
-                    box.away_sp_bb, box.away_bp_bb,
-                    box.away_sp_hbp, box.away_bp_hbp,
-                    box.away_sp_hr, box.away_bp_hr,
-                    box.away_sp_outs, box.away_bp_outs,
-                ),
-            ):
-                p_bf[tid] += sp_bf + bp_bf
-                p_so[tid] += sp_so + bp_so
-                p_bb[tid] += sp_bb + bp_bb
-                p_hbp[tid] += sp_hbp + bp_hbp
-                p_hr[tid] += sp_hr + bp_hr
-                p_outs[tid] += sp_outs + bp_outs
-        else:
-            if game.home_hits is not None:
-                hits[home_id] += game.home_hits
-                hits_games[home_id] += 1
-            if game.away_hits is not None:
-                hits[away_id] += game.away_hits
-                hits_games[away_id] += 1
-            if game.home_errors is not None:
-                errors[home_id] += game.home_errors
-                errors_games[home_id] += 1
-            if game.away_errors is not None:
-                errors[away_id] += game.away_errors
-                errors_games[away_id] += 1
-
-    out: dict[int, TeamAggregateStats] = {}
-    for tid in team_ids:
-        g_cnt = gp[tid]
-        if g_cnt == 0:
-            out[tid] = TeamAggregateStats(games_played=0)
-            continue
-
-        ip = p_outs[tid] / 3.0
-        out[tid] = TeamAggregateStats(
-            games_played=g_cnt,
-            win_pct=wins[tid] / g_cnt,
-            runs_per_game=rs[tid] / g_cnt,
-            runs_allowed_per_game=ra[tid] / g_cnt,
-            run_diff_per_game=(rs[tid] - ra[tid]) / g_cnt,
-            hits_per_game=(hits[tid] / hits_games[tid]) if hits_games[tid] > 0 else None,
-            errors_per_game=(errors[tid] / errors_games[tid]) if errors_games[tid] > 0 else None,
-            woba=(woba_num[tid] / woba_den[tid]) if woba_den[tid] > 0 else None,
-            pitch_fip=(
-                (13.0 * p_hr[tid] + 3.0 * (p_bb[tid] + p_hbp[tid]) - 2.0 * p_so[tid]) / ip + FIP_CONSTANT
-                if ip > 0.0
-                else None
-            ),
-            pitch_k_bb_pct=((p_so[tid] - p_bb[tid]) / p_bf[tid]) if p_bf[tid] > 0 else None,
-        )
-    return out
 
 
 def get_opening_day(games: Sequence[Game]) -> str:

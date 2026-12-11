@@ -57,7 +57,6 @@ from pipeline.state import (
     GamePartition,
     SeasonPhase,
     derive_standings,
-    derive_team_stats,
     determine_season_phase,
     get_opening_day,
     get_upcoming_window_games,
@@ -73,6 +72,7 @@ from pipeline.storage import (
     archive_boxscores_key,
     archive_games_key,
 )
+from pipeline.team_stats import derive_team_stats
 
 logger = logging.getLogger(__name__)
 
@@ -460,11 +460,13 @@ def run_backfill_season(
     seed: int = 42,
     generated_at: str | None = None,
     force: bool = False,
+    overwrite_live: bool = False,
     progress_fn: Callable[[int, int, str, SeasonPhase], None] | None = None,
 ) -> list[DailyRunResult]:
     """Backfill an archived season day by day, reading Parquet archives once into memory.
 
-    Preserves any existing `snapshot_origin == "live"` snapshots unless `force=True`.
+    Preserves any existing `snapshot_origin == "live"` snapshots unless
+    `overwrite_live=True` (or `force=True`).
     """
     if not storage.exists(archive_games_key(season)):
         raise FileNotFoundError(
@@ -493,6 +495,16 @@ def run_backfill_season(
     season_boxscores: dict[int, GameBoxscore] = {}
     if storage.exists(archive_boxscores_key(season)):
         season_boxscores = load_archived_boxscores(season, storage)
+        final_reg_pks = {g.game_pk for g in season_games if g.game_type == "R" and g.status == "final"}
+        covered = len(final_reg_pks.intersection(season_boxscores.keys()))
+        if final_reg_pks and covered < len(final_reg_pks):
+            logger.warning(
+                "Partial boxscore archive for season %d: %d/%d (%.1f%%) final regular-season games covered.",
+                season,
+                covered,
+                len(final_reg_pks),
+                (covered / len(final_reg_pks)) * 100.0,
+            )
     else:
         logger.warning(
             "Missing %s in storage during backfill; boxscore-based models and stats will degrade.",
@@ -510,6 +522,7 @@ def run_backfill_season(
             prior={"target_season": season, "team_ids": team_id_list},
         )
 
+    allow_overwrite_live = overwrite_live or force
     results: list[DailyRunResult] = []
     total_days = len(all_dates)
 
@@ -526,7 +539,7 @@ def run_backfill_season(
                 as_of_date=as_of_str,
             )
 
-        if not force and existing_snapshot_origin(storage, as_of_str) == "live":
+        if not allow_overwrite_live and existing_snapshot_origin(storage, as_of_str) == "live":
             logger.info("Preserving existing live snapshot on %s during backfill.", as_of_str)
             results.append(
                 DailyRunResult(
@@ -534,7 +547,7 @@ def run_backfill_season(
                     season=season,
                     season_phase=season_phase,
                     published=False,
-                    skipped_reason="Preserved existing live snapshot (pass --force to overwrite)",
+                    skipped_reason="Preserved existing live snapshot (pass --overwrite-live to overwrite)",
                 )
             )
             if progress_fn is not None:
@@ -657,6 +670,11 @@ def main(
         help="Bypass offseason no-op guard, live-snapshot backfill protection, or incomplete-season archive guard.",
     )
     parser.add_argument(
+        "--overwrite-live",
+        action="store_true",
+        help="Backfill only: overwrite existing live snapshots without bypassing archive guards.",
+    )
+    parser.add_argument(
         "--storage",
         choices=("local", "r2"),
         default=os.environ.get("MLB_STORAGE_BACKEND", "local"),
@@ -748,6 +766,7 @@ def main(
                 n_sims=args.n_sims,
                 seed=args.seed,
                 force=args.force,
+                overwrite_live=args.overwrite_live,
                 progress_fn=_log_progress,
             )
             published_count = sum(1 for r in results if r.published)

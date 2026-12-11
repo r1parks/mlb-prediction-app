@@ -98,6 +98,8 @@ class StarterPitcherPredictor(IncrementalPredictor):
         last_season_map: dict[int, int],
         entity_id: int,
         season: int | None,
+        *,
+        commit: bool = True,
     ) -> np.ndarray:
         st = store.get(entity_id)
         if st is None:
@@ -106,8 +108,9 @@ class StarterPitcherPredictor(IncrementalPredictor):
             ls = last_season_map[entity_id]
             if season > ls:
                 st = st * (self.params.season_carry ** (season - ls))
-                store[entity_id] = st
-                last_season_map[entity_id] = season
+                if commit:
+                    store[entity_id] = st
+                    last_season_map[entity_id] = season
         return st
 
     def _advance_league_season(self, season: int) -> None:
@@ -152,7 +155,9 @@ class StarterPitcherPredictor(IncrementalPredictor):
     def get_pitcher_rating(self, pitcher_id: int, *, season: int | None = None) -> float:
         """Return log-odds quality score for `pitcher_id` relative to league average (0.0 = avg)."""
         eff_season = season if season is not None else self._last_season
-        st = self._decay_entity(self._sp_state, self._sp_last_season, pitcher_id, eff_season)
+        st = self._decay_entity(
+            self._sp_state, self._sp_last_season, pitcher_id, eff_season, commit=False
+        )
         avg_score = self._pitcher_score(self._rates_from_vec(np.zeros(6, dtype=np.float64)))
         return self._pitcher_score(self._rates_from_vec(st)) - avg_score
 
@@ -249,14 +254,14 @@ class StarterPitcherPredictor(IncrementalPredictor):
         away_sp = int(ctx["away_starter_id"]) if (ctx and ctx.get("away_starter_id") is not None) else None
 
         st_h = (
-            self._decay_entity(self._sp_state, self._sp_last_season, home_sp, season)
+            self._decay_entity(self._sp_state, self._sp_last_season, home_sp, season, commit=False)
             if home_sp is not None
-            else self._decay_entity(self._rot_state, self._rot_last_season, home_id, season)
+            else self._decay_entity(self._rot_state, self._rot_last_season, home_id, season, commit=False)
         )
         st_a = (
-            self._decay_entity(self._sp_state, self._sp_last_season, away_sp, season)
+            self._decay_entity(self._sp_state, self._sp_last_season, away_sp, season, commit=False)
             if away_sp is not None
-            else self._decay_entity(self._rot_state, self._rot_last_season, away_id, season)
+            else self._decay_entity(self._rot_state, self._rot_last_season, away_id, season, commit=False)
         )
 
         score_diff = self._pitcher_score(self._rates_from_vec(st_h)) - self._pitcher_score(
@@ -272,7 +277,9 @@ class StarterPitcherPredictor(IncrementalPredictor):
         avg_score = self._pitcher_score(self._rates_from_vec(np.zeros(6, dtype=np.float64)))
         out: dict[int, dict[str, float]] = {}
         for tid in sorted(self._rot_state.keys()):
-            st = self._decay_entity(self._rot_state, self._rot_last_season, tid, self._last_season)
+            st = self._decay_entity(
+                self._rot_state, self._rot_last_season, tid, self._last_season, commit=False
+            )
             rates = self._rates_from_vec(st)
             out[tid] = {
                 "rot_score": round(self._pitcher_score(rates) - avg_score, 4),

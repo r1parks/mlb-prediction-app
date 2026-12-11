@@ -183,6 +183,10 @@ def test_pre_serialization_validators_catch_all_invariant_violations() -> None:
 
 
 def test_publish_snapshot_enforces_index_last_order_and_revision_bumps(tmp_path: Path) -> None:
+    from pipeline.export.validators import validate_json_schema
+    from pipeline.model.strength import compute_strength_ratings
+    from pipeline.team_stats import derive_team_stats
+
     games_2024, teams_raw = _load_2024_games_and_teams()
     teams = normalize_teams(teams_raw, season=2024)
     teams_by_id = {t.team_id: t for t in teams}
@@ -191,12 +195,22 @@ def test_publish_snapshot_enforces_index_last_order_and_revision_bumps(tmp_path:
     elo = BasicEloPredictor()
     elo.fit(partition.completed_regular, prior={"as_of_date": "2024-07-01"})
     sim = simulate_season(standings, partition, elo, "regular_season", n_sims=200, seed=42)
+    strength_ratings = compute_strength_ratings(sorted(teams_by_id.keys()), elo, season=2024, as_of_date="2024-07-01")
+    team_stats = derive_team_stats(teams, partition)
 
     rec_storage = _RecordingStorage(LocalStorage(tmp_path))
     ts1 = "2024-07-01T09:00:00Z"
     standings_json = build_standings_payload(
-        standings, sim, elo.get_team_metrics(), generated_at=ts1, snapshot_origin="live", model_version="elo-v1"
+        standings,
+        sim,
+        elo.get_team_metrics(),
+        generated_at=ts1,
+        snapshot_origin="live",
+        model_version="elo-v1",
+        strength_ratings=strength_ratings,
+        team_stats=team_stats,
     )
+    validate_json_schema(standings_json, "StandingsSnapshot")
     games_json = build_games_payload(
         [], {}, teams_by_id, as_of_date="2024-07-01", season_phase="regular_season", generated_at=ts1, snapshot_origin="live"
     )
@@ -220,6 +234,8 @@ def test_publish_snapshot_enforces_index_last_order_and_revision_bumps(tmp_path:
 
 
 def test_end_to_end_mock_api_all_four_phases_auto_archive_and_offseason_noop(tmp_path: Path) -> None:
+    from pipeline.export.validators import validate_json_schema
+
     games_2024, teams_raw = _load_2024_games_and_teams()
     raw_sched_2024 = _games_to_raw_schedule(games_2024)
     provider = _MockSeasonProvider({2024: teams_raw}, {2024: raw_sched_2024})
@@ -235,7 +251,9 @@ def test_end_to_end_mock_api_all_four_phases_auto_archive_and_offseason_noop(tmp
     )
     assert r_pre.published and r_pre.season == 2024 and r_pre.season_phase == "preseason"
     st_pre = json.loads(storage.read_bytes(snapshot_standings_key("2024-03-10")))
+    validate_json_schema(st_pre, "StandingsSnapshot")
     assert all(t["wins"] == 0 and t["losses"] == 0 for t in st_pre["teams"])
+    assert all(t["team_stats"]["games_played"] == 0 and t["team_stats"]["win_pct"] is None for t in st_pre["teams"])
 
     # 2. Regular season (2024-07-01)
     r_reg = run_single_date(
@@ -247,6 +265,14 @@ def test_end_to_end_mock_api_all_four_phases_auto_archive_and_offseason_noop(tmp
     )
     assert r_reg.published and r_reg.season_phase == "regular_season"
     assert r_reg.upcoming_games_count > 0
+    st_reg = json.loads(storage.read_bytes(snapshot_standings_key("2024-07-01")))
+    validate_json_schema(st_reg, "StandingsSnapshot")
+    assert any(abs(t["strength_rating"] - 0.5) > 0.01 for t in st_reg["teams"])
+    assert all(
+        t["team_stats"]["games_played"] == t["wins"] + t["losses"]
+        and t["team_stats"]["runs_per_game"] is not None
+        for t in st_reg["teams"]
+    )
 
     # 3. Postseason (2024-10-01)
     r_post = run_single_date(
