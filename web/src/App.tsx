@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   GamesSnapshot,
   IsoDate,
@@ -13,13 +13,15 @@ import {
 import {
   HOME_UPCOMING_DAYS,
   filterGamesWithinDays,
-  findNearestDate,
   getDoubleheaderLabels,
   isSnapshotStale,
 } from "./lib/format";
 import {
   buildAppUrl,
+  findTeamByAbbr,
   parseCurrentRoute,
+  resolveDateChangeRoute,
+  resolveSnapshotTarget,
   type AppRoute,
 } from "./lib/routing";
 import { Header, type ActiveTab } from "./components/Header";
@@ -30,8 +32,29 @@ import { UpcomingGames } from "./components/UpcomingGames";
 import { TeamPage } from "./components/TeamPage";
 import { MatchupPage } from "./components/MatchupPage";
 
+const INDEX_REFRESH_MIN_INTERVAL_MS = 5 * 60 * 1000;
+
 function isAbortError(err: unknown): boolean {
   return err instanceof DOMException && err.name === "AbortError";
+}
+
+function indexChanged(prev: SnapshotIndex | null, next: SnapshotIndex): boolean {
+  if (!prev) return true;
+  return (
+    prev.latest_date !== next.latest_date ||
+    prev.latest_revision !== next.latest_revision ||
+    prev.dates.length !== next.dates.length
+  );
+}
+
+function routeToTarget(route: AppRoute) {
+  if (route.kind === "team") {
+    return { kind: "team" as const, abbr: route.abbr };
+  }
+  if (route.kind === "game") {
+    return { kind: "game" as const, gamePk: route.gamePk };
+  }
+  return { kind: "home" as const };
 }
 
 function LoadingSkeleton() {
@@ -54,27 +77,24 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(() => parseCurrentRoute());
   const [activeTab, setActiveTab] = useState<ActiveTab>("standings");
   const [retryCount, setRetryCount] = useState(0);
+  const [fallbackNotice, setFallbackNotice] = useState<{
+    requestedDate: IsoDate;
+    resolvedDate: IsoDate;
+  } | null>(null);
 
   const [index, setIndex] = useState<SnapshotIndex | null>(null);
   const [indexLoading, setIndexLoading] = useState(true);
   const [indexError, setIndexError] = useState<string | null>(null);
+  const lastIndexFetchAtRef = useRef<number>(0);
 
   const [standings, setStandings] = useState<StandingsSnapshot | null>(null);
   const [games, setGames] = useState<GamesSnapshot | null>(null);
   const [snapshotLoading, setSnapshotLoading] = useState(false);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
 
-  // Cleanly redirect legacy /historical?date=... URLs to universal /?date=...
-  useEffect(() => {
-    if (route.kind === "home" && route.legacyHistorical) {
-      const normalizedUrl = buildAppUrl({ kind: "home" }, route.requestedDate);
-      window.history.replaceState(null, "", normalizedUrl);
-      setRoute({ kind: "home", requestedDate: route.requestedDate });
-    }
-  }, [route]);
-
   useEffect(() => {
     const handlePopState = () => {
+      setFallbackNotice(null);
       setRoute(parseCurrentRoute());
     };
     window.addEventListener("popstate", handlePopState);
@@ -88,6 +108,7 @@ export function App() {
 
     fetchSnapshotIndex(controller.signal)
       .then((data) => {
+        lastIndexFetchAtRef.current = Date.now();
         setIndex(data);
         setIndexLoading(false);
       })
@@ -102,46 +123,74 @@ export function App() {
     return () => controller.abort();
   }, [retryCount]);
 
-  const resolvedTarget = useMemo(() => {
-    if (!index) {
-      return {
-        effectiveDate: null as IsoDate | null,
-        nearestDate: null as IsoDate | null,
-        revision: undefined as string | undefined,
-        isHistorical: false,
-      };
-    }
+  // Re-fetch snapshot index when a backgrounded tab becomes visible again (>= 5 min elapsed)
+  // so tabs left open overnight pick up newly published daily runs automatically.
+  useEffect(() => {
+    let activeController: AbortController | null = null;
 
-    const req = route.requestedDate;
-    if (req === null) {
-      return {
-        effectiveDate: index.latest_date,
-        nearestDate: null,
-        revision: index.latest_revision,
-        isHistorical: false,
-      };
-    }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastIndexFetchAtRef.current < INDEX_REFRESH_MIN_INTERVAL_MS) {
+        return;
+      }
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
 
-    if (index.dates.includes(req)) {
-      return {
-        effectiveDate: req,
-        nearestDate: null,
-        revision: req === index.latest_date ? index.latest_revision : undefined,
-        isHistorical: req !== index.latest_date,
-      };
-    }
-
-    const nearest = findNearestDate(index.dates, req) ?? index.latest_date;
-    return {
-      effectiveDate: nearest,
-      nearestDate: nearest,
-      revision: nearest === index.latest_date ? index.latest_revision : undefined,
-      isHistorical: true,
+      fetchSnapshotIndex(controller.signal)
+        .then((fresh) => {
+          lastIndexFetchAtRef.current = Date.now();
+          setIndex((prev) => (indexChanged(prev, fresh) ? fresh : prev));
+        })
+        .catch(() => {
+          // Silent background refresh failure; keep existing state intact.
+        });
     };
-  }, [index, route.requestedDate]);
 
-  // Preserve ?date= across all in-app navigation whenever viewing a pinned historical date.
-  const pinnedDate: IsoDate | null = route.requestedDate;
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      activeController?.abort();
+    };
+  }, []);
+
+  const resolvedTarget = useMemo(
+    () => resolveSnapshotTarget(index, route.requestedDate),
+    [index, route.requestedDate]
+  );
+
+  // Normalize legacy /historical URLs and unresolved or latest ?date= params via replaceState
+  // so browser history and shared links always reflect the canonical resolved snapshot date.
+  useEffect(() => {
+    const isLegacy = route.kind === "home" && Boolean(route.legacyHistorical);
+    if (!isLegacy && !resolvedTarget.shouldNormalizeUrl) return;
+
+    const target = routeToTarget(route);
+    const canonicalPinned = index ? resolvedTarget.pinnedDate : route.requestedDate;
+    const normalizedUrl = buildAppUrl(target, canonicalPinned);
+    if (`${window.location.pathname}${window.location.search}` !== normalizedUrl) {
+      window.history.replaceState(null, "", normalizedUrl);
+    }
+
+    if (resolvedTarget.fallbackFromDate && resolvedTarget.effectiveDate) {
+      setFallbackNotice({
+        requestedDate: resolvedTarget.fallbackFromDate,
+        resolvedDate: resolvedTarget.effectiveDate,
+      });
+    }
+
+    const nextRoute: AppRoute =
+      route.kind === "team"
+        ? { kind: "team", abbr: route.abbr, requestedDate: canonicalPinned }
+        : route.kind === "game"
+          ? { kind: "game", gamePk: route.gamePk, requestedDate: canonicalPinned }
+          : { kind: "home", requestedDate: canonicalPinned };
+
+    setRoute(nextRoute);
+  }, [route, index, resolvedTarget]);
+
+  // Preserve canonical ?date= across all in-app navigation whenever viewing a historical date.
+  const pinnedDate: IsoDate | null = resolvedTarget.pinnedDate;
 
   useEffect(() => {
     const targetDate = resolvedTarget.effectiveDate;
@@ -173,13 +222,7 @@ export function App() {
   }, [resolvedTarget.effectiveDate, resolvedTarget.revision, retryCount]);
 
   const pushRoute = useCallback((nextRoute: AppRoute, scrollTop: boolean) => {
-    const target =
-      nextRoute.kind === "home"
-        ? ({ kind: "home" } as const)
-        : nextRoute.kind === "team"
-          ? ({ kind: "team", abbr: nextRoute.abbr } as const)
-          : ({ kind: "game", gamePk: nextRoute.gamePk } as const);
-    const nextUrl = buildAppUrl(target, nextRoute.requestedDate);
+    const nextUrl = buildAppUrl(routeToTarget(nextRoute), nextRoute.requestedDate);
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
       window.history.pushState(null, "", nextUrl);
     }
@@ -190,11 +233,13 @@ export function App() {
   }, []);
 
   const navigateHome = useCallback(() => {
+    setFallbackNotice(null);
     pushRoute({ kind: "home", requestedDate: pinnedDate }, true);
   }, [pushRoute, pinnedDate]);
 
   const navigateTeam = useCallback(
     (abbr: string) => {
+      setFallbackNotice(null);
       pushRoute(
         { kind: "team", abbr: abbr.toUpperCase(), requestedDate: pinnedDate },
         true
@@ -205,6 +250,7 @@ export function App() {
 
   const navigateGame = useCallback(
     (gamePk: number) => {
+      setFallbackNotice(null);
       pushRoute({ kind: "game", gamePk, requestedDate: pinnedDate }, true);
     },
     [pushRoute, pinnedDate]
@@ -212,36 +258,19 @@ export function App() {
 
   const navigateDate = useCallback(
     (nextDate: IsoDate) => {
+      setFallbackNotice(null);
       const nextRequested =
         index && nextDate === index.latest_date ? null : nextDate;
-      if (route.kind === "team") {
-        pushRoute(
-          { kind: "team", abbr: route.abbr, requestedDate: nextRequested },
-          false
-        );
-      } else if (route.kind === "game") {
-        pushRoute(
-          { kind: "game", gamePk: route.gamePk, requestedDate: nextRequested },
-          false
-        );
-      } else {
-        pushRoute({ kind: "home", requestedDate: nextRequested }, false);
-      }
+      const nextRoute = resolveDateChangeRoute(route, nextRequested);
+      pushRoute(nextRoute, route.kind === "game");
     },
     [index, route, pushRoute]
   );
 
   const navigateReturnLatest = useCallback(() => {
-    if (route.kind === "team") {
-      pushRoute({ kind: "team", abbr: route.abbr, requestedDate: null }, false);
-    } else if (route.kind === "game") {
-      pushRoute(
-        { kind: "game", gamePk: route.gamePk, requestedDate: null },
-        false
-      );
-    } else {
-      pushRoute({ kind: "home", requestedDate: null }, false);
-    }
+    setFallbackNotice(null);
+    const nextRoute = resolveDateChangeRoute(route, null);
+    pushRoute(nextRoute, route.kind === "game");
   }, [route, pushRoute]);
 
   const handleRetry = useCallback(() => {
@@ -252,16 +281,6 @@ export function App() {
     if (!games) return [];
     return filterGamesWithinDays(games.games, games.as_of_date, HOME_UPCOMING_DAYS);
   }, [games]);
-
-  const teamsByAbbr = useMemo(() => {
-    const map = new Map<string, StandingsSnapshot["teams"][number]>();
-    if (standings) {
-      for (const t of standings.teams) {
-        map.set(t.abbr.toUpperCase(), t);
-      }
-    }
-    return map;
-  }, [standings]);
 
   const teamsById = useMemo(() => {
     const map = new Map<number, StandingsSnapshot["teams"][number]>();
@@ -277,8 +296,10 @@ export function App() {
     return games ? getDoubleheaderLabels(games.games) : new Map<number, "G1" | "G2">();
   }, [games]);
 
-  const activeTeam =
-    route.kind === "team" ? teamsByAbbr.get(route.abbr.toUpperCase()) ?? null : null;
+  const activeTeam = useMemo(() => {
+    if (route.kind !== "team" || !standings) return null;
+    return findTeamByAbbr(standings.teams, route.abbr);
+  }, [route, standings]);
 
   const activeGame =
     route.kind === "game" && games
@@ -302,9 +323,10 @@ export function App() {
         : `Game #${route.gamePk}`;
       document.title = `${label} — MLB Predictions${dateSuffix}`;
     } else {
-      document.title = resolvedTarget.isHistorical && resolvedTarget.effectiveDate
-        ? `MLB Predictions — ${resolvedTarget.effectiveDate}`
-        : "MLB Predictions — Standings & Game Win Probabilities";
+      document.title =
+        resolvedTarget.isHistorical && resolvedTarget.effectiveDate
+          ? `MLB Predictions — ${resolvedTarget.effectiveDate}`
+          : "MLB Predictions — Standings & Game Win Probabilities";
     }
   }, [route, activeTeam, activeGame, resolvedTarget]);
 
@@ -327,6 +349,11 @@ export function App() {
     !resolvedTarget.isHistorical &&
     standings !== null &&
     isSnapshotStale(standings.generated_at, standings.season_phase);
+
+  const activeFallbackFromDate =
+    fallbackNotice && fallbackNotice.resolvedDate === resolvedTarget.effectiveDate
+      ? fallbackNotice.requestedDate
+      : resolvedTarget.fallbackFromDate;
 
   const dataBaseUrl = getDataBaseUrl();
 
@@ -451,18 +478,39 @@ export function App() {
             <StaleBanner generatedAt={standings.generated_at} />
           )}
 
-          {resolvedTarget.isHistorical &&
-            index &&
+          {resolvedTarget.isHistorical && resolvedTarget.effectiveDate && (
+            <HistoricalBanner
+              selectedDate={resolvedTarget.effectiveDate}
+              fallbackFromDate={activeFallbackFromDate}
+              snapshotOrigin={standings?.snapshot_origin ?? null}
+              onReturnLive={navigateReturnLatest}
+            />
+          )}
+
+          {!resolvedTarget.isHistorical &&
+            activeFallbackFromDate &&
             resolvedTarget.effectiveDate && (
-              <HistoricalBanner
-                availableDates={index.dates}
-                selectedDate={resolvedTarget.effectiveDate}
-                requestedDate={route.requestedDate}
-                nearestDate={resolvedTarget.nearestDate}
-                snapshotOrigin={standings?.snapshot_origin ?? null}
-                onSelectDate={navigateDate}
-                onReturnLive={navigateReturnLatest}
-              />
+              <section
+                id="latest-fallback-banner"
+                className="banner banner--historical"
+                role="status"
+              >
+                <div className="historical-info">
+                  <span>
+                    No snapshot exists for{" "}
+                    <strong>{activeFallbackFromDate}</strong>. Showing the latest
+                    available snapshot (
+                    <strong>{resolvedTarget.effectiveDate}</strong>).
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setFallbackNotice(null)}
+                >
+                  Dismiss
+                </button>
+              </section>
             )}
 
           {errorMessage ? (

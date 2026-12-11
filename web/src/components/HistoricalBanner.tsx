@@ -2,27 +2,18 @@ import type { IsoDate, SnapshotOrigin } from "../types";
 import { formatIsoDateLong } from "../lib/format";
 
 interface HistoricalBannerProps {
-  availableDates: readonly IsoDate[];
   selectedDate: IsoDate;
-  requestedDate: IsoDate | null;
-  nearestDate: IsoDate | null;
+  fallbackFromDate: IsoDate | null;
   snapshotOrigin: SnapshotOrigin | null;
-  onSelectDate: (date: IsoDate) => void;
   onReturnLive: () => void;
 }
 
 export function HistoricalBanner({
-  availableDates,
   selectedDate,
-  requestedDate,
-  nearestDate,
+  fallbackFromDate,
   snapshotOrigin,
-  onSelectDate,
   onReturnLive,
 }: HistoricalBannerProps) {
-  const isMissingRequested =
-    requestedDate !== null && !availableDates.includes(requestedDate);
-
   return (
     <section
       id="historical-banner"
@@ -57,19 +48,12 @@ export function HistoricalBanner({
         </button>
       </div>
 
-      {isMissingRequested && nearestDate && (
+      {fallbackFromDate && (
         <div className="historical-missing-alert" role="alert">
           <span>
-            No snapshot exists for <strong>{requestedDate}</strong>. Showing the nearest
-            available date (<strong>{nearestDate}</strong>).
+            No snapshot exists for <strong>{fallbackFromDate}</strong>. Showing the nearest
+            available date (<strong>{selectedDate}</strong>).
           </span>
-          <button
-            type="button"
-            className="secondary-btn"
-            onClick={() => onSelectDate(nearestDate)}
-          >
-            Jump to {nearestDate}
-          </button>
         </div>
       )}
     </section>

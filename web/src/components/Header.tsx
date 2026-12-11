@@ -1,7 +1,11 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { IsoDate, StandingsSnapshot } from "../types";
 import { formatGeneratedAt, formatPhaseLabel } from "../lib/format";
+import { isDateInputInBounds } from "../lib/routing";
 
 export type ActiveTab = "standings" | "games";
+
+const DATE_INPUT_DEBOUNCE_MS = 300;
 
 interface HeaderProps {
   standings: StandingsSnapshot | null;
@@ -44,6 +48,51 @@ export function Header({
     currentIdx >= 0 && currentIdx < availableDates.length - 1
       ? availableDates[currentIdx + 1]
       : null;
+
+  const [draftDate, setDraftDate] = useState<string>(selectedDate ?? "");
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearDebounce = useCallback(() => {
+    if (debounceTimerRef.current !== null) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    clearDebounce();
+    setDraftDate(selectedDate ?? "");
+  }, [selectedDate, clearDebounce]);
+
+  useEffect(() => clearDebounce, [clearDebounce]);
+
+  const commitDraftDate = useCallback(
+    (candidate: string) => {
+      clearDebounce();
+      if (isDateInputInBounds(candidate, minDate, maxDate)) {
+        if (candidate !== selectedDate) {
+          onSelectDate(candidate);
+        }
+      } else {
+        setDraftDate(selectedDate ?? "");
+      }
+    },
+    [clearDebounce, minDate, maxDate, selectedDate, onSelectDate]
+  );
+
+  const handleDateChange = (nextValue: string) => {
+    setDraftDate(nextValue);
+    clearDebounce();
+    if (
+      isDateInputInBounds(nextValue, minDate, maxDate) &&
+      nextValue !== selectedDate
+    ) {
+      debounceTimerRef.current = setTimeout(() => {
+        debounceTimerRef.current = null;
+        onSelectDate(nextValue);
+      }, DATE_INPUT_DEBOUNCE_MS);
+    }
+  };
 
   return (
     <header className="site-header">
@@ -92,7 +141,10 @@ export function Header({
                   type="button"
                   className="header-date-step"
                   disabled={!prevDate}
-                  onClick={() => prevDate && onSelectDate(prevDate)}
+                  onClick={() => {
+                    clearDebounce();
+                    if (prevDate) onSelectDate(prevDate);
+                  }}
                   aria-label="Previous available snapshot date"
                   title="Previous date"
                 >
@@ -102,12 +154,20 @@ export function Header({
                   id="header-date-input"
                   type="date"
                   className="header-date-input tabular"
-                  value={selectedDate}
+                  value={draftDate}
                   min={minDate}
                   max={maxDate}
                   aria-label="Select snapshot date"
-                  onChange={(e) => {
-                    if (e.target.value) onSelectDate(e.target.value);
+                  onChange={(e) => handleDateChange(e.target.value)}
+                  onBlur={() => commitDraftDate(draftDate)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      commitDraftDate(draftDate);
+                    } else if (e.key === "Escape") {
+                      clearDebounce();
+                      setDraftDate(selectedDate ?? "");
+                    }
                   }}
                 />
                 <button
@@ -115,7 +175,10 @@ export function Header({
                   type="button"
                   className="header-date-step"
                   disabled={!nextDate}
-                  onClick={() => nextDate && onSelectDate(nextDate)}
+                  onClick={() => {
+                    clearDebounce();
+                    if (nextDate) onSelectDate(nextDate);
+                  }}
                   aria-label="Next available snapshot date"
                   title="Next date"
                 >
@@ -126,7 +189,10 @@ export function Header({
                     id="header-latest-btn"
                     type="button"
                     className="header-latest-btn"
-                    onClick={onReturnLatest}
+                    onClick={() => {
+                      clearDebounce();
+                      onReturnLatest();
+                    }}
                   >
                     Latest
                   </button>

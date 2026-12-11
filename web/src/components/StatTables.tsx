@@ -89,7 +89,8 @@ export function StatTables(props: StatTablesProps) {
                   awayVal,
                   homeVal,
                   metric.direction,
-                  metric.fullScale
+                  metric.fullScale,
+                  metric.displayDecimals
                 );
                 return (
                   <tr key={metric.id}>

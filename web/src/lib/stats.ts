@@ -20,6 +20,8 @@ export interface StatMetricSpec {
   direction: StatDirection;
   /** Difference magnitude corresponding to 100% green gradient intensity. */
   fullScale: number;
+  /** Decimal precision matching the formatted display value so displayed ties stay neutral. */
+  displayDecimals: number;
   getValue: (team: TeamStanding) => number | null;
   format: (team: TeamStanding) => string;
 }
@@ -50,6 +52,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "W–L (Win %)",
         direction: "higher",
         fullScale: 0.25,
+        displayDecimals: 3,
         getValue: (t) => {
           const ts = getTeamStats(t);
           if (ts && ts.win_pct !== null) return ts.win_pct;
@@ -69,6 +72,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Strength Rating",
         direction: "higher",
         fullScale: 0.15,
+        displayDecimals: 3,
         getValue: (t) => getStrengthRating(t),
         format: (t) => formatPercent(getStrengthRating(t)),
       },
@@ -77,6 +81,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Proj W–L",
         direction: "higher",
         fullScale: 24,
+        displayDecimals: 1,
         getValue: (t) => t.proj_wins,
         format: (t) => formatExpectedRecord(t.proj_wins, t.proj_losses),
       },
@@ -85,6 +90,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Div %",
         direction: "higher",
         fullScale: 0.65,
+        displayDecimals: 3,
         getValue: (t) => t.div_prob,
         format: (t) => formatPercent(t.div_prob),
       },
@@ -93,6 +99,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Playoff %",
         direction: "higher",
         fullScale: 0.65,
+        displayDecimals: 3,
         getValue: (t) => t.playoff_prob,
         format: (t) => formatPercent(t.playoff_prob),
       },
@@ -101,6 +108,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "WS %",
         direction: "higher",
         fullScale: 0.2,
+        displayDecimals: 3,
         getValue: (t) => t.ws_prob,
         format: (t) => formatPercent(t.ws_prob),
       },
@@ -115,6 +123,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Runs / G",
         direction: "higher",
         fullScale: 1.5,
+        displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.runs_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.runs_per_game),
       },
@@ -123,6 +132,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Hits / G",
         direction: "higher",
         fullScale: 1.8,
+        displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.hits_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.hits_per_game),
       },
@@ -131,6 +141,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "wOBA",
         direction: "higher",
         fullScale: 0.05,
+        displayDecimals: 3,
         getValue: (t) => getTeamStats(t)?.woba ?? null,
         format: (t) => formatWoba(getTeamStats(t)?.woba),
       },
@@ -145,6 +156,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Runs Allowed / G",
         direction: "lower",
         fullScale: 1.5,
+        displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.runs_allowed_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.runs_allowed_per_game),
       },
@@ -153,6 +165,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Run Diff / G",
         direction: "higher",
         fullScale: 2.2,
+        displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.run_diff_per_game ?? null,
         format: (t) => formatSignedPerGame(getTeamStats(t)?.run_diff_per_game),
       },
@@ -161,6 +174,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "FIP",
         direction: "lower",
         fullScale: 1.1,
+        displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.pitch_fip ?? null,
         format: (t) => formatFip(getTeamStats(t)?.pitch_fip),
       },
@@ -169,6 +183,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "K–BB%",
         direction: "higher",
         fullScale: 0.08,
+        displayDecimals: 3,
         getValue: (t) => getTeamStats(t)?.pitch_k_bb_pct ?? null,
         format: (t) => formatSignedPercent(getTeamStats(t)?.pitch_k_bb_pct),
       },
@@ -177,6 +192,7 @@ export const SHARED_STAT_GROUPS: readonly StatTableGroup[] = [
         label: "Errors / G",
         direction: "lower",
         fullScale: 0.35,
+        displayDecimals: 2,
         getValue: (t) => getTeamStats(t)?.errors_per_game ?? null,
         format: (t) => formatPerGame(getTeamStats(t)?.errors_per_game),
       },
@@ -191,16 +207,22 @@ export interface ComparisonHighlight {
   homeStyle?: CSSProperties;
 }
 
+function roundToDecimals(value: number, decimals: number): number {
+  const factor = Math.pow(10, decimals);
+  return Math.round(value * factor) / factor;
+}
+
 /**
  * Compute continuous green-gradient cell highlighting for the better stat in a matchup row.
  * Close stats get a subtle pale green; larger edges scale smoothly to a brighter green.
- * Ties and missing/preseason ("—") values stay neutral.
+ * Ties (including ties at displayed precision) and missing/preseason ("—") values stay neutral.
  */
 export function computeMatchupHighlight(
   awayVal: number | null,
   homeVal: number | null,
   direction: StatDirection,
-  fullScale: number
+  fullScale: number,
+  displayDecimals?: number
 ): ComparisonHighlight {
   if (
     awayVal === null ||
@@ -211,12 +233,17 @@ export function computeMatchupHighlight(
     return { winner: "tie", intensity: 0 };
   }
 
-  const diff = Math.abs(awayVal - homeVal);
+  const awayCmp =
+    displayDecimals !== undefined ? roundToDecimals(awayVal, displayDecimals) : awayVal;
+  const homeCmp =
+    displayDecimals !== undefined ? roundToDecimals(homeVal, displayDecimals) : homeVal;
+
+  const diff = Math.abs(awayCmp - homeCmp);
   if (diff < 1e-9 || fullScale <= 0) {
     return { winner: "tie", intensity: 0 };
   }
 
-  const awayWins = direction === "higher" ? awayVal > homeVal : awayVal < homeVal;
+  const awayWins = direction === "higher" ? awayCmp > homeCmp : awayCmp < homeCmp;
   const rawIntensity = Math.min(1, diff / fullScale);
   // Smooth perceptual ramp from pale green (0.08 alpha) to vibrant green (0.50 alpha)
   const alpha = 0.08 + 0.42 * Math.pow(rawIntensity, 0.85);
