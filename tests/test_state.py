@@ -254,8 +254,9 @@ def test_stale_uncancelled_postponed_game_after_postseason_starts_warns_and_adva
 def test_upcoming_window_games_handles_backfill_and_west_coast_suspended_resumptions() -> None:
     games = [
         _make_game(1, game_date="2024-08-24", status="scheduled"),
-        _make_game(2, game_date="2024-08-30", status="scheduled"),  # +6 days (inclusive)
-        _make_game(3, game_date="2024-08-31", status="scheduled"),  # +7 days (outside)
+        _make_game(2, game_date="2024-08-30", status="scheduled"),  # +6 days (inside 7d & 14d)
+        _make_game(3, game_date="2024-09-06", status="scheduled"),  # +13 days (inside 14d, outside 7d)
+        _make_game(4, game_date="2024-09-07", status="scheduled"),  # +14 days (outside 14d)
         # Backfilled archived suspended game (status='final', date='2024-06-26', completion_date='2024-08-26')
         _make_game(
             746942,
@@ -273,7 +274,7 @@ def test_upcoming_window_games_handles_backfill_and_west_coast_suspended_resumpt
             game_datetime="2024-08-31T02:10:00Z",
             status="suspended",
         ),
-        # Postponed game awaiting makeup date (old date, no resumption date -> NOT in 7-day window)
+        # Postponed game awaiting makeup date (old date, no resumption date -> NOT in upcoming window)
         _make_game(747000, game_date="2024-06-10", status="postponed"),
         # Postseason resolved & TBD games
         _make_game(10, game_type="L", game_date="2024-10-12", status="scheduled", home_team_id=147, away_team_id=114),
@@ -281,8 +282,12 @@ def test_upcoming_window_games_handles_backfill_and_west_coast_suspended_resumpt
     ]
 
     p_reg = partition_games_as_of(games, "2024-08-24")
-    upcoming_reg = get_upcoming_window_games(p_reg, "regular_season")
-    assert [g.game_pk for g in upcoming_reg] == [1, 746942, 2, 746999]
+    # Default 14-day window includes +13 days (pk=3) and excludes +14 days (pk=4)
+    upcoming_reg_14 = get_upcoming_window_games(p_reg, "regular_season")
+    assert [g.game_pk for g in upcoming_reg_14] == [1, 746942, 2, 746999, 3]
+    # Explicit 7-day window excludes +13 days (pk=3)
+    upcoming_reg_7 = get_upcoming_window_games(p_reg, "regular_season", window_days=7)
+    assert [g.game_pk for g in upcoming_reg_7] == [1, 746942, 2, 746999]
 
     # Postseason resolved & TBD games (with DS clinched for teams 147 and 114 so L is knowable)
     ds_clinch = [

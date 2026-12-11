@@ -18,10 +18,25 @@
       "run_diff": 62,
       "proj_wins": 96.42,
       "proj_losses": 65.58,
-      "div_prob": 0.420000,
-      "playoff_prob": 0.850000,
-      "ws_prob": 0.115000,
-      "model_metrics": { "elo": 1568.2 }
+      "div_prob": 0.42,
+      "playoff_prob": 0.85,
+      "ws_prob": 0.115,
+      "model_metrics": {
+        "elo": 1568.2
+      },
+      "strength_rating": 0.590476,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.6286,
+        "runs_per_game": 4.943,
+        "runs_allowed_per_game": 4.057,
+        "run_diff_per_game": 0.886,
+        "hits_per_game": 8.754,
+        "errors_per_game": 0.55,
+        "woba": 0.3256,
+        "pitch_fip": 3.74,
+        "pitch_k_bb_pct": 0.1627
+      }
     },
     {
       "team_id": 110,
@@ -35,10 +50,25 @@
       "run_diff": 48,
       "proj_wins": 93.15,
       "proj_losses": 68.85,
-      "div_prob": 0.340000,
-      "playoff_prob": 0.780000,
-      "ws_prob": 0.095000,
-      "model_metrics": { "elo": 1554.7 }
+      "div_prob": 0.34,
+      "playoff_prob": 0.78,
+      "ws_prob": 0.095,
+      "model_metrics": {
+        "elo": 1554.7
+      },
+      "strength_rating": 0.57029,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.6,
+        "runs_per_game": 4.843,
+        "runs_allowed_per_game": 4.157,
+        "run_diff_per_game": 0.686,
+        "hits_per_game": 8.674,
+        "errors_per_game": 0.55,
+        "woba": 0.3232,
+        "pitch_fip": 3.81,
+        "pitch_k_bb_pct": 0.1587
+      }
     },
     {
       "team_id": 111,
@@ -50,12 +80,27 @@
       "losses": 34,
       "remaining_games": 92,
       "run_diff": 12,
-      "proj_wins": 84.30,
-      "proj_losses": 77.70,
-      "div_prob": 0.120000,
-      "playoff_prob": 0.420000,
-      "ws_prob": 0.035000,
-      "model_metrics": { "elo": 1511.4 }
+      "proj_wins": 84.3,
+      "proj_losses": 77.7,
+      "div_prob": 0.12,
+      "playoff_prob": 0.42,
+      "ws_prob": 0.035,
+      "model_metrics": {
+        "elo": 1511.4
+      },
+      "strength_rating": 0.51566,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5143,
+        "runs_per_game": 4.585,
+        "runs_allowed_per_game": 4.414,
+        "run_diff_per_game": 0.171,
+        "hits_per_game": 8.468,
+        "errors_per_game": 0.55,
+        "woba": 0.3171,
+        "pitch_fip": 3.99,
+        "pitch_k_bb_pct": 0.1484
+      }
     },
     {
       "team_id": 141,
@@ -69,10 +114,25 @@
       "run_diff": -8,
       "proj_wins": 80.12,
       "proj_losses": 81.88,
-      "div_prob": 0.080000,
-      "playoff_prob": 0.250000,
-      "ws_prob": 0.015000,
-      "model_metrics": { "elo": 1495.8 }
+      "div_prob": 0.08,
+      "playoff_prob": 0.25,
+      "ws_prob": 0.015,
+      "model_metrics": {
+        "elo": 1495.8
+      },
+      "strength_rating": 0.489858,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4857,
+        "runs_per_game": 4.443,
+        "runs_allowed_per_game": 4.557,
+        "run_diff_per_game": -0.114,
+        "hits_per_game": 8.354,
+        "errors_per_game": 0.55,
+        "woba": 0.3136,
+        "pitch_fip": 4.09,
+        "pitch_k_bb_pct": 0.1427
+      }
     },
     {
       "team_id": 139,
@@ -86,10 +146,25 @@
       "run_diff": -21,
       "proj_wins": 76.45,
       "proj_losses": 85.55,
-      "div_prob": 0.040000,
-      "playoff_prob": 0.150000,
-      "ws_prob": 0.010000,
-      "model_metrics": { "elo": 1482.1 }
+      "div_prob": 0.04,
+      "playoff_prob": 0.15,
+      "ws_prob": 0.01,
+      "model_metrics": {
+        "elo": 1482.1
+      },
+      "strength_rating": 0.467204,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4571,
+        "runs_per_game": 4.35,
+        "runs_allowed_per_game": 4.65,
+        "run_diff_per_game": -0.3,
+        "hits_per_game": 8.28,
+        "errors_per_game": 0.55,
+        "woba": 0.3114,
+        "pitch_fip": 4.155,
+        "pitch_k_bb_pct": 0.139
+      }
     },
     {
       "team_id": 114,
@@ -101,12 +176,27 @@
       "losses": 29,
       "remaining_games": 92,
       "run_diff": 39,
-      "proj_wins": 89.60,
-      "proj_losses": 72.40,
-      "div_prob": 0.380000,
-      "playoff_prob": 0.650000,
-      "ws_prob": 0.055000,
-      "model_metrics": { "elo": 1536.0 }
+      "proj_wins": 89.6,
+      "proj_losses": 72.4,
+      "div_prob": 0.38,
+      "playoff_prob": 0.65,
+      "ws_prob": 0.055,
+      "model_metrics": {
+        "elo": 1536.0
+      },
+      "strength_rating": 0.548377,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5857,
+        "runs_per_game": 4.779,
+        "runs_allowed_per_game": 4.222,
+        "run_diff_per_game": 0.557,
+        "hits_per_game": 8.623,
+        "errors_per_game": 0.55,
+        "woba": 0.3217,
+        "pitch_fip": 3.855,
+        "pitch_k_bb_pct": 0.1561
+      }
     },
     {
       "team_id": 118,
@@ -120,10 +210,25 @@
       "run_diff": 25,
       "proj_wins": 86.25,
       "proj_losses": 75.75,
-      "div_prob": 0.280000,
-      "playoff_prob": 0.500000,
-      "ws_prob": 0.035000,
-      "model_metrics": { "elo": 1521.5 }
+      "div_prob": 0.28,
+      "playoff_prob": 0.5,
+      "ws_prob": 0.035,
+      "model_metrics": {
+        "elo": 1521.5
+      },
+      "strength_rating": 0.527698,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5571,
+        "runs_per_game": 4.678,
+        "runs_allowed_per_game": 4.321,
+        "run_diff_per_game": 0.357,
+        "hits_per_game": 8.543,
+        "errors_per_game": 0.55,
+        "woba": 0.3193,
+        "pitch_fip": 3.925,
+        "pitch_k_bb_pct": 0.1521
+      }
     },
     {
       "team_id": 116,
@@ -135,12 +240,27 @@
       "losses": 33,
       "remaining_games": 92,
       "run_diff": 14,
-      "proj_wins": 83.40,
-      "proj_losses": 78.60,
-      "div_prob": 0.200000,
-      "playoff_prob": 0.380000,
-      "ws_prob": 0.025000,
-      "model_metrics": { "elo": 1509.3 }
+      "proj_wins": 83.4,
+      "proj_losses": 78.6,
+      "div_prob": 0.2,
+      "playoff_prob": 0.38,
+      "ws_prob": 0.025,
+      "model_metrics": {
+        "elo": 1509.3
+      },
+      "strength_rating": 0.510105,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5286,
+        "runs_per_game": 4.6,
+        "runs_allowed_per_game": 4.4,
+        "run_diff_per_game": 0.2,
+        "hits_per_game": 8.48,
+        "errors_per_game": 0.55,
+        "woba": 0.3174,
+        "pitch_fip": 3.98,
+        "pitch_k_bb_pct": 0.149
+      }
     },
     {
       "team_id": 142,
@@ -154,10 +274,25 @@
       "run_diff": 3,
       "proj_wins": 80.75,
       "proj_losses": 81.25,
-      "div_prob": 0.130000,
-      "playoff_prob": 0.280000,
-      "ws_prob": 0.015000,
-      "model_metrics": { "elo": 1498.6 }
+      "div_prob": 0.13,
+      "playoff_prob": 0.28,
+      "ws_prob": 0.015,
+      "model_metrics": {
+        "elo": 1498.6
+      },
+      "strength_rating": 0.493747,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5,
+        "runs_per_game": 4.521,
+        "runs_allowed_per_game": 4.478,
+        "run_diff_per_game": 0.043,
+        "hits_per_game": 8.417,
+        "errors_per_game": 0.55,
+        "woba": 0.3155,
+        "pitch_fip": 4.035,
+        "pitch_k_bb_pct": 0.1459
+      }
     },
     {
       "team_id": 145,
@@ -169,12 +304,27 @@
       "losses": 48,
       "remaining_games": 92,
       "run_diff": -115,
-      "proj_wins": 58.10,
-      "proj_losses": 103.90,
-      "div_prob": 0.010000,
-      "playoff_prob": 0.020000,
-      "ws_prob": 0.001000,
-      "model_metrics": { "elo": 1412.4 }
+      "proj_wins": 58.1,
+      "proj_losses": 103.9,
+      "div_prob": 0.01,
+      "playoff_prob": 0.02,
+      "ws_prob": 0.001,
+      "model_metrics": {
+        "elo": 1412.4
+      },
+      "strength_rating": 0.353932,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.3143,
+        "runs_per_game": 3.679,
+        "runs_allowed_per_game": 5.322,
+        "run_diff_per_game": -1.643,
+        "hits_per_game": 7.743,
+        "errors_per_game": 0.55,
+        "woba": 0.2953,
+        "pitch_fip": 4.625,
+        "pitch_k_bb_pct": 0.1121
+      }
     },
     {
       "team_id": 117,
@@ -186,12 +336,27 @@
       "losses": 30,
       "remaining_games": 92,
       "run_diff": 34,
-      "proj_wins": 89.10,
-      "proj_losses": 72.90,
-      "div_prob": 0.400000,
-      "playoff_prob": 0.680000,
-      "ws_prob": 0.045000,
-      "model_metrics": { "elo": 1534.9 }
+      "proj_wins": 89.1,
+      "proj_losses": 72.9,
+      "div_prob": 0.4,
+      "playoff_prob": 0.68,
+      "ws_prob": 0.045,
+      "model_metrics": {
+        "elo": 1534.9
+      },
+      "strength_rating": 0.54529,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5714,
+        "runs_per_game": 4.743,
+        "runs_allowed_per_game": 4.257,
+        "run_diff_per_game": 0.486,
+        "hits_per_game": 8.594,
+        "errors_per_game": 0.55,
+        "woba": 0.3208,
+        "pitch_fip": 3.88,
+        "pitch_k_bb_pct": 0.1547
+      }
     },
     {
       "team_id": 136,
@@ -203,12 +368,27 @@
       "losses": 32,
       "remaining_games": 92,
       "run_diff": 22,
-      "proj_wins": 86.50,
-      "proj_losses": 75.50,
-      "div_prob": 0.320000,
-      "playoff_prob": 0.560000,
-      "ws_prob": 0.032000,
-      "model_metrics": { "elo": 1524.2 }
+      "proj_wins": 86.5,
+      "proj_losses": 75.5,
+      "div_prob": 0.32,
+      "playoff_prob": 0.56,
+      "ws_prob": 0.032,
+      "model_metrics": {
+        "elo": 1524.2
+      },
+      "strength_rating": 0.529241,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5429,
+        "runs_per_game": 4.657,
+        "runs_allowed_per_game": 4.343,
+        "run_diff_per_game": 0.314,
+        "hits_per_game": 8.526,
+        "errors_per_game": 0.55,
+        "woba": 0.3188,
+        "pitch_fip": 3.94,
+        "pitch_k_bb_pct": 0.1513
+      }
     },
     {
       "team_id": 140,
@@ -220,12 +400,27 @@
       "losses": 34,
       "remaining_games": 92,
       "run_diff": 5,
-      "proj_wins": 82.80,
-      "proj_losses": 79.20,
-      "div_prob": 0.200000,
-      "playoff_prob": 0.360000,
-      "ws_prob": 0.018000,
-      "model_metrics": { "elo": 1506.0 }
+      "proj_wins": 82.8,
+      "proj_losses": 79.2,
+      "div_prob": 0.2,
+      "playoff_prob": 0.36,
+      "ws_prob": 0.018,
+      "model_metrics": {
+        "elo": 1506.0
+      },
+      "strength_rating": 0.506401,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5143,
+        "runs_per_game": 4.535,
+        "runs_allowed_per_game": 4.464,
+        "run_diff_per_game": 0.071,
+        "hits_per_game": 8.428,
+        "errors_per_game": 0.55,
+        "woba": 0.3159,
+        "pitch_fip": 4.025,
+        "pitch_k_bb_pct": 0.1464
+      }
     },
     {
       "team_id": 133,
@@ -237,12 +432,27 @@
       "losses": 41,
       "remaining_games": 92,
       "run_diff": -42,
-      "proj_wins": 71.20,
-      "proj_losses": 90.80,
-      "div_prob": 0.050000,
-      "playoff_prob": 0.080000,
-      "ws_prob": 0.003000,
-      "model_metrics": { "elo": 1463.7 }
+      "proj_wins": 71.2,
+      "proj_losses": 90.8,
+      "div_prob": 0.05,
+      "playoff_prob": 0.08,
+      "ws_prob": 0.003,
+      "model_metrics": {
+        "elo": 1463.7
+      },
+      "strength_rating": 0.434796,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4143,
+        "runs_per_game": 4.2,
+        "runs_allowed_per_game": 4.8,
+        "run_diff_per_game": -0.6,
+        "hits_per_game": 8.16,
+        "errors_per_game": 0.55,
+        "woba": 0.3078,
+        "pitch_fip": 4.26,
+        "pitch_k_bb_pct": 0.133
+      }
     },
     {
       "team_id": 108,
@@ -256,10 +466,25 @@
       "run_diff": -58,
       "proj_wins": 67.85,
       "proj_losses": 94.15,
-      "div_prob": 0.030000,
-      "playoff_prob": 0.040000,
-      "ws_prob": 0.001000,
-      "model_metrics": { "elo": 1451.3 }
+      "div_prob": 0.03,
+      "playoff_prob": 0.04,
+      "ws_prob": 0.001,
+      "model_metrics": {
+        "elo": 1451.3
+      },
+      "strength_rating": 0.414117,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.3857,
+        "runs_per_game": 4.085,
+        "runs_allowed_per_game": 4.914,
+        "run_diff_per_game": -0.829,
+        "hits_per_game": 8.068,
+        "errors_per_game": 0.55,
+        "woba": 0.3051,
+        "pitch_fip": 4.34,
+        "pitch_k_bb_pct": 0.1284
+      }
     },
     {
       "team_id": 143,
@@ -271,12 +496,27 @@
       "losses": 26,
       "remaining_games": 92,
       "run_diff": 59,
-      "proj_wins": 95.80,
-      "proj_losses": 66.20,
-      "div_prob": 0.410000,
-      "playoff_prob": 0.820000,
-      "ws_prob": 0.095000,
-      "model_metrics": { "elo": 1564.1 }
+      "proj_wins": 95.8,
+      "proj_losses": 66.2,
+      "div_prob": 0.41,
+      "playoff_prob": 0.82,
+      "ws_prob": 0.095,
+      "model_metrics": {
+        "elo": 1564.1
+      },
+      "strength_rating": 0.586648,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.6286,
+        "runs_per_game": 4.921,
+        "runs_allowed_per_game": 4.078,
+        "run_diff_per_game": 0.843,
+        "hits_per_game": 8.737,
+        "errors_per_game": 0.55,
+        "woba": 0.3251,
+        "pitch_fip": 3.755,
+        "pitch_k_bb_pct": 0.1619
+      }
     },
     {
       "team_id": 144,
@@ -288,12 +528,27 @@
       "losses": 29,
       "remaining_games": 92,
       "run_diff": 41,
-      "proj_wins": 92.40,
-      "proj_losses": 69.60,
-      "div_prob": 0.330000,
-      "playoff_prob": 0.740000,
-      "ws_prob": 0.075000,
-      "model_metrics": { "elo": 1549.5 }
+      "proj_wins": 92.4,
+      "proj_losses": 69.6,
+      "div_prob": 0.33,
+      "playoff_prob": 0.74,
+      "ws_prob": 0.075,
+      "model_metrics": {
+        "elo": 1549.5
+      },
+      "strength_rating": 0.56566,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5857,
+        "runs_per_game": 4.793,
+        "runs_allowed_per_game": 4.207,
+        "run_diff_per_game": 0.586,
+        "hits_per_game": 8.634,
+        "errors_per_game": 0.55,
+        "woba": 0.322,
+        "pitch_fip": 3.845,
+        "pitch_k_bb_pct": 0.1567
+      }
     },
     {
       "team_id": 121,
@@ -305,12 +560,27 @@
       "losses": 31,
       "remaining_games": 92,
       "run_diff": 24,
-      "proj_wins": 87.90,
-      "proj_losses": 74.10,
-      "div_prob": 0.210000,
-      "playoff_prob": 0.540000,
-      "ws_prob": 0.045000,
-      "model_metrics": { "elo": 1528.8 }
+      "proj_wins": 87.9,
+      "proj_losses": 74.1,
+      "div_prob": 0.21,
+      "playoff_prob": 0.54,
+      "ws_prob": 0.045,
+      "model_metrics": {
+        "elo": 1528.8
+      },
+      "strength_rating": 0.537883,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5571,
+        "runs_per_game": 4.671,
+        "runs_allowed_per_game": 4.328,
+        "run_diff_per_game": 0.343,
+        "hits_per_game": 8.537,
+        "errors_per_game": 0.55,
+        "woba": 0.3191,
+        "pitch_fip": 3.93,
+        "pitch_k_bb_pct": 0.1519
+      }
     },
     {
       "team_id": 120,
@@ -322,12 +592,27 @@
       "losses": 42,
       "remaining_games": 92,
       "run_diff": -49,
-      "proj_wins": 69.50,
-      "proj_losses": 92.50,
-      "div_prob": 0.030000,
-      "playoff_prob": 0.060000,
-      "ws_prob": 0.003000,
-      "model_metrics": { "elo": 1458.0 }
+      "proj_wins": 69.5,
+      "proj_losses": 92.5,
+      "div_prob": 0.03,
+      "playoff_prob": 0.06,
+      "ws_prob": 0.003,
+      "model_metrics": {
+        "elo": 1458.0
+      },
+      "strength_rating": 0.424302,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4,
+        "runs_per_game": 4.15,
+        "runs_allowed_per_game": 4.85,
+        "run_diff_per_game": -0.7,
+        "hits_per_game": 8.12,
+        "errors_per_game": 0.55,
+        "woba": 0.3066,
+        "pitch_fip": 4.295,
+        "pitch_k_bb_pct": 0.131
+      }
     },
     {
       "team_id": 146,
@@ -339,12 +624,27 @@
       "losses": 44,
       "remaining_games": 92,
       "run_diff": -64,
-      "proj_wins": 65.30,
-      "proj_losses": 96.70,
-      "div_prob": 0.020000,
-      "playoff_prob": 0.040000,
-      "ws_prob": 0.002000,
-      "model_metrics": { "elo": 1443.2 }
+      "proj_wins": 65.3,
+      "proj_losses": 96.7,
+      "div_prob": 0.02,
+      "playoff_prob": 0.04,
+      "ws_prob": 0.002,
+      "model_metrics": {
+        "elo": 1443.2
+      },
+      "strength_rating": 0.398377,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.3714,
+        "runs_per_game": 4.043,
+        "runs_allowed_per_game": 4.957,
+        "run_diff_per_game": -0.914,
+        "hits_per_game": 8.034,
+        "errors_per_game": 0.55,
+        "woba": 0.304,
+        "pitch_fip": 4.37,
+        "pitch_k_bb_pct": 0.1267
+      }
     },
     {
       "team_id": 158,
@@ -358,10 +658,25 @@
       "run_diff": 37,
       "proj_wins": 90.05,
       "proj_losses": 71.95,
-      "div_prob": 0.440000,
-      "playoff_prob": 0.700000,
-      "ws_prob": 0.045000,
-      "model_metrics": { "elo": 1538.6 }
+      "div_prob": 0.44,
+      "playoff_prob": 0.7,
+      "ws_prob": 0.045,
+      "model_metrics": {
+        "elo": 1538.6
+      },
+      "strength_rating": 0.551154,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5857,
+        "runs_per_game": 4.764,
+        "runs_allowed_per_game": 4.235,
+        "run_diff_per_game": 0.529,
+        "hits_per_game": 8.612,
+        "errors_per_game": 0.55,
+        "woba": 0.3213,
+        "pitch_fip": 3.865,
+        "pitch_k_bb_pct": 0.1556
+      }
     },
     {
       "team_id": 112,
@@ -373,12 +688,27 @@
       "losses": 32,
       "remaining_games": 92,
       "run_diff": 18,
-      "proj_wins": 85.40,
-      "proj_losses": 76.60,
-      "div_prob": 0.280000,
-      "playoff_prob": 0.480000,
-      "ws_prob": 0.025000,
-      "model_metrics": { "elo": 1517.9 }
+      "proj_wins": 85.4,
+      "proj_losses": 76.6,
+      "div_prob": 0.28,
+      "playoff_prob": 0.48,
+      "ws_prob": 0.025,
+      "model_metrics": {
+        "elo": 1517.9
+      },
+      "strength_rating": 0.522451,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5429,
+        "runs_per_game": 4.628,
+        "runs_allowed_per_game": 4.371,
+        "run_diff_per_game": 0.257,
+        "hits_per_game": 8.503,
+        "errors_per_game": 0.55,
+        "woba": 0.3181,
+        "pitch_fip": 3.96,
+        "pitch_k_bb_pct": 0.1501
+      }
     },
     {
       "team_id": 138,
@@ -390,12 +720,27 @@
       "losses": 36,
       "remaining_games": 92,
       "run_diff": -9,
-      "proj_wins": 79.60,
-      "proj_losses": 82.40,
-      "div_prob": 0.140000,
-      "playoff_prob": 0.260000,
-      "ws_prob": 0.012000,
-      "model_metrics": { "elo": 1492.3 }
+      "proj_wins": 79.6,
+      "proj_losses": 82.4,
+      "div_prob": 0.14,
+      "playoff_prob": 0.26,
+      "ws_prob": 0.012,
+      "model_metrics": {
+        "elo": 1492.3
+      },
+      "strength_rating": 0.486648,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4857,
+        "runs_per_game": 4.436,
+        "runs_allowed_per_game": 4.565,
+        "run_diff_per_game": -0.129,
+        "hits_per_game": 8.348,
+        "errors_per_game": 0.55,
+        "woba": 0.3135,
+        "pitch_fip": 4.095,
+        "pitch_k_bb_pct": 0.1424
+      }
     },
     {
       "team_id": 113,
@@ -407,12 +752,27 @@
       "losses": 38,
       "remaining_games": 92,
       "run_diff": -17,
-      "proj_wins": 76.20,
-      "proj_losses": 85.80,
-      "div_prob": 0.080000,
-      "playoff_prob": 0.140000,
-      "ws_prob": 0.005000,
-      "model_metrics": { "elo": 1480.4 }
+      "proj_wins": 76.2,
+      "proj_losses": 85.8,
+      "div_prob": 0.08,
+      "playoff_prob": 0.14,
+      "ws_prob": 0.005,
+      "model_metrics": {
+        "elo": 1480.4
+      },
+      "strength_rating": 0.46566,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4571,
+        "runs_per_game": 4.378,
+        "runs_allowed_per_game": 4.621,
+        "run_diff_per_game": -0.243,
+        "hits_per_game": 8.303,
+        "errors_per_game": 0.55,
+        "woba": 0.3121,
+        "pitch_fip": 4.135,
+        "pitch_k_bb_pct": 0.1401
+      }
     },
     {
       "team_id": 134,
@@ -426,10 +786,25 @@
       "run_diff": -26,
       "proj_wins": 74.15,
       "proj_losses": 87.85,
-      "div_prob": 0.060000,
-      "playoff_prob": 0.100000,
-      "ws_prob": 0.003000,
-      "model_metrics": { "elo": 1473.1 }
+      "div_prob": 0.06,
+      "playoff_prob": 0.1,
+      "ws_prob": 0.003,
+      "model_metrics": {
+        "elo": 1473.1
+      },
+      "strength_rating": 0.453006,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4429,
+        "runs_per_game": 4.314,
+        "runs_allowed_per_game": 4.685,
+        "run_diff_per_game": -0.371,
+        "hits_per_game": 8.252,
+        "errors_per_game": 0.55,
+        "woba": 0.3105,
+        "pitch_fip": 4.18,
+        "pitch_k_bb_pct": 0.1376
+      }
     },
     {
       "team_id": 119,
@@ -443,10 +818,25 @@
       "run_diff": 78,
       "proj_wins": 99.35,
       "proj_losses": 62.65,
-      "div_prob": 0.520000,
-      "playoff_prob": 0.920000,
-      "ws_prob": 0.110000,
-      "model_metrics": { "elo": 1581.4 }
+      "div_prob": 0.52,
+      "playoff_prob": 0.92,
+      "ws_prob": 0.11,
+      "model_metrics": {
+        "elo": 1581.4
+      },
+      "strength_rating": 0.608562,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.6571,
+        "runs_per_game": 5.057,
+        "runs_allowed_per_game": 3.943,
+        "run_diff_per_game": 1.114,
+        "hits_per_game": 8.846,
+        "errors_per_game": 0.55,
+        "woba": 0.3284,
+        "pitch_fip": 3.66,
+        "pitch_k_bb_pct": 0.1673
+      }
     },
     {
       "team_id": 135,
@@ -458,12 +848,27 @@
       "losses": 30,
       "remaining_games": 92,
       "run_diff": 35,
-      "proj_wins": 89.70,
-      "proj_losses": 72.30,
-      "div_prob": 0.260000,
-      "playoff_prob": 0.640000,
-      "ws_prob": 0.048000,
-      "model_metrics": { "elo": 1537.5 }
+      "proj_wins": 89.7,
+      "proj_losses": 72.3,
+      "div_prob": 0.26,
+      "playoff_prob": 0.64,
+      "ws_prob": 0.048,
+      "model_metrics": {
+        "elo": 1537.5
+      },
+      "strength_rating": 0.548994,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5714,
+        "runs_per_game": 4.75,
+        "runs_allowed_per_game": 4.25,
+        "run_diff_per_game": 0.5,
+        "hits_per_game": 8.6,
+        "errors_per_game": 0.55,
+        "woba": 0.321,
+        "pitch_fip": 3.875,
+        "pitch_k_bb_pct": 0.155
+      }
     },
     {
       "team_id": 109,
@@ -475,12 +880,27 @@
       "losses": 34,
       "remaining_games": 92,
       "run_diff": 11,
-      "proj_wins": 83.20,
-      "proj_losses": 78.80,
-      "div_prob": 0.140000,
-      "playoff_prob": 0.380000,
-      "ws_prob": 0.022000,
-      "model_metrics": { "elo": 1508.9 }
+      "proj_wins": 83.2,
+      "proj_losses": 78.8,
+      "div_prob": 0.14,
+      "playoff_prob": 0.38,
+      "ws_prob": 0.022,
+      "model_metrics": {
+        "elo": 1508.9
+      },
+      "strength_rating": 0.50887,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.5143,
+        "runs_per_game": 4.579,
+        "runs_allowed_per_game": 4.422,
+        "run_diff_per_game": 0.157,
+        "hits_per_game": 8.463,
+        "errors_per_game": 0.55,
+        "woba": 0.3169,
+        "pitch_fip": 3.995,
+        "pitch_k_bb_pct": 0.1481
+      }
     },
     {
       "team_id": 137,
@@ -494,10 +914,25 @@
       "run_diff": -14,
       "proj_wins": 77.95,
       "proj_losses": 84.05,
-      "div_prob": 0.070000,
-      "playoff_prob": 0.170000,
-      "ws_prob": 0.009000,
-      "model_metrics": { "elo": 1487.6 }
+      "div_prob": 0.07,
+      "playoff_prob": 0.17,
+      "ws_prob": 0.009,
+      "model_metrics": {
+        "elo": 1487.6
+      },
+      "strength_rating": 0.476463,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.4714,
+        "runs_per_game": 4.4,
+        "runs_allowed_per_game": 4.6,
+        "run_diff_per_game": -0.2,
+        "hits_per_game": 8.32,
+        "errors_per_game": 0.55,
+        "woba": 0.3126,
+        "pitch_fip": 4.12,
+        "pitch_k_bb_pct": 0.141
+      }
     },
     {
       "team_id": 115,
@@ -509,12 +944,27 @@
       "losses": 47,
       "remaining_games": 92,
       "run_diff": -102,
-      "proj_wins": 60.40,
-      "proj_losses": 101.60,
-      "div_prob": 0.010000,
-      "playoff_prob": 0.010000,
-      "ws_prob": 0.001000,
-      "model_metrics": { "elo": 1421.8 }
+      "proj_wins": 60.4,
+      "proj_losses": 101.6,
+      "div_prob": 0.01,
+      "playoff_prob": 0.01,
+      "ws_prob": 0.001,
+      "model_metrics": {
+        "elo": 1421.8
+      },
+      "strength_rating": 0.36813,
+      "team_stats": {
+        "games_played": 70,
+        "win_pct": 0.3286,
+        "runs_per_game": 3.772,
+        "runs_allowed_per_game": 5.229,
+        "run_diff_per_game": -1.457,
+        "hits_per_game": 7.817,
+        "errors_per_game": 0.55,
+        "woba": 0.2975,
+        "pitch_fip": 4.56,
+        "pitch_k_bb_pct": 0.1159
+      }
     }
   ]
 }

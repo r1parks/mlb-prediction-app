@@ -60,6 +60,75 @@
         "type": "number"
       }
     },
+    "TeamStats": {
+      "type": "object",
+      "description": "Season-to-date aggregate batting, pitching, and defense stats derived strictly from completed regular-season games before as_of_date. Rate fields are null when games_played == 0.",
+      "additionalProperties": false,
+      "required": [
+        "games_played",
+        "win_pct",
+        "runs_per_game",
+        "runs_allowed_per_game",
+        "run_diff_per_game",
+        "hits_per_game",
+        "errors_per_game",
+        "woba",
+        "pitch_fip",
+        "pitch_k_bb_pct"
+      ],
+      "properties": {
+        "games_played": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Completed regular-season games played before as_of_date."
+        },
+        "win_pct": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Season-to-date winning percentage (wins / games_played), or null when games_played == 0."
+        },
+        "runs_per_game": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Average runs scored per regular-season game, or null when games_played == 0."
+        },
+        "runs_allowed_per_game": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Average runs allowed per regular-season game, or null when games_played == 0."
+        },
+        "run_diff_per_game": {
+          "type": ["number", "null"],
+          "description": "Average run differential per regular-season game, or null when games_played == 0."
+        },
+        "hits_per_game": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Average team hits per regular-season game, or null when games_played == 0."
+        },
+        "errors_per_game": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Average fielding errors committed per regular-season game, or null when games_played == 0."
+        },
+        "woba": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "description": "Season-to-date team batting wOBA from boxscore counting stats, or null when unavailable/preseason."
+        },
+        "pitch_fip": {
+          "type": ["number", "null"],
+          "description": "Season-to-date team pitching FIP (starters + bullpen combined), or null when unavailable/preseason."
+        },
+        "pitch_k_bb_pct": {
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1,
+          "description": "Season-to-date team pitching K% minus BB% expressed as a decimal ratio (e.g., 0.145 for 14.5%), or null when unavailable/preseason."
+        }
+      }
+    },
     "TeamStanding": {
       "type": "object",
       "description": "Current record, schedule remainder, and projected outcomes for a single MLB club.",
@@ -74,11 +143,13 @@
         "losses",
         "remaining_games",
         "run_diff",
+        "strength_rating",
         "proj_wins",
         "proj_losses",
         "div_prob",
         "playoff_prob",
         "ws_prob",
+        "team_stats",
         "model_metrics"
       ],
       "properties": {
@@ -120,6 +191,12 @@
           "type": "integer",
           "description": "Season-to-date regular-season run differential (runs scored minus runs allowed)."
         },
+        "strength_rating": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "description": "Model-agnostic expected win probability across a balanced 58-game home/away round-robin against the other 29 MLB clubs (serialized to 6 decimals)."
+        },
         "proj_wins": {
           "type": "number",
           "minimum": 0,
@@ -147,6 +224,9 @@
           "minimum": 0,
           "maximum": 1,
           "description": "Probability of winning the World Series (serialized to 6 decimals)."
+        },
+        "team_stats": {
+          "$ref": "#/$defs/TeamStats"
         },
         "model_metrics": {
           "$ref": "#/$defs/ModelMetrics"
@@ -188,7 +268,7 @@
         "model_version": {
           "type": "string",
           "minLength": 1,
-          "description": "Identifier of the prediction model that generated this snapshot (e.g., elo-v1)."
+          "description": "Identifier of the prediction model that generated this snapshot (e.g., ensemble-v2)."
         },
         "teams": {
           "type": "array",
@@ -203,7 +283,7 @@
     },
     "ScheduledGame": {
       "type": "object",
-      "description": "Upcoming scheduled game within the rolling 7-day window with resolved clubs and home win probability.",
+      "description": "Upcoming scheduled game within the rolling 14-day window with resolved clubs and home win probability.",
       "additionalProperties": false,
       "required": [
         "game_pk",
@@ -265,7 +345,7 @@
     },
     "GamesSnapshot": {
       "type": "object",
-      "description": "Schema for snapshots/{YYYY-MM-DD}/games.json (rolling 7-day window).",
+      "description": "Schema for snapshots/{YYYY-MM-DD}/games.json (rolling 14-day window).",
       "additionalProperties": false,
       "required": [
         "generated_at",
@@ -292,7 +372,7 @@
           "items": {
             "$ref": "#/$defs/ScheduledGame"
           },
-          "description": "Upcoming games over the rolling 7-day window; may be empty in offseason or between playoff rounds."
+          "description": "Upcoming games over the rolling 14-day window; may be empty in offseason or between playoff rounds."
         }
       }
     },

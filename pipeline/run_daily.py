@@ -16,7 +16,7 @@ import logging
 import os
 import sys
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -51,11 +51,13 @@ from pipeline.ingest.normalize import (
 from pipeline.model.base import IncrementalPredictor, Predictor
 from pipeline.model.production import get_production_predictor
 from pipeline.model.registry import get_predictor_factory, list_registered_models
+from pipeline.model.strength import compute_strength_ratings
 from pipeline.sim.regular_season import DEFAULT_N_SIMS, simulate_season
 from pipeline.state import (
     GamePartition,
     SeasonPhase,
     derive_standings,
+    derive_team_stats,
     determine_season_phase,
     get_opening_day,
     get_upcoming_window_games,
@@ -263,10 +265,18 @@ def _compute_and_publish_date(
     n_sims: int,
     seed: int,
     generated_at: str | None,
+    boxscores: Mapping[int, GameBoxscore] | None = None,
 ) -> DailyRunResult:
     """Shared simulate -> validate -> publish path used by single-date and backfill runs."""
     teams_by_id = {t.team_id: t for t in teams}
     standings = derive_standings(teams, partition)
+    team_stats = derive_team_stats(teams, partition, boxscores=boxscores)
+    strength_ratings = compute_strength_ratings(
+        sorted(teams_by_id.keys()),
+        predictor,
+        season=season,
+        as_of_date=partition.as_of_date,
+    )
     sim_result = simulate_season(
         standings,
         partition,
@@ -305,6 +315,8 @@ def _compute_and_publish_date(
         generated_at=ts,
         snapshot_origin=snapshot_origin,
         model_version=predictor.model_version,
+        strength_ratings=strength_ratings,
+        team_stats=team_stats,
     )
     games_payload = build_games_payload(
         upcoming,
@@ -380,22 +392,22 @@ def run_single_date(
                 )
 
     burn_in_games = _load_burn_in_games(active_season, storage)
+    season_boxscores, newly_fetched = sync_season_boxscores(
+        active_season,
+        partition.completed_regular,
+        provider,
+        storage,
+        max_workers=12,
+    )
+    if newly_fetched > 0:
+        logger.info(
+            "Synced %d new boxscore(s) for season %d (%d total archived).",
+            newly_fetched,
+            active_season,
+            len(season_boxscores),
+        )
     if hasattr(predictor, "set_boxscores"):
         all_boxscores = _load_burn_in_boxscores(active_season, storage)
-        season_boxscores, newly_fetched = sync_season_boxscores(
-            active_season,
-            partition.completed_regular,
-            provider,
-            storage,
-            max_workers=12,
-        )
-        if newly_fetched > 0:
-            logger.info(
-                "Synced %d new boxscore(s) for season %d (%d total archived).",
-                newly_fetched,
-                active_season,
-                len(season_boxscores),
-            )
         all_boxscores.update(season_boxscores)
         predictor.set_boxscores(all_boxscores)  # type: ignore[attr-defined]
 
@@ -419,6 +431,7 @@ def run_single_date(
         n_sims=n_sims,
         seed=seed,
         generated_at=generated_at,
+        boxscores=season_boxscores,
     )
 
 
@@ -477,15 +490,17 @@ def run_backfill_season(
         cur += timedelta(days=1)
 
     predictor = predictor_factory()
+    season_boxscores: dict[int, GameBoxscore] = {}
+    if storage.exists(archive_boxscores_key(season)):
+        season_boxscores = load_archived_boxscores(season, storage)
+    else:
+        logger.warning(
+            "Missing %s in storage during backfill; boxscore-based models and stats will degrade.",
+            archive_boxscores_key(season),
+        )
     if hasattr(predictor, "set_boxscores"):
         all_boxscores = _load_burn_in_boxscores(season, storage)
-        if storage.exists(archive_boxscores_key(season)):
-            all_boxscores.update(load_archived_boxscores(season, storage))
-        else:
-            logger.warning(
-                "Missing %s in storage during backfill; boxscore-based models will degrade to priors.",
-                archive_boxscores_key(season),
-            )
+        all_boxscores.update(season_boxscores)
         predictor.set_boxscores(all_boxscores)  # type: ignore[attr-defined]
 
     is_incremental = isinstance(predictor, IncrementalPredictor)
@@ -547,6 +562,7 @@ def run_backfill_season(
             n_sims=n_sims,
             seed=seed,
             generated_at=generated_at,
+            boxscores=season_boxscores,
         )
         results.append(res)
         if progress_fn is not None:

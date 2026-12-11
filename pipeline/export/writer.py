@@ -15,7 +15,12 @@ from pipeline.export.validators import (
 )
 from pipeline.ingest.normalize import Game, Team
 from pipeline.sim.regular_season import SeasonSimulationResult
-from pipeline.state import DerivedStandings, SeasonPhase, effective_upcoming_date
+from pipeline.state import (
+    DerivedStandings,
+    SeasonPhase,
+    TeamAggregateStats,
+    effective_upcoming_date,
+)
 from pipeline.storage import (
     CACHE_CONTROL_INDEX,
     CACHE_CONTROL_SNAPSHOT,
@@ -51,6 +56,41 @@ def _round_strict_game_prob(val: float) -> float:
     return min(max(rounded, 1e-6), 0.999999)
 
 
+def _round_opt(val: float | None, digits: int) -> float | None:
+    if val is None:
+        return None
+    return round(float(val), digits)
+
+
+def _serialize_team_stats(stats: TeamAggregateStats | None, wins: int, losses: int) -> dict[str, Any]:
+    if stats is None:
+        gp = wins + losses
+        return {
+            "games_played": gp,
+            "win_pct": round(wins / gp, 4) if gp > 0 else None,
+            "runs_per_game": None,
+            "runs_allowed_per_game": None,
+            "run_diff_per_game": None,
+            "hits_per_game": None,
+            "errors_per_game": None,
+            "woba": None,
+            "pitch_fip": None,
+            "pitch_k_bb_pct": None,
+        }
+    return {
+        "games_played": int(stats.games_played),
+        "win_pct": _round_opt(stats.win_pct, 4),
+        "runs_per_game": _round_opt(stats.runs_per_game, 3),
+        "runs_allowed_per_game": _round_opt(stats.runs_allowed_per_game, 3),
+        "run_diff_per_game": _round_opt(stats.run_diff_per_game, 3),
+        "hits_per_game": _round_opt(stats.hits_per_game, 3),
+        "errors_per_game": _round_opt(stats.errors_per_game, 3),
+        "woba": _round_opt(stats.woba, 4),
+        "pitch_fip": _round_opt(stats.pitch_fip, 3),
+        "pitch_k_bb_pct": _round_opt(stats.pitch_k_bb_pct, 4),
+    }
+
+
 def build_standings_payload(
     standings: DerivedStandings,
     sim_result: SeasonSimulationResult,
@@ -59,6 +99,8 @@ def build_standings_payload(
     generated_at: str,
     snapshot_origin: SnapshotOrigin,
     model_version: str,
+    strength_ratings: Mapping[int, float] | None = None,
+    team_stats: Mapping[int, TeamAggregateStats] | None = None,
 ) -> dict[str, Any]:
     """Validate unrounded standings and build schema-compliant standings.json payload."""
     validate_unrounded_standings(standings, sim_result, team_metrics, sim_result.season_phase)
@@ -71,6 +113,8 @@ def build_standings_payload(
         proj_losses = round(total_games - proj_wins, 2)
         raw_metrics = team_metrics.get(tid, {})
         serialized_metrics = {str(k): round(float(v), 2) for k, v in sorted(raw_metrics.items())}
+        raw_sr = strength_ratings[tid] if (strength_ratings is not None and tid in strength_ratings) else 0.5
+        raw_stats = team_stats.get(tid) if team_stats is not None else None
 
         team_rows.append(
             {
@@ -83,11 +127,13 @@ def build_standings_payload(
                 "losses": rec.losses,
                 "remaining_games": rec.remaining_games,
                 "run_diff": rec.run_diff,
+                "strength_rating": _round_strict_game_prob(raw_sr),
                 "proj_wins": proj_wins,
                 "proj_losses": proj_losses,
                 "div_prob": _round_prob(sim.div_prob),
                 "playoff_prob": _round_prob(sim.playoff_prob),
                 "ws_prob": _round_prob(sim.ws_prob),
+                "team_stats": _serialize_team_stats(raw_stats, rec.wins, rec.losses),
                 "model_metrics": serialized_metrics,
             }
         )

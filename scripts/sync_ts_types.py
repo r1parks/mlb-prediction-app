@@ -67,6 +67,9 @@ def _resolve_type(prop: dict[str, Any], indent: str = "") -> str:
         return " | ".join(json.dumps(val) for val in prop["enum"])
 
     schema_type = prop.get("type")
+    if isinstance(schema_type, list):
+        parts = [_resolve_type({**prop, "type": t}, indent=indent) for t in schema_type]
+        return " | ".join(parts)
     if schema_type == "string":
         return "string"
     if schema_type in ("integer", "number"):

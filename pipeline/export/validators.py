@@ -203,6 +203,7 @@ def validate_serialized_standings_conservation(payload: dict[str, Any]) -> None:
     div_sums: dict[str, float] = defaultdict(float)
     league_sums: dict[str, float] = defaultdict(float)
     ws_sum = 0.0
+    strength_sum = 0.0
 
     for team in payload["teams"]:
         total_games = team["wins"] + team["losses"] + team["remaining_games"]
@@ -211,6 +212,38 @@ def validate_serialized_standings_conservation(payload: dict[str, Any]) -> None:
                 f"Post-rounding schedule sum mismatch for {team['abbr']}: "
                 f"{team['proj_wins']} + {team['proj_losses']} != {total_games}"
             )
+        sr = _assert_finite(team["strength_rating"], f"team {team['abbr']} strength_rating")
+        if not (0.0 < sr < 1.0):
+            raise PublishValidationError(
+                f"team {team['abbr']} strength_rating must satisfy 0.0 < sr < 1.0, got {sr}"
+            )
+        strength_sum += sr
+
+        ts = team["team_stats"]
+        gp = int(ts["games_played"])
+        if gp != team["wins"] + team["losses"]:
+            raise PublishValidationError(
+                f"team {team['abbr']} team_stats.games_played ({gp}) != wins + losses ({team['wins'] + team['losses']})"
+            )
+        for field_name in (
+            "win_pct",
+            "runs_per_game",
+            "runs_allowed_per_game",
+            "run_diff_per_game",
+            "hits_per_game",
+            "errors_per_game",
+            "woba",
+            "pitch_fip",
+            "pitch_k_bb_pct",
+        ):
+            val = ts.get(field_name)
+            if gp == 0 and val is not None:
+                raise PublishValidationError(
+                    f"team {team['abbr']} team_stats.{field_name} must be null when games_played == 0, got {val}"
+                )
+            if val is not None:
+                _assert_finite(val, f"team {team['abbr']} team_stats.{field_name}")
+
         div_sums[team["division"]] += team["div_prob"]
         league_sums[team["league"]] += team["playoff_prob"]
         ws_sum += team["ws_prob"]
@@ -228,4 +261,9 @@ def validate_serialized_standings_conservation(payload: dict[str, Any]) -> None:
     if abs(ws_sum - 1.0) > PROB_TOLERANCE:
         raise PublishValidationError(
             f"Post-rounding ws_prob sum {ws_sum:.6f} outside 1.0 +/- {PROB_TOLERANCE}"
+        )
+    mean_strength = strength_sum / len(payload["teams"])
+    if abs(mean_strength - 0.5) > PROB_TOLERANCE:
+        raise PublishValidationError(
+            f"Post-rounding mean strength_rating {mean_strength:.6f} outside 0.5 +/- {PROB_TOLERANCE}"
         )
